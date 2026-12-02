@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Accueil</title>
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f4f5f3">
 <style>
-:root{color-scheme:light dark;--bg:#f4f5f3;--fg:#14212b;--mu:#5a6772;--card:#fff;--bd:#d6dcd8;--series:#0f766e;--music:#b3243a;--qiyana:#14879a;box-sizing:border-box}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1418;--fg:#e8eef0;--mu:#9aabb3;--card:#16212a;--bd:#26363f;--series:#2dd4bf;--music:#ff7f92;--qiyana:#42c3d6}}
+:root{color-scheme:light;--bg:#f4f5f3;--fg:#14212b;--mu:#5a6772;--card:#fff;--bd:#d6dcd8;--series:#0f766e;--music:#b3243a;--qiyana:#14879a;--learner:#e05a47;box-sizing:border-box}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1418;--fg:#e8eef0;--mu:#9aabb3;--card:#16212a;--bd:#26363f;--series:#2dd4bf;--music:#ff7f92;--qiyana:#42c3d6;--learner:#ff806d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1418;--fg:#e8eef0;--mu:#9aabb3;--card:#16212a;--bd:#26363f;--series:#2dd4bf;--music:#ff7f92;--qiyana:#42c3d6;--learner:#ff806d}}
 *{box-sizing:inherit}
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   padding:calc(40px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center}
+button.theme-toggle{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;z-index:2;padding:7px 9px;border:1px solid var(--bd);border-radius:99px;background:var(--card);color:var(--fg);line-height:0;cursor:pointer}
+button.theme-toggle:focus-visible{outline:3px solid var(--series);outline-offset:3px}
 main{width:100%;max-width:560px}
 h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 28px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
@@ -24,11 +28,12 @@ a.go:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 a.go svg{width:56px;height:56px;color:var(--c)}
 a.go b{display:block;font-size:1.25rem;letter-spacing:-.01em}
 a.go span{color:var(--mu);font-size:.95rem}
-.s{--c:var(--series)}.m{--c:var(--music)}.q{--c:var(--qiyana)}
+.s{--c:var(--series)}.m{--c:var(--music)}.q{--c:var(--qiyana)}.j{--c:var(--learner)}
 @media(prefers-reduced-motion:reduce){a.go{transition:none}}
 </style>
 </head>
 <body>
+<button class="theme-toggle" id="th" type="button" aria-label="Changer de thème"></button>
 <main>
 <h1>Que veux-tu ouvrir ?</h1>
 <ul>
@@ -41,7 +46,29 @@ a.go span{color:var(--mu);font-size:.95rem}
 <li><a class="go q" href="qiyana-guide/qiyana-guide.html">
   <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 44L40 14"/><path d="M34 12h10v10"/><path d="M8 40l8 8M14 34l8 8"/><path d="M46 44L16 14"/><path d="M22 12H12v10"/></svg>
   <div><b>Guide Qiyana</b><span>Matchups mid, combos et build</span></div></a></li>
+<li><a class="go j" href="Japanese-Trainer/Japanese-Trainer.html">
+  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="18"/><text x="28" y="36" text-anchor="middle" fill="currentColor" stroke="none" font-size="24" font-family="sans-serif">あ</text></svg>
+  <div><b>Japanese Learner</b><span>Apprendre le japonais avec Nihongo Sensei</span></div></a></li>
 </ul>
 </main>
+<script>
+let theme='auto';
+try{theme=JSON.parse(localStorage.getItem('theme'))||'auto'}catch(e){}
+const sun='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
+const moon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
+function applyTheme(){
+  const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+  if(theme==='auto')delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').content=dark?'#0e1418':'#f4f5f3';
+  document.getElementById('th').innerHTML=dark?sun:moon;
+}
+document.getElementById('th').addEventListener('click',()=>{
+  theme=(theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))?'light':'dark';
+  try{localStorage.setItem('theme',JSON.stringify(theme))}catch(e){}
+  applyTheme();
+});
+applyTheme();
+</script>
 </body>
 </html>

@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Nihongo Sensei – Apprendre le japonais</title>
+<meta name="theme-color" content="#faf7f2">
 <style>
 :root{--bg:#faf7f2;--fg:#222;--card:#fff;--ac:#c0392b;--mut:#777;--bd:#e5ddd0;--ok:#2e9e5b;--ko:#e08a1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181d;--fg:#eee;--card:#22252c;--ac:#ff6b5b;--mut:#9aa;--bd:#343842}}
 :root[data-theme="dark"]{--bg:#16181d;--fg:#eee;--card:#22252c;--ac:#ff6b5b;--mut:#9aa;--bd:#343842}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:14px 16px;border-bottom:1px solid var(--bd)}h1{margin:0;font-size:20px}h1 span{color:var(--ac)}
+header{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px}h1{margin:0;font-size:20px;min-width:0}h1 span{color:var(--ac)}
 nav{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
 nav button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;white-space:nowrap}
+header .home-link{margin-left:auto;color:var(--ac);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;flex-shrink:0}
+header #th{padding:7px 9px;border-radius:99px;line-height:0;flex-shrink:0}
 nav button.on,.btn.on,.btn.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 main{max-width:860px;margin:0 auto;padding:16px}section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
@@ -33,7 +37,7 @@ input[type=text],input[type=search]{width:100%;padding:12px;font-size:20px;borde
 </style>
 </head>
 <body>
-<header><h1>日本語 <span>Nihongo Sensei</span> – ton prof particulier de japonais</h1></header>
+<header><h1>日本語 <span>Nihongo Sensei</span> – ton prof particulier de japonais</h1><a class="home-link" href="../index.html">🏠 Accueil</a><button class="btn" type="button" aria-label="Changer de thème" id="th"></button></header>
 <nav id="nav"></nav>
 <main>
 <section id="home">
@@ -72,6 +76,23 @@ input[type=text],input[type=search]{width:100%;padding:12px;font-size:20px;borde
 
 <script>
 var $=function(i){return document.getElementById(i)};
+var theme="auto";
+try{theme=JSON.parse(localStorage.getItem("theme"))||"auto"}catch(e){}
+var sun='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
+var moon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
+function applyTheme(){
+var dark=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+if(theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;
+document.querySelector('meta[name="theme-color"]').content=dark?"#16181d":"#faf7f2";
+if($("th"))$("th").innerHTML=dark?sun:moon
+}
+$("th").onclick=function(){
+var dark=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+theme=dark?"light":"dark";
+try{localStorage.setItem("theme",JSON.stringify(theme))}catch(e){}
+applyTheme()
+};
+applyTheme();
 var HR="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n".split(" ");
 var HC="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
 var DR="ga gi gu ge go za ji zu ze zo da de do ba bi bu be bo pa pi pu pe po".split(" ");

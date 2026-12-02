@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Guide Qiyana mid : matchups, combos et build</title>
+<meta name="theme-color" content="#eef1ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-:root{--bg:#eceef2;--surface:#fff;--ink:#15181d;--mute:#5b6370;--line:#d3d8e0;--river:#2d5bb0;--brush:#16794a;--wall:#8f1d2e;--easy:#16794a;--mid:#a86a00;--hard:#c93a2b;--on:#fff;--shadow:0 1px 2px rgba(20,24,29,.06),0 6px 20px rgba(20,24,29,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101216;--surface:#1a1d23;--ink:#e9ebef;--mute:#9aa2af;--line:#2b3039;--river:#86a9ee;--brush:#3fbf86;--wall:#ff7a6b;--easy:#3fbf86;--mid:#e0a947;--hard:#ff7a6b;--on:#0b1220;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#101216;--surface:#1a1d23;--ink:#e9ebef;--mute:#9aa2af;--line:#2b3039;--river:#86a9ee;--brush:#3fbf86;--wall:#ff7a6b;--easy:#3fbf86;--mid:#e0a947;--hard:#ff7a6b;--on:#0b1220;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
 <style>
 :root{--bg:#eef1ec;--surface:#fff;--ink:#14212b;--mute:#566673;--line:#cfd8d3;--river:#14879a;--brush:#3f8a3c;--wall:#b07818;--easy:#2f7d32;--mid:#a86a00;--hard:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1a22;--surface:#152531;--ink:#e6eef0;--mute:#97aab4;--line:#264050;--river:#42c3d6;--brush:#7cc977;--wall:#e0a947;--easy:#7cc977;--mid:#e0a947;--hard:#ff8a80}}
@@ -17,7 +16,9 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Public Sans",system-ui,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px 60px}
 h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
-header{padding:56px 0 28px;border-bottom:3px solid var(--line);background:linear-gradient(90deg,var(--river) 0 33%,var(--brush) 33% 66%,var(--wall) 66%) bottom/100% 6px no-repeat}
+header{position:relative;padding:56px 52px 28px 0;border-bottom:3px solid var(--line);background:linear-gradient(90deg,var(--river) 0 33%,var(--brush) 33% 66%,var(--wall) 66%) bottom/100% 6px no-repeat}
+header #th{position:absolute;top:10px;right:0;padding:7px 9px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);line-height:0;cursor:pointer}
+header #th:focus-visible{outline:3px solid var(--wall);outline-offset:2px}
 h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:800;letter-spacing:-.02em}
 .lead{max-width:62ch;color:var(--mute);margin:14px 0 0}
 .elts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
@@ -111,6 +112,7 @@ header{background:none;border-bottom:6px solid var(--wall)}
 <div class="stat"><b>S+ à D</b>tiers de difficulté</div>
 <div class="stat"><b>26.23</b>patch des stats de build</div>
 </div>
+<button id="th" type="button" aria-label="Changer de thème"></button>
 <nav aria-label="Sections"><a href="#matchups">Matchups</a><a href="#plan">Plan de jeu</a><a href="#combos">Combos</a><a href="#build">Build</a>
 </header>
 
@@ -138,6 +140,23 @@ header{background:none;border-bottom:6px solid var(--wall)}
 </div>
 
 <script>
+var qTheme="auto";
+try{qTheme=JSON.parse(localStorage.getItem("theme"))||"auto"}catch(e){}
+var qSun='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
+var qMoon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
+function applyQiyanaTheme(){
+var dark=qTheme==="dark"||(qTheme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+if(qTheme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=qTheme;
+document.querySelector('meta[name="theme-color"]').content=dark?"#0e1a22":"#eef1ec";
+document.getElementById("th").innerHTML=dark?qSun:qMoon;
+}
+document.getElementById("th").addEventListener("click",function(){
+var dark=qTheme==="dark"||(qTheme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+qTheme=dark?"light":"dark";
+try{localStorage.setItem("theme",JSON.stringify(qTheme))}catch(e){}
+applyQiyanaTheme();
+});
+applyQiyanaTheme();
 var TI=[["S+","Très dur"],["S","Dur"],["A","Un peu défavorable"],["B","Équilibré"],["C","Favorable"],["D","Facile"]];
 var M=[
 ["Diana",0,"Son W donne l’impression que tu ne fais aucun dégât, et elle monte souvent tank avec Bone Plating. Prends Profane Hydra vite, cherche un roam ou appelle ton jungler.","Rush Profane Hydra"],

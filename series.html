@@ -64,7 +64,7 @@ button.p{background:var(--ink);border-color:var(--ink);color:var(--on-ink);borde
 .tag{border-radius:6px}
 nav{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 </style></head><body>
-<header><a href="/" style="color:var(--ac);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap">🏠 Accueil</a><svg viewBox="0 0 512 512">><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M200 160l170 96-170 96z" fill="#fff"/></svg><span>Mes séries</span><a href="/" style="margin-left:auto;color:var(--ac);font-weight:600;font-size:15px;text-decoration:none">🏠 Accueil</a><button data-th aria-label="Changer de thème" style="padding:7px 9px;border-radius:99px;line-height:0" id="th"></button></header><main id="app"></main><nav id="nav"></nav><script>
+<header><svg viewBox="0 0 512 512">><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M200 160l170 96-170 96z" fill="#fff"/></svg><span>Mes séries</span><a href="/" style="margin-left:auto;color:var(--ac);font-weight:600;font-size:15px;text-decoration:none">🏠 Accueil</a><button data-th aria-label="Changer de thème" style="padding:7px 9px;border-radius:99px;line-height:0" id="th"></button></header><main id="app"></main><nav id="nav"></nav><script>
 const $=s=>document.querySelector(s);
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){err='Stockage impossible'}};

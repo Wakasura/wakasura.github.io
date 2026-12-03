@@ -1,77 +1,94 @@
 <!doctype html>
 <html lang="fr">
-  
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Accueil</title>
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#f4f5f3">
+<meta name="theme-color" content="#eceef2">
 <style>
-:root{color-scheme:light;--bg:#f4f5f3;--fg:#14212b;--mu:#5a6772;--card:#fff;--bd:#d6dcd8;--series:#0f766e;--music:#b3243a;--qiyana:#14879a;--learner:#e05a47;box-sizing:border-box}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1418;--fg:#e8eef0;--mu:#9aabb3;--card:#16212a;--bd:#26363f;--series:#2dd4bf;--music:#ff7f92;--qiyana:#42c3d6;--learner:#ff806d}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1418;--fg:#e8eef0;--mu:#9aabb3;--card:#16212a;--bd:#26363f;--series:#2dd4bf;--music:#ff7f92;--qiyana:#42c3d6;--learner:#ff806d}}
-*{box-sizing:inherit}
-html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:calc(40px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center}
-button.theme-toggle{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;z-index:2;padding:7px 9px;border:1px solid var(--bd);border-radius:99px;background:var(--card);color:var(--fg);line-height:0;cursor:pointer}
-button.theme-toggle:focus-visible{outline:3px solid var(--series);outline-offset:3px}
-main{width:100%;max-width:560px}
-h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 28px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-a.go{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card);
-  border:1px solid var(--bd);border-left:8px solid var(--c);border-radius:14px;padding:18px 20px;transition:transform .12s,border-color .12s}
-a.go:hover{transform:translateY(-2px);border-color:var(--c)}
-a.go:active{transform:none}
-a.go:focus-visible{outline:3px solid var(--c);outline-offset:3px}
-a.go svg{width:56px;height:56px;color:var(--c)}
-a.go b{display:block;font-size:1.25rem;letter-spacing:-.01em}
-a.go span{color:var(--mu);font-size:.95rem}
-.s{--c:var(--series)}.m{--c:var(--music)}.q{--c:var(--qiyana)}.j{--c:var(--learner)}
-@media(prefers-reduced-motion:reduce){a.go{transition:none}}
+/* Valeurs de secours si site.css ne se charge pas ; site.css les remplace */
+:root{color-scheme:light;--bg:#eceef2;--fg:#15181d;--muted:#5b6370;--card:#fff;--line:#d3d8e0;--accent:#2d5bb0;--shadow:0 1px 2px rgba(20,24,29,.06),0 6px 20px rgba(20,24,29,.06)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
-  <link rel="stylesheet" href="site.css">
-  <script src="site.js" defer></script>
+<link rel="stylesheet" href="site.css">
+<style>
+.p-home{--page-w:1040px;display:block}
+.hub{max-width:var(--page-w);margin:0 auto;padding:0 20px 56px}
+.hero{padding:28px 0 28px}
+.eyebrow{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero h1{margin:0;font:700 clamp(2rem,5.5vw,3.2rem)/1.08 "Newsreader",Georgia,serif;letter-spacing:-.02em}
+.hero p{margin:12px 0 0;max-width:52ch;color:var(--muted);font-size:16px}
+
+.tiles{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-auto-rows:1fr}
+.tiles li{display:flex}
+.tiles .tile{width:100%}
+.tile{display:grid;grid-template-columns:52px 1fr 20px;gap:16px;align-items:center;padding:16px 18px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:inherit;text-decoration:none;
+  transition:transform .15s,border-color .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tile:active{transform:none}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.ic svg{width:28px;height:28px}
+.txt b{display:block;font:700 1.2rem/1.2 "Newsreader",Georgia,serif;letter-spacing:-.01em}
+.txt span{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.4}
+.txt .tags{display:none}
+.go{color:var(--muted);transition:transform .15s,color .15s}
+.go svg{width:20px;height:20px;display:block}
+.tile:hover .go{color:var(--accent);transform:translateX(3px)}
+
+@media(min-width:760px){
+  .hero{padding:56px 0 40px}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:20px}
+  .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;padding:28px;min-height:230px;position:relative}
+  .ic{width:60px;height:60px;border-radius:16px;margin-bottom:22px}
+  .ic svg{width:32px;height:32px}
+  .txt b{font-size:1.6rem}
+  .txt span{font-size:15px;margin-top:6px;max-width:34ch}
+  .txt .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:0;padding-top:20px}
+  .tags i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .go{position:absolute;top:28px;right:28px}
+}
+@media(min-width:1000px){.tile{min-height:250px}}
+@media(prefers-reduced-motion:reduce){.tile,.go{transition:none}}
+</style>
+<script src="site.js" defer></script>
 </head>
 <body>
-<button class="theme-toggle" id="th" type="button" aria-label="Changer de thème"></button>
-<main>
-<h1>Que veux-tu ouvrir ?</h1>
-<ul>
-<li><a class="go s" href="series.html">
-  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="44" height="30" rx="5"/><path d="M20 48h16"/><path d="M24 18l12 7-12 7z" fill="currentColor"/></svg>
-  <div><b>Mes séries</b><span>Épisodes à voir, prochaines sorties, statistiques</span></div></a></li>
-<li><a class="go m" href="MusicTrainer/">
-  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="44" height="32" rx="4"/><path d="M17 12v32M28 12v32M39 12v32"/><rect x="13" y="12" width="8" height="18" fill="currentColor"/><rect x="24" y="12" width="8" height="18" fill="currentColor"/><rect x="35" y="12" width="8" height="18" fill="currentColor"/></svg>
-  <div><b>Music Trainer</b><span>Piano et guitare : jeux, exercices, théorie</span></div></a></li>
-<li><a class="go q" href="qiyana-guide/qiyana-guide.html">
-  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 44L40 14"/><path d="M34 12h10v10"/><path d="M8 40l8 8M14 34l8 8"/><path d="M46 44L16 14"/><path d="M22 12H12v10"/></svg>
-  <div><b>Guide Qiyana</b><span>Matchups mid, combos et build</span></div></a></li>
-<li><a class="go j" href="Japanese-Trainer/Japanese-Trainer.html">
-  <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="18"/><text x="28" y="36" text-anchor="middle" fill="currentColor" stroke="none" font-size="24" font-family="sans-serif">あ</text></svg>
-  <div><b>Japanese Learner</b><span>Apprendre le japonais avec Nihongo Sensei</span></div></a></li>
-</ul>
+<main class="hub">
+  <section class="hero">
+    <p class="eyebrow">Tableau de bord</p>
+    <h1>Mes applications</h1>
+    <p>Suivi de séries, entraînement musical, guide de jeu et apprentissage du japonais : tout au même endroit.</p>
+  </section>
+
+  <ul class="tiles">
+    <li><a class="tile" href="series.html">
+      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="44" height="30" rx="5"/><path d="M20 48h16"/><path d="M24 18l12 7-12 7z" fill="currentColor"/></svg></span>
+      <span class="txt"><b>Mes séries</b><span>Épisodes à voir, prochaines sorties et statistiques.</span><span class="tags"><i>Épisodes</i><i>Sorties</i><i>Stats</i></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a></li>
+    <li><a class="tile" href="MusicTrainer/">
+      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="44" height="32" rx="4"/><path d="M17 12v32M28 12v32M39 12v32"/><rect x="13" y="12" width="8" height="18" fill="currentColor"/><rect x="24" y="12" width="8" height="18" fill="currentColor"/><rect x="35" y="12" width="8" height="18" fill="currentColor"/></svg></span>
+      <span class="txt"><b>Music Trainer</b><span>Piano et guitare : jeux, exercices et théorie.</span><span class="tags"><i>Piano</i><i>Guitare</i><i>Théorie</i></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a></li>
+    <li><a class="tile" href="qiyana-guide/qiyana-guide.html">
+      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 44L40 14"/><path d="M34 12h10v10"/><path d="M8 40l8 8M14 34l8 8"/><path d="M46 44L16 14"/><path d="M22 12H12v10"/></svg></span>
+      <span class="txt"><b>Guide Qiyana</b><span>Matchups en mid, combos et build.</span><span class="tags"><i>Matchups</i><i>Combos</i><i>Build</i></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a></li>
+    <li><a class="tile" href="Japanese-Trainer/Japanese-Trainer.html">
+      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="18"/><text x="28" y="36" text-anchor="middle" fill="currentColor" stroke="none" font-size="24" font-family="sans-serif">あ</text></svg></span>
+      <span class="txt"><b>Japanese Learner</b><span>Apprendre le japonais avec Nihongo Sensei.</span><span class="tags"><i>Kana</i><i>Kanji</i><i>Vocabulaire</i></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a></li>
+  </ul>
 </main>
-<script>
-let theme='auto';
-try{theme=JSON.parse(localStorage.getItem('theme'))||'auto'}catch(e){}
-const sun='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
-const moon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
-function applyTheme(){
-  const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
-  if(theme==='auto')delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme=theme;
-  document.querySelector('meta[name="theme-color"]').content=dark?'#0e1418':'#f4f5f3';
-  document.getElementById('th').innerHTML=dark?sun:moon;
-}
-document.getElementById('th').addEventListener('click',()=>{
-  theme=(theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))?'light':'dark';
-  try{localStorage.setItem('theme',JSON.stringify(theme))}catch(e){}
-  applyTheme();
-});
-applyTheme();
-</script>
 </body>
 </html>

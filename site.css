@@ -53,11 +53,19 @@ body #th,body #theme,body button.theme-toggle{display:none!important}
 
 /* ---------- japonais ---------- */
 .p-japanese main{max-width:var(--page-w)}
-.p-japanese nav{top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 8px);border:1px solid var(--line);border-radius:14px;margin:0 12px;background:var(--card);box-shadow:var(--shadow)}
-.p-japanese nav button,.p-japanese .btn,.p-japanese .ch button,.p-japanese input[type=text],.p-japanese input[type=search]{border-radius:10px;font-weight:600}
+/* barre des sections : même style segmenté que la page Piano */
+.p-japanese nav{box-sizing:border-box;display:flex;gap:2px;width:calc(100% - 24px);max-width:calc(var(--page-w) - 32px);margin:0 auto 8px;padding:4px;
+  top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.p-japanese nav::-webkit-scrollbar{display:none}
+.p-japanese nav button{flex:1 0 auto;min-height:38px;padding:8px 18px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;transition:background .15s,color .15s}
+.p-japanese nav button:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.p-japanese nav button.on{background:var(--ink);color:var(--on-ink)}
+@media(max-width:520px){.p-japanese nav button{flex:0 0 auto;padding:8px 14px}}
+.p-japanese .btn,.p-japanese .ch button,.p-japanese input[type=text],.p-japanese input[type=search]{border-radius:10px;font-weight:600}
 .p-japanese .card,.p-japanese .cell{border-radius:14px;box-shadow:var(--shadow)}
 .p-japanese .cell{border-radius:10px;box-shadow:none}
-.p-japanese nav button.on,.p-japanese .btn.on,.p-japanese .btn.p{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.p-japanese .btn.on,.p-japanese .btn.p{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .p-japanese h2{font-size:28px}
 
 /* ---------- Qiyana ---------- */

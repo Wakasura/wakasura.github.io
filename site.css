@@ -1,0 +1,69 @@
+/* site.css : charte commune à toutes les pages (à charger APRÈS le CSS de la page) */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap");
+
+:root{--bg:#eceef2;--fg:#15181d;--muted:#5b6370;--card:#ffffff;--line:#d3d8e0;--accent:#2d5bb0;--on-accent:#ffffff;--ink:#15181d;--on-ink:#ffffff;--ok:#16794a;--on-ok:#ffffff;--bad:#c93a2b;--on-bad:#ffffff;--warn:#a86a00;--shadow:0 1px 2px rgba(20,24,29,.06),0 6px 20px rgba(20,24,29,.06);--mu:var(--muted);--mut:var(--muted);--mute:var(--muted);--bd:var(--line);--ac:var(--accent);--on:var(--on-accent);--sh:var(--shadow);--surface:var(--card);--river:var(--accent);--brush:var(--ok);--wall:var(--warn);--easy:var(--ok);--mid:var(--warn);--hard:var(--bad);--ko:var(--warn);--series:var(--accent);--music:var(--accent);--qiyana:var(--accent);--learner:var(--accent);--c:var(--accent);color-scheme:light;--bar-h:52px;--page-w:680px;padding-top:0!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--ink:#e9ebef;--on-ink:#101216;--ok:#3fbf86;--on-ok:#06140e;--bad:#ff7a6b;--on-bad:#2a0a06;--warn:#e0a947;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);--mu:var(--muted);--mut:var(--muted);--mute:var(--muted);--bd:var(--line);--ac:var(--accent);--on:var(--on-accent);--sh:var(--shadow);--surface:var(--card);--river:var(--accent);--brush:var(--ok);--wall:var(--warn);--easy:var(--ok);--mid:var(--warn);--hard:var(--bad);--ko:var(--warn);--series:var(--accent);--music:var(--accent);--qiyana:var(--accent);--learner:var(--accent);--c:var(--accent);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--ink:#e9ebef;--on-ink:#101216;--ok:#3fbf86;--on-ok:#06140e;--bad:#ff7a6b;--on-bad:#2a0a06;--warn:#e0a947;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);--mu:var(--muted);--mut:var(--muted);--mute:var(--muted);--bd:var(--line);--ac:var(--accent);--on:var(--on-accent);--sh:var(--shadow);--surface:var(--card);--river:var(--accent);--brush:var(--ok);--wall:var(--warn);--easy:var(--ok);--mid:var(--warn);--hard:var(--bad);--ko:var(--warn);--series:var(--accent);--music:var(--accent);--qiyana:var(--accent);--learner:var(--accent);--c:var(--accent);color-scheme:dark}
+
+/* ---------- base ---------- */
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Newsreader",Georgia,serif;font-weight:700;letter-spacing:-.01em}
+a{color:var(--accent)}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ---------- largeur de la barre selon la page ---------- */
+.p-home{--page-w:560px}.p-series{--page-w:680px}.p-japanese{--page-w:860px}.p-qiyana{--page-w:980px}.p-music{--page-w:1160px}
+
+/* ---------- barre commune (créée par site.js) ---------- */
+.site-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-sizing:border-box;
+  display:flex;align-items:center;gap:12px;height:var(--bar-h);width:calc(100% - 24px);max-width:var(--page-w);margin:calc(env(safe-area-inset-top,0px) + 8px) auto 16px;padding:0 10px 0 14px;
+  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font:600 15px/1 "Figtree",system-ui,sans-serif;color:var(--fg)}
+.site-bar .sb-home{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap}
+.site-bar .sb-home:hover{color:var(--accent)}
+.site-bar .sb-sep{width:1px;height:20px;background:var(--line)}
+.site-bar .sb-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 19px/1 "Newsreader",Georgia,serif}
+.site-bar .sb-logo{width:22px;height:22px;border-radius:6px;background:var(--accent);display:inline-block;flex:none}
+.site-bar button{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);cursor:pointer;line-height:0}
+.site-bar button:hover{border-color:var(--accent);color:var(--accent)}
+body{padding-top:0}
+
+/* l'ancien bouton de thème, l'ancien lien Accueil et les anciens titres sont remplacés par la barre */
+body #th,body #theme,body button.theme-toggle{display:none!important}
+.p-series>header,.p-japanese>header{display:none}
+.p-music .site-bar+p,.p-qiyana .wrap>p:first-child{display:none}
+.p-music .brand h1{display:none}
+
+/* ---------- accueil ---------- */
+.p-home{display:block;padding-top:0}
+.p-home main{margin:8px auto 0;max-width:var(--page-w);width:100%}
+.p-home a.go{--c:var(--accent);border-left-width:1px;border-radius:14px;box-shadow:var(--shadow)}
+.p-home a.go svg{width:44px;height:44px}
+.p-home a.go{grid-template-columns:44px 1fr}
+.p-home h1{font-size:clamp(1.7rem,5vw,2.2rem)}
+.p-home a.go b{font-family:"Newsreader",Georgia,serif;font-size:1.3rem}
+
+/* ---------- séries ---------- */
+.p-series main{max-width:var(--page-w)}
+.p-series h2{font-size:26px}
+
+/* ---------- japonais ---------- */
+.p-japanese main{max-width:var(--page-w)}
+.p-japanese nav{top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 20px);border:1px solid var(--line);border-radius:14px;margin:0 12px;background:var(--card);box-shadow:var(--shadow)}
+.p-japanese nav button,.p-japanese .btn,.p-japanese .ch button,.p-japanese input[type=text],.p-japanese input[type=search]{border-radius:10px;font-weight:600}
+.p-japanese .card,.p-japanese .cell{border-radius:14px;box-shadow:var(--shadow)}
+.p-japanese .cell{border-radius:10px;box-shadow:none}
+.p-japanese nav button.on,.p-japanese .btn.on,.p-japanese .btn.p{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.p-japanese h2{font-size:28px}
+
+/* ---------- Qiyana ---------- */
+.p-qiyana header{border-bottom:1px solid var(--line);padding-top:12px;background:none}
+.p-qiyana h1{font-size:clamp(2rem,6vw,3rem)}
+.p-qiyana .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.p-qiyana .elts span{border-color:currentColor}
+
+/* ---------- Music Trainer ---------- */
+.p-music .top{margin-bottom:12px}

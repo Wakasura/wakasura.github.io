@@ -18,13 +18,14 @@
   var MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
 
   var bar = document.createElement('div'); bar.className = 'site-bar'; bar.setAttribute('role', 'banner');
-  bar.innerHTML = (page[0] === 'p-home'
+  bar.innerHTML = '<div class="sb-in">' + (page[0] === 'p-home'
       ? '<span class="sb-logo" aria-hidden="true"></span>'
       : '<a class="sb-home" href="/" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Accueil</a><span class="sb-sep" aria-hidden="true"></span>')
-    + '<span class="sb-title"></span><button type="button" aria-label="Changer de thème"></button>';
+    + '<span class="sb-title"></span><button type="button" aria-label="Changer de thème"></button></div>';
   bar.querySelector('.sb-title').textContent = page[1];
   var btn = bar.querySelector('button');
   document.body.prepend(bar);
+  var sp = document.createElement('div'); sp.className = 'site-bar-spacer'; bar.after(sp);
 
   function sync() {
     var d = isDark(); btn.innerHTML = d ? SUN : MOON;

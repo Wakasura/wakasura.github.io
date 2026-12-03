@@ -17,11 +17,13 @@ a{color:var(--accent)}
 /* ---------- largeur de la barre selon la page ---------- */
 .p-home{--page-w:560px}.p-series{--page-w:680px}.p-japanese{--page-w:860px}.p-qiyana{--page-w:980px}.p-music{--page-w:1160px}
 
-/* ---------- barre commune (créée par site.js) ---------- */
-.site-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-sizing:border-box;
-  display:flex;align-items:center;gap:12px;height:var(--bar-h);width:calc(100% - 24px);max-width:var(--page-w);margin:calc(env(safe-area-inset-top,0px) + 8px) auto 16px;padding:0 10px 0 14px;
-  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font:600 15px/1 "Figtree",system-ui,sans-serif;color:var(--fg)}
+/* ---------- barre commune (créée par site.js) : pleine largeur, contenu aligné sur la page ---------- */
+.site-bar{position:fixed;top:0;left:0;right:0;z-index:20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+  background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02),0 4px 14px rgba(20,24,29,.05);
+  font:600 15px/1 "Figtree",system-ui,sans-serif;color:var(--fg)}
+.site-bar .sb-in{box-sizing:border-box;display:flex;align-items:center;gap:12px;height:var(--bar-h);max-width:var(--page-w);margin:0 auto;padding:0 16px}
+.site-bar-spacer{height:calc(var(--bar-h) + env(safe-area-inset-top,0px) + 14px)}
 .site-bar .sb-home{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap}
 .site-bar .sb-home:hover{color:var(--accent)}
 .site-bar .sb-sep{width:1px;height:20px;background:var(--line)}
@@ -29,12 +31,11 @@ a{color:var(--accent)}
 .site-bar .sb-logo{width:22px;height:22px;border-radius:6px;background:var(--accent);display:inline-block;flex:none}
 .site-bar button{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);cursor:pointer;line-height:0}
 .site-bar button:hover{border-color:var(--accent);color:var(--accent)}
-body{padding-top:0}
 
 /* l'ancien bouton de thème, l'ancien lien Accueil et les anciens titres sont remplacés par la barre */
 body #th,body #theme,body button.theme-toggle{display:none!important}
 .p-series>header,.p-japanese>header{display:none}
-.p-music .site-bar+p,.p-qiyana .wrap>p:first-child{display:none}
+.p-music .site-bar-spacer+p,.p-qiyana .wrap>p:first-child{display:none}
 .p-music .brand h1{display:none}
 
 /* ---------- accueil ---------- */
@@ -52,7 +53,7 @@ body #th,body #theme,body button.theme-toggle{display:none!important}
 
 /* ---------- japonais ---------- */
 .p-japanese main{max-width:var(--page-w)}
-.p-japanese nav{top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 20px);border:1px solid var(--line);border-radius:14px;margin:0 12px;background:var(--card);box-shadow:var(--shadow)}
+.p-japanese nav{top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 8px);border:1px solid var(--line);border-radius:14px;margin:0 12px;background:var(--card);box-shadow:var(--shadow)}
 .p-japanese nav button,.p-japanese .btn,.p-japanese .ch button,.p-japanese input[type=text],.p-japanese input[type=search]{border-radius:10px;font-weight:600}
 .p-japanese .card,.p-japanese .cell{border-radius:14px;box-shadow:var(--shadow)}
 .p-japanese .cell{border-radius:10px;box-shadow:none}

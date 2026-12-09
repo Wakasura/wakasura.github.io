@@ -65,6 +65,10 @@ input[type=text],input[type=search]{width:100%;padding:12px;font-size:20px;borde
 <div id="ans"></div><div class="fb" id="fb"></div></div>
 </div><div id="kz"><h3>Tableau (clique pour écouter)</h3>
 <p class="mut">Vert = maîtrisé, orange = à revoir.</p>
+<div class="row">
+<button class="btn on" data-chart="h">Hiragana</button>
+<button class="btn" data-chart="k">Katakana</button>
+</div>
 <div class="grid" id="chart"></div></div>
 </section>
 
@@ -107,6 +111,8 @@ var S={ok:{},ko:{},done:{},les:{},cs:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("nj")||"{}"))}catch(e){}
 function save(){try{localStorage.setItem("nj",JSON.stringify(S))}catch(e){}}
 function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function kanaKey(type,x){return(type==="k"?"k:":"h:")+x.h}
+function kanaStat(map,type,x){var key=kanaKey(type,x);if(map[key]!=null)return map[key];return type==="h"?(map[x.h]||0):0}
 
 /* navigation */
 var TABS=[["home","Accueil"],["les","Leçons"],["kana","Kana"],["theo","Théorie"],["voc","Vocabulaire"],["kanji","Kanji"]];
@@ -116,18 +122,18 @@ $("nav").onclick=function(e){if(e.target.dataset.t)go(e.target.dataset.t)};
 
 /* accueil */
 var STEPS=["Apprendre les hiragana (exercice Kana → romaji)","Apprendre les katakana","Lire la théorie N5 (particules, です, ます)","Étudier le vocabulaire N5","Découvrir les 40 kanji N5","Passer au niveau N4"];
-function home(){hn();var n=0,m=0;ALL.forEach(function(x){if(!x.d){m++;if((S.ok[x.h]||0)>=3)n++}});
+function home(){hn();var n=0,m=0;ALL.forEach(function(x){if(!x.d){m++;if(kanaStat(S.ok,"h",x)>=3)n++}});
 $("pb").style.width=(100*n/m)+"%";$("pt").textContent=n+" hiragana de base maîtrisés sur "+m+" (3 bonnes réponses ou plus).";
 $("steps").innerHTML=STEPS.map(function(s,i){return'<label class="step"><input type="checkbox" data-i="'+i+'"'+(S.done[i]?" checked":"")+'> <span>'+s+'</span></label>'}).join("")}
 $("steps").onchange=function(e){S.done[e.target.dataset.i]=e.target.checked;save()};
 
 /* kana */
-var sc="h",md="qcm",cur=null,score=0,streak=0,locked=false;
+var sc="h",chartType="h",md="qcm",cur=null,score=0,streak=0,locked=false;
 function pool(){return ALL.filter(function(x){return $("dk").checked||!x.d})}
-function pick(){var p=pool(),w=p.map(function(x){return Math.max(.3,1+2*(S.ko[x.h]||0)-.3*Math.min(S.ok[x.h]||0,3))}),t=w.reduce(function(a,b){return a+b},0),r=Math.random()*t;for(var i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i]}return p[0]}
+function pick(type){var p=pool(),w=p.map(function(x){return Math.max(.3,1+2*kanaStat(S.ko,type,x)-.3*Math.min(kanaStat(S.ok,type,x),3))}),t=w.reduce(function(a,b){return a+b},0),r=Math.random()*t;for(var i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i]}return p[0]}
 function scr(){return sc==="m"?(Math.random()<.5?"h":"k"):sc}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
-function ask(){locked=false;cur=pick();cur.s=scr();$("fb").textContent="";var g=cur.s==="h"?cur.h:cur.k;
+function ask(){locked=false;var type=scr();cur=pick(type);cur.s=type;$("fb").textContent="";var g=cur.s==="h"?cur.h:cur.k;
 if(md==="rev"){$("q").textContent=cur.r;var o=shuf(pool().filter(function(x){return x!==cur}).slice().sort(function(){return Math.random()-.5}).slice(0,3).concat([cur]));
 $("ans").innerHTML='<div class="ch">'+o.map(function(x){return'<button data-v="'+x.h+'">'+(cur.s==="h"?x.h:x.k)+'</button>'}).join("")+'</div>';cur.a=cur.h}
 else{$("q").textContent=g;
@@ -136,15 +142,20 @@ else{var o=shuf(pool().filter(function(x){return x!==cur}).sort(function(){retur
 $("ans").innerHTML='<div class="ch">'+o.map(function(x){return'<button data-v="'+x.r+'">'+x.r+'</button>'}).join("")+'</div>'}
 cur.a=cur.r}}
 function check(v){if(locked)return;locked=true;var good=v===cur.a;
-if(good){score++;streak++;S.ok[cur.h]=(S.ok[cur.h]||0)+1;$("fb").innerHTML="✅ Bien joué !"}
-else{streak=0;S.ko[cur.h]=(S.ko[cur.h]||0)+1;$("fb").innerHTML="❌ "+cur.h+" / "+cur.k+" se lit « <b>"+cur.r+"</b> ». On le reverra bientôt."}
+var okKey=kanaKey(cur.s,cur),koKey=kanaKey(cur.s,cur);
+if(good){score++;streak++;S.ok[okKey]=(S.ok[okKey]||0)+1;$("fb").innerHTML="✅ Bien joué !"}
+else{streak=0;S.ko[koKey]=(S.ko[koKey]||0)+1;$("fb").innerHTML="❌ "+cur.h+" / "+cur.k+" se lit « <b>"+cur.r+"</b> ». On le reverra bientôt."}
 document.querySelectorAll(".ch button").forEach(function(b){if(b.dataset.v===cur.a)b.classList.add("r");else if(b.dataset.v===v)b.classList.add("w")});
 $("sc").textContent=score;$("st").textContent=streak;save();say(cur.h);setTimeout(function(){ask();chart()},good?800:1900)}
 $("ans").onclick=function(e){if(e.target.dataset.v!==undefined)check(e.target.dataset.v)};
 document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){sc=b.dataset.s;document.querySelectorAll("[data-s]").forEach(function(x){x.classList.toggle("on",x===b)});ask()}});
 document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){md=b.dataset.m;document.querySelectorAll("[data-m]").forEach(function(x){x.classList.toggle("on",x===b)});ask()}});
 $("dk").onchange=function(){ask();chart()};
-function chart(){$("chart").innerHTML=pool().map(function(x){var c=(S.ok[x.h]||0)>=3?"ok":(S.ko[x.h]||0)>0?"ko":"";return'<div class="cell '+c+'" data-h="'+x.h+'"><b>'+x.h+'</b><b>'+x.k+'</b><small>'+x.r+'</small></div>'}).join("")}
+document.querySelectorAll("[data-chart]").forEach(function(b){b.onclick=function(){chartType=b.dataset.chart;document.querySelectorAll("[data-chart]").forEach(function(x){x.classList.toggle("on",x===b)});chart()}});
+function chart(){var items=pool();
+$("chart").innerHTML=items.map(function(x){var c=kanaStat(S.ok,chartType,x)>=3?"ok":kanaStat(S.ko,chartType,x)>0?"ko":"";
+var kana=chartType==="k"?x.k:x.h;
+return'<div class="cell '+c+'" data-h="'+kana+'"><b>'+kana+'</b><small>'+x.r+'</small></div>'}).join("")}
 $("chart").onclick=function(e){var c=e.target.closest(".cell");if(c)say(c.dataset.h)};
 
 /* théorie */

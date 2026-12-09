@@ -1,9 +1,10 @@
 /* =====================================================
    AFFICHAGE (VexFlow)
    ===================================================== */
-function newCtx(w,h){
+function newCtx(w,h,z=1){                                      // z : zoom (le SVG est agrandi, le contenu mis à l'échelle)
   $('score').innerHTML='';
-  const r = new Renderer($('score'), Renderer.Backends.SVG); r.resize(w,h); return r.getContext();
+  const r = new Renderer($('score'), Renderer.Backends.SVG); r.resize(w*z,h*z);
+  const c = r.getContext(); if(z!==1) c.scale(z,z); return c;
 }
 function drawChord(){                                         // jeu des accords : le nom, et les notes déjà trouvées
   if(!S.chord) newChord();
@@ -73,9 +74,9 @@ function drawPartition(){
   const cur = S.steps[S.idx];
   if(S.noStaff && cur){ sc.innerHTML = '<p style="font-size:26px;font-weight:700">'+cur.label+'</p>'; return; }
   if(!cur){ sc.innerHTML = '<p>Partition terminée ! <button id="again">⟲ Recommencer</button></p>'; $('again').onclick = () => S.drill && /^(int|key)$/.test($('exo').value) ? regen() : goMeasure(0); return; }
-  const pages = layout(Math.max(1,sc.clientWidth-36));
+  const z = S.zoom||1, pages = layout(Math.max(1,(sc.clientWidth-36)/z));      // largeur disponible en coordonnées logiques
   const page = pages.find(p=>p.ms.includes(cur.m)), W = S.W = page.w.reduce((a,b)=>a+b,0)+20, H = S.hasBass ? 330 : 180;
-  const ctx = newCtx(W,H), groups = [], active = new Map(), draws = [], fixed = new WeakSet(), lastN = new Map(), ties = [];
+  const ctx = newCtx(W,H,z), groups = [], active = new Map(), draws = [], fixed = new WeakSet(), lastN = new Map(), ties = [];
   let x = 10;
   page.ms.forEach((mi,k)=>{
     const M = S.measures[mi], w = page.w[k], first = k===0, KEY = KEYS[M.key+7];
@@ -160,7 +161,7 @@ $('pgPrev').onclick = () => gotoPage(-1); $('pgNext').onclick = () => gotoPage(1
 async function drawOsmd(){
   const sc = LIB[S.si], box = $('score'), paged = S.full && !sc.noPaged, slot = paged ? 'osmdP' : 'osmd';
   const pw = paged ? Math.max(420, Math.min(box.clientWidth-24, Math.floor(innerHeight*.88/1.4142))) : 0;
-  const key = sc.fname+'|'+sc.sel+'|'+(paged ? 'P'+pw : box.clientWidth);
+  const key = sc.fname+'|'+sc.sel+'|'+(paged ? 'P'+pw : box.clientWidth+'z'+(S.zoom||1));      // le zoom fait partie de la clé de mise en page
   $('pageNav').hidden = !paged;
   if(S[slot]?.key!==key){
     if(S.osmdBusy===key) return; S.osmdBusy = key; box.innerHTML = '<p>Mise en page de la partition…</p>'; box.style.height = '';
@@ -171,6 +172,7 @@ async function drawOsmd(){
         ...(paged ? {pageFormat:'A4 P', pageBackgroundColor:'#FFFFFF', newSystemFromXML:true, newPageFromXML:true} : {})});
       await o.load(sc.xml); if(S.osmdBusy!==key) return;
       if(paged) o.zoom = Math.min(1, pw/794);                      // page réduite = même échelle qu'une vraie A4 (794 px) : même nombre de mesures par ligne
+      else o.zoom = S.zoom||1;                                     // partition courante : zoom choisi par l'utilisateur
       o.Sheet.Instruments.forEach((ins,i)=>{ ins.Visible = sc.sel.includes(i); });
       div.style.opacity = '0'; div.style.transition = 'opacity .4s'; box.innerHTML = ''; box.appendChild(div); await o.render(); o.cursor.show(); requestAnimationFrame(()=>{ div.style.opacity = '1'; });
       S[slot] = {key, o, div, pos:osmdPositions(o), k:0};
@@ -190,10 +192,10 @@ async function drawOsmd(){
     if(h>20){ O.hmax = Math.max(O.hmax||0,h); box.style.height = Math.round(O.hmax+90)+'px'; }
     box.style.overflowY = 'hidden'; box.scrollTo({top:Math.max(0, el.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-40), behavior:'smooth'}); }
 }
-$('score').addEventListener('click', e=>{                      // clic sur une mesure (OSMD : unités de 10 px)
+$('score').addEventListener('click', e=>{                      // clic sur une mesure (OSMD : unités de 10 px × zoom)
   if(!osmdActive() || !S.osmd || S.full) return;
   const svg = S.osmd.div.querySelector('svg'); if(!svg) return;
-  const r = svg.getBoundingClientRect(), k = (svg.width.baseVal.value||r.width)/r.width/10, x = (e.clientX-r.left)*k, y = (e.clientY-r.top)*k;
+  const r = svg.getBoundingClientRect(), k = (svg.width.baseVal.value||r.width)/r.width/10/(S.zoom||1), x = (e.clientX-r.left)*k, y = (e.clientY-r.top)*k;
   let hit = -1;
   try{ S.osmd.o.GraphicSheet.MeasureList.forEach((row,mi)=>row.forEach(g=>{ if(!g) return; const a = g.PositionAndShape.AbsolutePosition, z = g.PositionAndShape.Size;
     if(x>=a.x && x<=a.x+z.width && y>=a.y-2 && y<=a.y+z.height+2) hit = mi; })); }catch(err){}
@@ -202,7 +204,7 @@ $('score').addEventListener('click', e=>{                      // clic sur une m
 
 function draw(){
   const osmd = osmdActive(), q = S.quiz && S.q;                              // la portée ne dépend que de ces valeurs : sinon on ne la redessine pas
-  const sig = osmd ? null : JSON.stringify([S.ui,S.mode,S.cur,S.ear,S.idx,S.steps.length,S.measures.length,S.title,S.quiz,S.noStaff,S.hand,S.lap,S.rev,
+  const sig = osmd ? null : JSON.stringify([S.ui,S.mode,S.cur,S.ear,S.idx,S.steps.length,S.measures.length,S.title,S.quiz,S.noStaff,S.hand,S.lap,S.rev,S.zoom,
     q ? [q.a.midi,q.b.midi,q.done,q.ok] : 0, S.gameType, S.chord?.id, S.mode==='game' && S.gameType==='chord' ? [...S.pressed].length : 0, $('score').clientWidth]);
   if(!osmd && S.full){ S.full = false; $('kbWrap').hidden = false; buildKeyboard(); }
   $('full').textContent = S.full ? 'Revenir au clavier' : 'Mes partitions';

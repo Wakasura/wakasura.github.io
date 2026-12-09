@@ -4,12 +4,13 @@
 /* État global (tout est ici ; champs ajoutés à la volée : q, quizT, lap, reps, ui, drill, noStaff, listening)
    mode : 'game'|'partition' · ui : 'game'|'partition'|'drill' · cur : note MIDI du jeu · lo/hi : plage du jeu
    pLo/pHi : plage du clavier en partition · raw : pas de lecture · steps : pas filtrés par main
-   idx : pas courant · measures : modèle de mesures · loop : {a,b} · hit : zones cliquables · q : question de quiz */
-const S = {mode:'game', cur:60, streak:0, best:0, err:{}, snd:true, solfege:false, labels:false, corr:false, acc:true, clef:'both',
+   idx : pas courant · measures : modèle de mesures · loop : {a,b} · hit : zones cliquables · q : question de quiz
+   zoom : échelle des partitions (0,8 à 2,4) · fold : barres d'outils repliées */
+const S = {mode:'game', cur:60, streak:0, best:0, err:{}, snd:true, solfege:false, labels:false, corr:false, acc:true, clef:'both', zoom:1.4,
   lo:48, hi:84, pLo:21, pHi:108, raw:[], steps:[], idx:0, pressed:new Set(), measures:[], hasBass:false, title:'',
   hand:0, loop:{a:null,b:null}, si:-1, hit:[], W:800};
 try{ Object.assign(S, JSON.parse(localStorage.getItem('pt')||'{}')); }catch(e){}
-const persist = () => { try{ localStorage.setItem('pt', JSON.stringify({best:S.best, err:S.err, snd:S.snd, solfege:S.solfege, lo:S.lo, hi:S.hi, clef:S.clef, acc:S.acc, labels:S.labels, count:S.count, gameType:S.gameType, chordSet:S.chordSet, chordInv:S.chordInv, chordKey:S.chordKey, chordDeg:S.chordDeg, chordShow:S.chordShow, theme:S.theme, hand:S.hand, corr:S.corr, bpms:S.bpms, lastMode:S.lastMode, lastScore:S.lastScore,
+const persist = () => { try{ localStorage.setItem('pt', JSON.stringify({best:S.best, err:S.err, snd:S.snd, solfege:S.solfege, lo:S.lo, hi:S.hi, clef:S.clef, acc:S.acc, labels:S.labels, count:S.count, gameType:S.gameType, chordSet:S.chordSet, chordInv:S.chordInv, chordKey:S.chordKey, chordDeg:S.chordDeg, chordShow:S.chordShow, theme:S.theme, hand:S.hand, corr:S.corr, bpms:S.bpms, zoom:S.zoom, fold:S.fold, lastMode:S.lastMode, lastScore:S.lastScore,
     ex:{x:$('exo').value, v:$('variant').value, t:$('tonic').value, r:$('reps').value}})); }catch(e){} };
 let LIB = [];
 

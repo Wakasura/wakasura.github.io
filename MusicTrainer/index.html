@@ -37,6 +37,7 @@
     <label class="btn">Importer .mxl<input id="file" type="file" multiple accept=".mxl,.musicxml,.xml" hidden></label>
     <select id="lib" hidden></select><select id="partSel" hidden title="Parties à jouer"></select><button id="del" hidden title="Supprimer cette partition">Supprimer</button>
   </span>
+  <button id="fold" type="button" aria-pressed="false" title="Replier / déplier les barres d’outils" hidden>Outils ▴</button>
   <div class="stats"><span>Streak : <span id="st">0</span></span><span>Best : <span id="bt">0</span></span></div>
 </div>
 <div class="bar" id="gameBar">
@@ -59,6 +60,7 @@
   <button id="prev">◀ Mesure</button><button id="next">Mesure ▶</button><button id="restart">⟲ Début</button>
   <button id="loop">Boucle</button><button id="listen">▶ Écouter</button>
   <button id="metro" aria-pressed="false">Métronome</button><button id="countBtn" aria-pressed="false" title="Décompte d’une mesure avant « Écouter »">Décompte</button><label>♩= <input type="number" id="bpm" value="80" min="30" max="240"></label>
+  <span class="zoomctl"><button type="button" class="zout" aria-label="Réduire la partition">A−</button><span class="zval"></span><button type="button" class="zin" aria-label="Agrandir la partition">A+</button></span>
 </div>
 <div class="bar" id="exoBar" hidden>
   <select id="exo"><option value="scale">Gammes</option><option value="five">5 doigts</option><option value="arp">Arpèges</option><option value="chords">Accords &amp; renversements</option><option value="cad">Cadences</option><option value="int">Intervalles</option><option value="key">Armures</option></select>
@@ -160,6 +162,7 @@
   <button id="resetStats">Réinitialiser les stats</button>
   <button id="gSoundBtn" type="button">Son guitare : corde pincée</button>
   <button id="full" aria-expanded="false">Mes partitions</button>
+  <div class="zoomctl">Taille des partitions <button type="button" class="zout" aria-label="Réduire la partition">A−</button><span class="zval"></span><button type="button" class="zin" aria-label="Agrandir la partition">A+</button></div>
   <label><input type="checkbox" id="snd" checked> Son</label>
 </aside>
 

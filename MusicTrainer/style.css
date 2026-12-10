@@ -217,5 +217,4 @@ input[type=number]{height:36px;box-sizing:border-box;border-radius:10px}
 #kbWrap.compact #kb{height:120px}
 #kbWrap.compact .b{height:72px}
 #kbWrap.compact .w{padding-bottom:3px}
-#trainerPage.folded #scoreBar,
-#trainerPage.folded #tools :is(select,label,#metro,#countBtn,#loop,#restart){display:none}
+#trainerPage.folded>.bar:not(#pageNav){display:none}

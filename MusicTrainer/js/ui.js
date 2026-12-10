@@ -40,7 +40,7 @@ function useScore(sc){
 function openScore(i){ S.si = i; S.lastScore = LIB[i]?.fname; refreshLib(); setMode('partition'); }
 function setMode(m){ S.rev = (S.rev||0)+1; S.full = !!S.keepFull; S.keepFull = false;
   S.ui = m; S.quiz = false; $('kbWrap').hidden = false; S.noStaff = false; $('ansBar').hidden = true; S.drill = m==='drill'; S.mode = m==='game' ? 'game' : 'partition'; stopListen();
-  $('kbWrap').classList.toggle('compact', m!=='game'); $('fold').hidden = m==='game';        // clavier réduit quand une partition est affichée
+  $('kbWrap').classList.toggle('compact', m!=='game');        // clavier réduit quand une partition est affichée
   document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m)); S.lastMode = m; persist();
   $('scoreBar').hidden = m!=='partition'; $('tools').hidden = m==='game'; $('gameBar').hidden = m!=='game'; $('exoBar').hidden = m!=='drill';
   if(m==='drill') genExo(); else if(m==='partition') useScore(LIB[S.si]);
@@ -137,13 +137,13 @@ function zoomLabels(){ document.querySelectorAll('.zval').forEach(e=>e.textConte
 function setZoom(z){ S.zoom = Math.max(.8, Math.min(2.4, Math.round(z*10)/10)); persist(); zoomLabels(); draw(); }
 document.querySelectorAll('.zin').forEach(b=>b.onclick = () => setZoom((S.zoom||1)+.2));
 document.querySelectorAll('.zout').forEach(b=>b.onclick = () => setZoom((S.zoom||1)-.2));
-function applyFold(){ $('trainerPage').classList.toggle('folded', !!S.fold); $('fold').setAttribute('aria-pressed', !!S.fold); $('fold').textContent = S.fold ? 'Outils ▾' : 'Outils ▴'; }
+function applyFold(){ $('trainerPage').classList.toggle('folded', !!S.fold); $('fold').setAttribute('aria-pressed', !!S.fold); $('fold').textContent = S.fold ? 'Barres ▾' : 'Barres ▴'; }
 $('fold').onclick = () => { S.fold = !S.fold; persist(); applyFold(); };
 zoomLabels(); applyFold();
 
 const PAGES = {trainer:['trainerPage','trainerTab'], theory:['theoryPage','theoryTab'], guitar:['guitarPage','guitarTab'], gtheory:['gTheoryPage','gTheoryTab']};
 function showPage(page){
-  toggleMenu(false); if(page!=='guitar' && typeof gxStop==='function'){ gxStop(); if(typeof gMicStop==='function') gMicStop(); }
+  toggleMenu(false); $('fold').hidden = page!=='trainer'; if(page!=='guitar' && typeof gxStop==='function'){ gxStop(); if(typeof gMicStop==='function') gMicStop(); }
   for(const [k,[p,t]] of Object.entries(PAGES)){ $(p).hidden = k!==page; $(t).setAttribute('aria-current', k===page ? 'page' : 'false'); }
   if(page==='trainer'){ buildKeyboard(); draw(); }
   else if(page==='theory') showTheoryIndex();

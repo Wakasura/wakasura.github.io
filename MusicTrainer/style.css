@@ -210,3 +210,12 @@ input[type=number]{height:36px;box-sizing:border-box;border-radius:10px}
 #gTunerInfo{color:var(--muted);min-height:22px}
 #gTunerStrings button.near{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
 .gt-help{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* ===== V4.28 : zoom des partitions, gain de place ===== */
+.zoomctl{display:inline-flex;align-items:center;gap:6px}
+.zval{min-width:3.2em;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+#kbWrap.compact #kb{height:120px}
+#kbWrap.compact .b{height:72px}
+#kbWrap.compact .w{padding-bottom:3px}
+#trainerPage.folded #scoreBar,
+#trainerPage.folded #tools :is(select,label,#metro,#countBtn,#loop,#restart){display:none}

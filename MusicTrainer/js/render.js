@@ -188,8 +188,8 @@ async function drawOsmd(){
   const el = c.cursorElement; if(!paged) box.style.scrollSnapType = '';
   if(paged) pagedView(O,el,box);
   else if(S.full){ box.style.height = ''; box.style.maxHeight = '85vh'; box.style.overflowY = 'auto'; el?.scrollIntoView?.({block:'nearest', behavior:'smooth'}); }
-  else if(el){ box.style.maxHeight = ''; const h = el.getBoundingClientRect().height;      // cadre fixe : une seule ligne
-    if(h>20){ O.hmax = Math.max(O.hmax||0,h); box.style.height = Math.round(O.hmax+90)+'px'; }
+  else if(el){ box.style.maxHeight = ''; const h = el.getBoundingClientRect().height;      // cadre fixe : ligne courante + suivante
+    if(h>20){ O.hmax = Math.max(O.hmax||0,h); box.style.height = Math.min(Math.round(O.hmax*2+110), Math.round(innerHeight*.75))+'px'; }   // 2 lignes visibles
     box.style.overflowY = 'hidden'; box.scrollTo({top:Math.max(0, el.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-40), behavior:'smooth'}); }
 }
 $('score').addEventListener('click', e=>{                      // clic sur une mesure (OSMD : unités de 10 px × zoom)

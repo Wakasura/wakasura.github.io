@@ -86,8 +86,15 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// === À REMPLACER par la config de ton projet Firebase ===
-const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
+const firebaseConfig = {
+  apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
+  authDomain: "agenda-5928a.firebaseapp.com",
+  projectId: "agenda-5928a",
+  storageBucket: "agenda-5928a.firebasestorage.app",
+  messagingSenderId: "789764381866",
+  appId: "1:789764381866:web:82d6de44e7f54ae7d144d3"
+};
+
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});

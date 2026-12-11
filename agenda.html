@@ -15,7 +15,13 @@ button{background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:8p
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 nav button.on{background:var(--acc);color:#fff}
-main{max-width:860px;margin:0 auto;padding:12px}
+main{max-width:1200px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:500;padding:4px}
+td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:middle}
+tr.dn td:nth-child(2){text-decoration:line-through;opacity:.55}
+#qf{flex-wrap:wrap;margin-bottom:10px}#qf input[name=title]{flex:1 1 100%}
 .c{min-height:100vh;display:grid;place-content:center;text-align:center;gap:16px}
 .pri{background:var(--acc);color:#fff;padding:10px 18px}
 .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -48,8 +54,8 @@ input[type=checkbox]{width:20px;height:20px}input[type=color]{padding:2px;height
 
 <div id="app" hidden>
 <header>
-  <nav><button data-tab="cal" class="on">Calendrier</button><button data-tab="tasks">Tâches</button><button data-tab="feeds">Abonnements</button></nav>
-  <button id="out">Quitter</button>
+  <strong>Agenda</strong>
+  <div><button id="fb">Abonnements</button><button id="out">Quitter</button></div>
 </header>
 <main>
   <section id="cal">
@@ -58,18 +64,22 @@ input[type=checkbox]{width:20px;height:20px}input[type=color]{padding:2px;height
     <div id="grid"></div>
     <div id="ag"></div>
   </section>
-  <section id="tasks" hidden><div class="bar"><h2>Tâches</h2></div><div id="tl"></div></section>
-  <section id="feeds" hidden>
-    <div class="bar"><h2>Abonnements</h2><button id="rf">Actualiser</button></div>
-    <div id="fl"></div>
-    <form id="ff" style="margin-top:14px">
-      <label>Nom<input name="name" required placeholder="Cours"></label>
-      <label>Lien du calendrier (.ics ou webcal://)<input name="url" required type="text"></label>
-      <label>Couleur<input name="color" type="color" value="#7c3aed"></label>
-      <button class="pri">Ajouter l'abonnement</button>
-    </form>
+  <section id="tasks">
+    <div class="bar"><h2>Tâches</h2></div>
+    <form id="qf" class="row"><input name="title" placeholder="Nouvelle tâche" required><input name="date" type="date" aria-label="Deadline"><input name="t" type="time" aria-label="Heure"><button class="pri">Ajouter</button></form>
+    <table><thead><tr><th></th><th>Tâche</th><th>Deadline</th><th></th></tr></thead><tbody id="tl"></tbody></table>
   </section>
 </main>
+<dialog id="fd">
+  <div id="fl"></div>
+  <form id="ff" style="margin-top:12px">
+    <label>Nom<input name="name" required placeholder="Cours"></label>
+    <label>Lien du calendrier (.ics ou webcal://)<input name="url" required type="text"></label>
+    <label>Couleur<input name="color" type="color" value="#7c3aed"></label>
+    <button class="pri">Ajouter l'abonnement</button>
+  </form>
+  <div class="row" style="margin-top:8px"><button id="rf" type="button">Actualiser</button><button id="fc" type="button">Fermer</button></div>
+</dialog>
 <button id="fab" aria-label="Ajouter">+</button>
 
 <dialog id="dlg"><form id="f">
@@ -86,15 +96,8 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
-  authDomain: "agenda-5928a.firebaseapp.com",
-  projectId: "agenda-5928a",
-  storageBucket: "agenda-5928a.firebasestorage.app",
-  messagingSenderId: "789764381866",
-  appId: "1:789764381866:web:82d6de44e7f54ae7d144d3"
-};
-
+// === À REMPLACER par la config de ton projet Firebase ===
+const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -123,27 +126,55 @@ onAuthStateChanged(auth,u=>{
 });
 
 /* ---- Abonnements ICS ---- */
+const ST={},CNT={};
 function parseICS(t){
   t=t.replace(/\r?\n[ \t]/g,"");
   const p=s=>{const m=s.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);if(!m)return null;
     if(m[4]===undefined)return new Date(+m[1],m[2]-1,+m[3]);
     return m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])};
-  return t.split("BEGIN:VEVENT").slice(1).map(b=>{
+  const A=new Date(Date.now()-365*864e5),B=new Date(Date.now()+730*864e5),out=[];
+  const DN={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+  t.split("BEGIN:VEVENT").slice(1).forEach(b=>{
     const g=k=>((b.match(new RegExp("^"+k+"[^:\\r\\n]*:(.*)$","m"))||[])[1]||"").trim().replace(/\\n/gi," ").replace(/\\([,;])/g,"$1");
-    const s=g("DTSTART"),st=p(s);
-    return st?{title:g("SUMMARY")||"(sans titre)",start:st,end:p(g("DTEND")),allDay:!/T\d/.test(s),loc:g("LOCATION")}:null;
-  }).filter(Boolean);
+    const s=g("DTSTART"),st=p(s);if(!st)return;
+    const en=p(g("DTEND")),len=en?en-st:0,allDay=!/T\d/.test(s);
+    const ev=d=>({title:g("SUMMARY")||"(sans titre)",start:d,end:len?new Date(+d+len):null,allDay,loc:g("LOCATION")});
+    const rr=g("RRULE");
+    if(!rr){out.push(ev(st));return}
+    const R=Object.fromEntries(rr.split(";").map(x=>x.split("=")));
+    const ex=new Set((b.match(/^EXDATE[^:\r\n]*:(.*)$/gm)||[]).flatMap(l=>l.split(":").pop().split(",")).map(x=>+p(x)));
+    const iv=+R.INTERVAL||1,cnt=+R.COUNT||1e9,until=R.UNTIL?p(R.UNTIL):null,F=R.FREQ;
+    const days=R.BYDAY?R.BYDAY.split(",").map(x=>DN[x.slice(-2)]):null;
+    const add=(d,k)=>{const x=new Date(d);F==="DAILY"?x.setDate(x.getDate()+k*iv):F==="WEEKLY"?x.setDate(x.getDate()+7*k*iv):F==="MONTHLY"?x.setMonth(x.getMonth()+k*iv):x.setFullYear(x.getFullYear()+k*iv);return x};
+    let n=0;
+    for(let k=0;k<3000;k++){
+      const base=add(st,k);let ds=[base];
+      if(F==="WEEKLY"&&days){const mo=new Date(base);mo.setDate(mo.getDate()-(base.getDay()+6)%7);
+        ds=days.map(w=>{const x=new Date(mo);x.setDate(mo.getDate()+(w+6)%7);return x}).sort((a,b)=>a-b)}
+      for(const d of ds){
+        if(d<st)continue;
+        if((until&&d>until)||n>=cnt||d>B)return;
+        n++;
+        if(d>=A&&!ex.has(+d))out.push(ev(d));
+      }
+    }
+  });
+  return out;
 }
 async function loadFeed(f){
-  const u=f.url.trim().replace(/^webcal:/i,"https:");
-  const get=async x=>{const r=await fetch(x);if(!r.ok)throw 0;return r.text()};
-  let t;
-  try{t=await get(u)}catch{try{t=await get("https://corsproxy.io/?url="+encodeURIComponent(u))}catch{return}}
-  try{localStorage.setItem("ics_"+f.id,t)}catch{}
+  const u=f.url.trim().replace(/^webcal:/i,"https:"),enc=encodeURIComponent(u);
+  const tries=[u,"https://api.allorigins.win/raw?url="+enc,"https://corsproxy.io/?url="+enc,"https://api.codetabs.com/v1/proxy?quest="+enc];
+  for(const x of tries){
+    try{
+      const r=await fetch(x),t=await r.text();
+      if(r.ok&&t.includes("BEGIN:VCALENDAR")){try{localStorage.setItem("ics_"+f.id,t)}catch{}ST[f.id]="ok";return}
+    }catch{}
+  }
+  ST[f.id]=localStorage.getItem("ics_"+f.id)?"cache":"échec";
 }
 function buildExt(){
   S.ext=[];
-  S.feeds.forEach(f=>{const t=localStorage.getItem("ics_"+f.id);if(t)parseICS(t).forEach(e=>S.ext.push({...e,c:f.color}))});
+  S.feeds.forEach(f=>{const t=localStorage.getItem("ics_"+f.id);if(!t)return;const a=parseICS(t);CNT[f.id]=a.length;a.forEach(e=>S.ext.push({...e,c:f.color}))});
   render();
 }
 async function refresh(){await Promise.all(S.feeds.map(loadFeed));buildExt()}
@@ -173,11 +204,11 @@ function render(){
   const a=[...S.tasks].sort((x,y)=>(+!!x.done-+!!y.done)||((x.date||"9")+(x.time||"")).localeCompare((y.date||"9")+(y.time||"")));
   $("#tl").innerHTML=a.length?a.map(t=>{
     const late=!t.done&&t.date&&due(t)<new Date();
-    const dl=t.date?"Deadline : "+new Date(t.date+"T00:00").toLocaleDateString("fr-BE",{day:"numeric",month:"short"})+(t.time?" à "+t.time:""):"Sans deadline";
-    return `<div class="r${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""}><div><div>${esc(t.title)}</div><small class="${late?"late":""}">${dl}${late?" · en retard":""}</small></div><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
-  }).join(""):`<p class="mut">Aucune tâche. Appuie sur + pour en ajouter une.</p>`;
+    const dl=t.date?new Date(t.date+"T00:00").toLocaleDateString("fr-BE",{day:"numeric",month:"short"})+(t.time?" "+t.time:""):"—";
+    return `<tr class="${t.done?"dn":""}"><td><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""}></td><td>${esc(t.title)}</td><td class="${late?"late":""}">${dl}${late?" ⚠":""}</td><td><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></td></tr>`;
+  }).join(""):`<tr><td colspan="4" class="mut">Aucune tâche.</td></tr>`;
 
-  $("#fl").innerHTML=S.feeds.length?S.feeds.map(f=>`<div class="r"><span class="dot" style="background:${f.color}"></span><div><div>${esc(f.name)}</div><small>${esc(f.url).slice(0,60)}</small></div><button data-del="feeds:${f.id}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="mut">Aucun abonnement.</p>`;
+  $("#fl").innerHTML=S.feeds.length?S.feeds.map(f=>`<div class="r"><span class="dot" style="background:${f.color}"></span><div><div>${esc(f.name)}</div><small>${ST[f.id]===undefined?"chargement…":ST[f.id]==="échec"?"⚠ lien illisible (bloqué ou invalide)":(CNT[f.id]||0)+" événements"+(ST[f.id]==="cache"?" (copie en cache)":"")}</small></div><button data-del="feeds:${f.id}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="mut">Aucun abonnement.</p>`;
 }
 
 /* ---- Interactions ---- */
@@ -215,6 +246,13 @@ $("#f").onsubmit=async e=>{
   if(f.get("type")==="task")await addDoc(col("tasks"),{title,date:f.get("date")||"",time:f.get("t1")||"",done:false});
   else await addDoc(col("events"),{title,date:f.get("date")||S.sel,start:f.get("t1")||"",end:f.get("t2")||""});
   $("#dlg").close();e.target.reset();
+};
+$("#fb").onclick=()=>$("#fd").showModal();
+$("#fc").onclick=()=>$("#fd").close();
+$("#qf").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  await addDoc(col("tasks"),{title:f.get("title").trim(),date:f.get("date")||"",time:f.get("t")||"",done:false});
+  e.target.reset();
 };
 </script>
 </body>

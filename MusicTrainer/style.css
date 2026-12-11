@@ -3,7 +3,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--ink:#e9ebef;--on-ink:#101216;--ok:#3fbf86;--on-ok:#06140e;--bad:#ff7a6b;--on-bad:#2a0a06;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
 :root[data-theme="dark"]{--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--ink:#e9ebef;--on-ink:#101216;--ok:#3fbf86;--on-ok:#06140e;--bad:#ff7a6b;--on-bad:#2a0a06;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);max-width:1200px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--fg);max-width:1700px;margin-inline:auto}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
 .stats{margin-left:auto;display:flex;font-weight:600}
 #kbWrap{overflow-x:hidden;margin-top:14px;padding-bottom:6px}
@@ -75,7 +75,7 @@ input[type=number]{width:64px;font:inherit;padding:6px;border-radius:8px;border:
 #score button{margin-left:8px}
 
 /* ===== V4.6 : habillage ===== */
-body{font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 20px 48px;-webkit-font-smoothing:antialiased}
+body{font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 12px 48px;-webkit-font-smoothing:antialiased}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 h1{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0}
 .logo{width:30px;height:30px;flex:none}
@@ -103,7 +103,7 @@ input[type=number]{height:36px;box-sizing:border-box;border-radius:10px}
 .stats>span span{color:var(--fg);font-size:16px;font-variant-numeric:tabular-nums}
 #info{font-size:13px;color:var(--muted);margin:4px 2px;min-height:20px}
 #fb{min-height:26px;font-size:15px;font-weight:700;margin:0 2px 6px}
-#score{background:#fff;color:#333;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px;overflow-x:auto}
+#score{background:#fff;color:#333;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 10px;overflow-x:auto;min-height:260px}
 #score p{padding:32px 24px;color:#4a505b;text-align:center}
 /* clavier : corps d'ébène + feutre rouge */
 #kbWrap{box-sizing:border-box;width:fit-content;max-width:100%;margin:18px auto 0;padding:0 14px 12px;background:linear-gradient(#26282e,#16171b);border-radius:14px 14px 10px 10px;box-shadow:var(--shadow);overflow:hidden}

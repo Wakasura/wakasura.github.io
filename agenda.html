@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda</title>
+<style>
+:root{--bg:#f4f5f1;--fg:#1d2420;--mut:#68716b;--card:#fff;--line:#dde0d8;--acc:#0f766e;--red:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--fg:#e8ece9;--mut:#8f9a93;--card:#1c211e;--line:#2c332f;--acc:#2dd4bf;--red:#fb923c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:8px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button.on{background:var(--acc);color:#fff}
+main{max-width:860px;margin:0 auto;padding:12px}
+.c{min-height:100vh;display:grid;place-content:center;text-align:center;gap:16px}
+.pri{background:var(--acc);color:#fff;padding:10px 18px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bar h2{margin:0;text-transform:capitalize;font-size:20px}
+.wd,#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{color:var(--mut);font-size:12px;text-align:center}
+.d{background:var(--card);border-radius:6px;min-height:78px;padding:3px;overflow:hidden;cursor:pointer;border:1px solid transparent}
+.d.o{opacity:.45}.d.s{border-color:var(--acc)}
+.d.t b{background:var(--acc);color:#fff;border-radius:50%;padding:0 5px}
+.d b{font-size:12px;font-weight:600}
+.d i{display:block;font-style:normal;font-size:10px;color:#fff;border-radius:3px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d em{font-size:10px;color:var(--mut)}
+#ag{margin-top:14px}#ag h3{text-transform:capitalize;margin:0 0 6px}
+.r{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.r>div{flex:1;min-width:0}.r small{color:var(--mut)}.r.dn{opacity:.55}.r.dn>div>div{text-decoration:line-through}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.late{color:var(--red);font-weight:600}.mut{color:var(--mut)}
+#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;font-size:28px;padding:0;box-shadow:0 3px 10px #0004}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);width:min(92vw,380px)}
+form{display:grid;gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+input[type=checkbox]{width:20px;height:20px}input[type=color]{padding:2px;height:38px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+@media(max-width:520px){.d{min-height:62px}.d i{font-size:9px}}
+</style>
+</head>
+<body>
+<div id="login" class="c"><h1>Agenda</h1><button id="in" class="pri">Se connecter avec Google</button><p class="mut" id="err"></p></div>
+
+<div id="app" hidden>
+<header>
+  <nav><button data-tab="cal" class="on">Calendrier</button><button data-tab="tasks">Tâches</button><button data-tab="feeds">Abonnements</button></nav>
+  <button id="out">Quitter</button>
+</header>
+<main>
+  <section id="cal">
+    <div class="bar"><button id="pv">‹</button><h2 id="mt"></h2><button id="nx">›</button></div>
+    <div class="wd"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div id="grid"></div>
+    <div id="ag"></div>
+  </section>
+  <section id="tasks" hidden><div class="bar"><h2>Tâches</h2></div><div id="tl"></div></section>
+  <section id="feeds" hidden>
+    <div class="bar"><h2>Abonnements</h2><button id="rf">Actualiser</button></div>
+    <div id="fl"></div>
+    <form id="ff" style="margin-top:14px">
+      <label>Nom<input name="name" required placeholder="Cours"></label>
+      <label>Lien du calendrier (.ics ou webcal://)<input name="url" required type="text"></label>
+      <label>Couleur<input name="color" type="color" value="#7c3aed"></label>
+      <button class="pri">Ajouter l'abonnement</button>
+    </form>
+  </section>
+</main>
+<button id="fab" aria-label="Ajouter">+</button>
+
+<dialog id="dlg"><form id="f">
+  <label>Type<select name="type" id="ty"><option value="ev">Événement</option><option value="task">Tâche</option></select></label>
+  <label>Titre<input name="title" required></label>
+  <label><span id="dl">Date</span><input name="date" id="dd" type="date"></label>
+  <div class="row"><label><span id="l1">Début</span><input name="t1" type="time"></label><label id="w2">Fin<input name="t2" type="time"></label></div>
+  <div class="row"><button type="button" id="cn">Annuler</button><button class="pri">Enregistrer</button></div>
+</form></dialog>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// === À REMPLACER par la config de ton projet Firebase ===
+const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const S={events:[],tasks:[],feeds:[],ext:[],cur:new Date(),sel:ymd(new Date())};
+let uid=null,unsubs=[];
+const col=n=>collection(db,"users",uid,n);
+const due=t=>new Date(`${t.date}T${t.time||"23:59"}`);
+
+/* ---- Connexion ---- */
+$("#in").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$("#err").textContent=e.message);
+$("#out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  $("#login").hidden=!!u;$("#app").hidden=!u;
+  if(!u)return;
+  uid=u.uid;
+  ["events","tasks","feeds"].forEach(n=>unsubs.push(onSnapshot(col(n),s=>{
+    S[n]=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(n==="feeds"){buildExt();refresh()}else render();
+  })));
+});
+
+/* ---- Abonnements ICS ---- */
+function parseICS(t){
+  t=t.replace(/\r?\n[ \t]/g,"");
+  const p=s=>{const m=s.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);if(!m)return null;
+    if(m[4]===undefined)return new Date(+m[1],m[2]-1,+m[3]);
+    return m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])};
+  return t.split("BEGIN:VEVENT").slice(1).map(b=>{
+    const g=k=>((b.match(new RegExp("^"+k+"[^:\\r\\n]*:(.*)$","m"))||[])[1]||"").trim().replace(/\\n/gi," ").replace(/\\([,;])/g,"$1");
+    const s=g("DTSTART"),st=p(s);
+    return st?{title:g("SUMMARY")||"(sans titre)",start:st,end:p(g("DTEND")),allDay:!/T\d/.test(s),loc:g("LOCATION")}:null;
+  }).filter(Boolean);
+}
+async function loadFeed(f){
+  const u=f.url.trim().replace(/^webcal:/i,"https:");
+  const get=async x=>{const r=await fetch(x);if(!r.ok)throw 0;return r.text()};
+  let t;
+  try{t=await get(u)}catch{try{t=await get("https://corsproxy.io/?url="+encodeURIComponent(u))}catch{return}}
+  try{localStorage.setItem("ics_"+f.id,t)}catch{}
+}
+function buildExt(){
+  S.ext=[];
+  S.feeds.forEach(f=>{const t=localStorage.getItem("ics_"+f.id);if(t)parseICS(t).forEach(e=>S.ext.push({...e,c:f.color}))});
+  render();
+}
+async function refresh(){await Promise.all(S.feeds.map(loadFeed));buildExt()}
+
+/* ---- Affichage ---- */
+function itemsOn(day){
+  const a=[];
+  S.events.forEach(e=>e.date===day&&a.push({t:e.title,time:e.start||"",end:e.end||"",c:"var(--acc)",del:"events:"+e.id}));
+  S.tasks.forEach(t=>t.date===day&&a.push({t:"☐ "+t.title,time:t.time||"",c:"var(--red)",sub:"deadline",del:"tasks:"+t.id}));
+  S.ext.forEach(e=>ymd(e.start)===day&&a.push({t:e.title,time:e.allDay?"":hm(e.start),end:e.end&&!e.allDay?hm(e.end):"",c:e.c,sub:e.loc}));
+  return a.sort((x,y)=>x.time.localeCompare(y.time));
+}
+const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}</div>`;
+
+function render(){
+  const c=S.cur,y=c.getFullYear(),m=c.getMonth(),off=(new Date(y,m,1).getDay()+6)%7;
+  $("#mt").textContent=c.toLocaleDateString("fr-BE",{month:"long",year:"numeric"});
+  let h="";
+  for(let i=0;i<42;i++){
+    const d=new Date(y,m,1-off+i),k=ymd(d),it=itemsOn(k);
+    h+=`<div class="d${d.getMonth()!==m?" o":""}${k===ymd(new Date())?" t":""}${k===S.sel?" s":""}" data-d="${k}"><b>${d.getDate()}</b>${it.slice(0,3).map(x=>`<i style="background:${x.c}">${esc(x.t)}</i>`).join("")}${it.length>3?`<em>+${it.length-3}</em>`:""}</div>`;
+  }
+  $("#grid").innerHTML=h;
+  const l=itemsOn(S.sel);
+  $("#ag").innerHTML=`<h3>${new Date(S.sel+"T00:00").toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long"})}</h3>`+(l.length?l.map(row).join(""):`<p class="mut">Rien de prévu ce jour-là.</p>`);
+
+  const a=[...S.tasks].sort((x,y)=>(+!!x.done-+!!y.done)||((x.date||"9")+(x.time||"")).localeCompare((y.date||"9")+(y.time||"")));
+  $("#tl").innerHTML=a.length?a.map(t=>{
+    const late=!t.done&&t.date&&due(t)<new Date();
+    const dl=t.date?"Deadline : "+new Date(t.date+"T00:00").toLocaleDateString("fr-BE",{day:"numeric",month:"short"})+(t.time?" à "+t.time:""):"Sans deadline";
+    return `<div class="r${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""}><div><div>${esc(t.title)}</div><small class="${late?"late":""}">${dl}${late?" · en retard":""}</small></div><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
+  }).join(""):`<p class="mut">Aucune tâche. Appuie sur + pour en ajouter une.</p>`;
+
+  $("#fl").innerHTML=S.feeds.length?S.feeds.map(f=>`<div class="r"><span class="dot" style="background:${f.color}"></span><div><div>${esc(f.name)}</div><small>${esc(f.url).slice(0,60)}</small></div><button data-del="feeds:${f.id}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="mut">Aucun abonnement.</p>`;
+}
+
+/* ---- Interactions ---- */
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.dataset.tab){
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===t));
+    ["cal","tasks","feeds"].forEach(s=>$("#"+s).hidden=s!==t.dataset.tab);
+  }
+  const d=t.closest("[data-d]");if(d){S.sel=d.dataset.d;render()}
+  if(t.dataset.del){
+    const [c,id]=t.dataset.del.split(":");
+    if(confirm("Supprimer cet élément ?")){await deleteDoc(doc(db,"users",uid,c,id));localStorage.removeItem("ics_"+id)}
+  }
+});
+document.addEventListener("change",e=>{if(e.target.dataset.done)updateDoc(doc(db,"users",uid,"tasks",e.target.dataset.done),{done:e.target.checked})});
+$("#pv").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()-1,1);render()};
+$("#nx").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,1);render()};
+$("#rf").onclick=refresh;
+$("#ff").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  await addDoc(col("feeds"),{name:f.get("name").trim(),url:f.get("url").trim(),color:f.get("color")});
+  e.target.reset();
+};
+
+const sync=()=>{
+  const task=$("#ty").value==="task";
+  $("#w2").hidden=task;$("#l1").textContent=task?"Heure limite":"Début";$("#dl").textContent=task?"Deadline (facultative)":"Date";
+};
+$("#ty").onchange=sync;
+$("#fab").onclick=()=>{$("#dd").value=S.sel;sync();$("#dlg").showModal()};
+$("#cn").onclick=()=>$("#dlg").close();
+$("#f").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),title=f.get("title").trim();
+  if(f.get("type")==="task")await addDoc(col("tasks"),{title,date:f.get("date")||"",time:f.get("t1")||"",done:false});
+  else await addDoc(col("events"),{title,date:f.get("date")||S.sel,start:f.get("t1")||"",end:f.get("t2")||""});
+  $("#dlg").close();e.target.reset();
+};
+</script>
+</body>
+</html>

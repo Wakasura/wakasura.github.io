@@ -15,7 +15,7 @@ a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* ---------- largeur de la barre selon la page ---------- */
-.p-home{--page-w:560px}.p-series{--page-w:680px}.p-japanese{--page-w:860px}.p-qiyana{--page-w:980px}.p-music{--page-w:1160px}
+.p-home{--page-w:560px}.p-series{--page-w:680px}.p-japanese{--page-w:860px}.p-qiyana{--page-w:980px}.p-music{--page-w:1700px}
 
 /* ---------- barre commune (créée par site.js) : pleine largeur, contenu aligné sur la page ---------- */
 .site-bar{position:fixed;top:0;left:0;right:0;z-index:20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);

@@ -97,14 +97,9 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} f
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // === À REMPLACER par la config de ton projet Firebase ===
-const firebaseConfig = {
-  apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
-  authDomain: "agenda-5928a.firebaseapp.com",
-  projectId: "agenda-5928a",
-  storageBucket: "agenda-5928a.firebasestorage.app",
-  messagingSenderId: "789764381866",
-  appId: "1:789764381866:web:82d6de44e7f54ae7d144d3"
-};
+const firebaseConfig={apiKey:"",authDomain:"",projectId:"",appId:""};
+// URL de ton relais Cloudflare Worker (ex: "https://agenda-relais.tonpseudo.workers.dev"), sinon laisse vide
+const PROXY="";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -170,7 +165,7 @@ function parseICS(t){
 }
 async function loadFeed(f){
   const u=f.url.trim().replace(/^webcal:/i,"https:"),enc=encodeURIComponent(u);
-  const tries=[u,"https://api.allorigins.win/raw?url="+enc,"https://corsproxy.io/?url="+enc,"https://api.codetabs.com/v1/proxy?quest="+enc];
+  const tries=[...(PROXY?[PROXY+"?url="+enc]:[]),u,"https://api.allorigins.win/raw?url="+enc,"https://corsproxy.io/?url="+enc,"https://api.codetabs.com/v1/proxy?quest="+enc];
   for(const x of tries){
     try{
       const r=await fetch(x),t=await r.text();

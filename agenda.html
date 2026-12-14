@@ -94,7 +94,7 @@ input[type=checkbox]{width:20px;height:20px}input[type=color]{padding:2px;height
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // === À REMPLACER par la config de ton projet Firebase ===
 const firebaseConfig = {
@@ -132,10 +132,24 @@ onAuthStateChanged(auth,u=>{
     S[n]=s.docs.map(d=>({id:d.id,...d.data()}));
     if(n==="feeds"){buildExt();refresh()}else render();
   })));
+  unsubs.push(onSnapshot(col("feedcache"),async s=>{
+    for(const d of s.docs){try{localStorage.setItem("ics_"+d.id,await unpack(d.data().d));if(ST[d.id]!=="ok")ST[d.id]="cache"}catch{}}
+    buildExt();
+  }));
 });
 
 /* ---- Abonnements ICS ---- */
 const ST={},CNT={};
+async function pack(t){
+  const st=new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"));
+  const b=new Uint8Array(await new Response(st).arrayBuffer());let x="";
+  for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode(...b.subarray(i,i+8192));
+  return btoa(x);
+}
+async function unpack(d){
+  const b=Uint8Array.from(atob(d),c=>c.charCodeAt(0));
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
 function parseICS(t){
   t=t.replace(/\r?\n[ \t]/g,"");
   const p=s=>{const m=s.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);if(!m)return null;
@@ -176,7 +190,7 @@ async function loadFeed(f){
   for(const x of tries){
     try{
       const r=await fetch(x),t=await r.text();
-      if(r.ok&&t.includes("BEGIN:VCALENDAR")){try{localStorage.setItem("ics_"+f.id,t)}catch{}ST[f.id]="ok";return}
+      if(r.ok&&t.includes("BEGIN:VCALENDAR")){try{localStorage.setItem("ics_"+f.id,t)}catch{}ST[f.id]="ok";pack(t).then(d=>d.length<9e5&&setDoc(doc(db,"users",uid,"feedcache",f.id),{d,at:Date.now()})).catch(()=>{});return}
     }catch{}
   }
   ST[f.id]=localStorage.getItem("ics_"+f.id)?"cache":"échec";
@@ -230,7 +244,7 @@ document.addEventListener("click",async e=>{
   const d=t.closest("[data-d]");if(d){S.sel=d.dataset.d;render()}
   if(t.dataset.del){
     const [c,id]=t.dataset.del.split(":");
-    if(confirm("Supprimer cet élément ?")){await deleteDoc(doc(db,"users",uid,c,id));localStorage.removeItem("ics_"+id)}
+    if(confirm("Supprimer cet élément ?")){await deleteDoc(doc(db,"users",uid,c,id));localStorage.removeItem("ics_"+id);if(c==="feeds")deleteDoc(doc(db,"users",uid,"feedcache",id)).catch(()=>{})}
   }
 });
 document.addEventListener("change",e=>{if(e.target.dataset.done)updateDoc(doc(db,"users",uid,"tasks",e.target.dataset.done),{done:e.target.checked})});

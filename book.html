@@ -28,19 +28,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ghost:hover{border-color:var(--accent)}
 h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 
-/* Écran de connexion (identique à agenda.html) */
+/* Écran de connexion */
 .c{min-height:70vh;display:grid;place-content:center;text-align:center;gap:16px;padding:20px}
 .c h1{font-size:2.2rem}
 
-/* Conteneur pleine largeur avec marges propres sur les bords */
-.book-wrap{width:100%;max-width:none!important;margin:0;padding:0 20px}
+/* Conteneur pleine largeur */
+.book-wrap{width:100%;max-width:none;margin:0;padding:0 20px}
 @media(max-width:640px){.book-wrap{padding:0 12px}}
 
-/* En-tête Hero style Dashboard (agenda.html) */
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0 16px}
-.hero-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hero h1{font-size:clamp(1.7rem,4vw,2.3rem)}
-.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+/* Barre d'actions sous la barre de navigation globale */
+.sub-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0 14px}
+.sub-hero-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .sync-pill.saving .sync-dot{background:var(--warn)}
 .sync-pill.err .sync-dot{background:var(--bad)}
@@ -53,8 +52,8 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 .dropdown-menu button:hover{background:var(--bg)}
 .dropdown-menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 
-/* Studio Pleine Largeur (Barre latérale + Éditeur étendu sur tout l'écran) */
-.studio{display:flex;gap:16px;width:100%;height:calc(100dvh - 155px);min-height:540px;align-items:stretch}
+/* Studio Pleine Largeur */
+.studio{display:flex;gap:16px;width:100%;height:calc(100dvh - 130px);min-height:540px;align-items:stretch}
 @media(max-width:900px){
   .studio{display:block;height:auto}
 }
@@ -95,8 +94,8 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 .is-rec .mini-tag{background:color-mix(in srgb,var(--recipe) 13%,transparent);color:var(--recipe)}
 .sb-foot{padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
 
-/* Zone Principale Éditeur + Aperçu (Remplit 100% de la largeur disponible) */
-.editor-stage{flex:1 1 auto!important;width:100%!important;max-width:none!important;min-width:0;margin:0!important;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+/* Zone Principale Éditeur + Aperçu */
+.editor-stage{flex:1 1 auto;width:100%;max-width:none;min-width:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:900px){.editor-stage{min-height:75dvh}}
 
 /* En-tête du document */
@@ -126,7 +125,7 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 #add-tag-input{width:88px;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 7px;font-size:12px}
 #add-tag-input:focus{width:125px}
 
-/* Panneaux Édition / Aperçu (50% / 50% sur toute la largeur) */
+/* Panneaux Édition / Aperçu */
 .panes{flex:1;display:flex;overflow:hidden;width:100%}
 .pane-edit{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg) 25%,var(--card))}
 .pane-edit.no-border{border-right:0}
@@ -182,7 +181,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </head>
 <body>
 
-<!-- Écran de connexion Google (identique à agenda.html) -->
+<!-- Écran de connexion Google -->
 <div id="login" class="c">
   <h1>Carnet &amp; Cuisine</h1>
   <p class="mut">Bloc-notes et livre de recettes Markdown synchronisés.</p>
@@ -190,12 +189,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="mut" id="err"></p>
 </div>
 
-<!-- Application intégrée comme agenda.html -->
+<!-- Application principale -->
 <div id="app" hidden class="book-wrap">
-  <div class="hero">
-    <div class="hero-title">
-      <button id="toggle-sidebar-btn" class="ghost" title="Afficher / masquer la liste" aria-label="Liste">☰</button>
-      <h1>Carnet &amp; Cuisine</h1>
+  <div class="sub-hero">
+    <div class="sub-hero-left">
+      <button id="toggle-sidebar-btn" class="ghost" title="Afficher / masquer la liste" aria-label="Liste">☰ Liste</button>
       <span id="sync-status" class="sync-pill" title="Synchronisation Firebase">
         <span class="sync-dot"></span>
         <span id="sync-text">Synchronisé</span>
@@ -256,7 +254,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       </div>
     </aside>
 
-    <!-- Zone principale : section au lieu de main pour éviter la contrainte max-width de site.css -->
+    <!-- Zone principale pleine largeur -->
     <section id="main-workspace" class="editor-stage">
       <div class="doc-head">
         <div class="doc-title-grp">

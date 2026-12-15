@@ -5,6 +5,7 @@
     : /\/qiyana-guide/.test(P) ? ['p-qiyana', 'Guide Qiyana']
     : /\/japanese-trainer/.test(P) ? ['p-japanese', 'Nihongo Sensei']
     : /series\.html$/.test(P) ? ['p-series', 'Mes séries']
+    : /agenda\.html$/.test(P) ? ['p-agenda', 'Dashboard']
     : ['p-home', 'Accueil'];
   document.body.classList.add(page[0]);
 

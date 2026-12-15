@@ -1,505 +1,378 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carnet & Cuisine — Bloc-notes & Livre de Recettes Markdown</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Polices Google Fonts : Lora (Serif élégant), Inter (Sans-serif lisible), JetBrains Mono (Code/Markdown) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Carnet &amp; Cuisine</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#eceef2">
+<style>
+:root{color-scheme:light;--bg:#eceef2;--fg:#15181d;--muted:#5b6370;--card:#fff;--line:#d3d8e0;--accent:#2d5bb0;--on-accent:#fff;--recipe:#c85a32;--bad:#c93a2b;--ok:#16794a;--warn:#a86a00;--shadow:0 1px 2px rgba(20,24,29,.06),0 6px 20px rgba(20,24,29,.06)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--recipe:#e88563;--bad:#ff7a6b;--ok:#3fbf86;--warn:#e0a947;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--on-accent:#0b1220;--recipe:#e88563;--bad:#ff7a6b;--ok:#3fbf86;--warn:#e0a947;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Lora', 'Georgia', 'serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        paper: {
-                            50: '#FDFBF7',
-                            100: '#F7F3EB',
-                            200: '#EFE8DA',
-                            300: '#E2D6C1',
-                            800: '#3D3832',
-                            900: '#26231F',
-                        },
-                        terracotta: {
-                            50: '#FDF5F2',
-                            100: '#FAE6DF',
-                            500: '#C85A32',
-                            600: '#B04A25',
-                            700: '#8F3A1C',
-                        },
-                        slateNote: {
-                            50: '#F2F6F9',
-                            100: '#E1EBF2',
-                            500: '#3B6988',
-                            600: '#2E536D',
-                            700: '#234054',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:6px 10px;border-radius:10px;font-weight:600;transition:background .15s,border-color .15s,opacity .15s}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mut{color:var(--muted)}
+.pri{background:var(--accent);color:var(--on-accent);padding:9px 16px}
+.pri:hover{opacity:.92}
+.pri-rec{background:var(--recipe);color:#fff;padding:8px 12px}
+.pri-rec:hover{opacity:.92}
+.ghost{border:1px solid var(--line);background:var(--card)}
+.ghost:hover{border-color:var(--accent)}
+h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 
-    <style>
-        /* Styles personnalisés pour le rendu Markdown et l'ergonomie */
-        body {
-            background-color: #FDFBF7;
-            color: #26231F;
-        }
+/* Écran de connexion (identique à agenda.html) */
+.c{min-height:70vh;display:grid;place-content:center;text-align:center;gap:16px;padding:20px}
+.c h1{font-size:2.2rem}
 
-        /* Barre de défilement discrète */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D6CBB8;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #B8A992;
-        }
+/* Conteneur principal */
+#app{flex:1;display:flex;flex-direction:column;max-width:1400px;width:100%;margin:0 auto;padding:8px 16px 24px}
 
-        /* Typographie du rendu Markdown */
-        .markdown-body h1 {
-            font-family: 'Lora', Georgia, serif;
-            font-size: 2rem;
-            font-weight: 700;
-            line-height: 1.25;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid #EFE8DA;
-            color: #26231F;
-        }
-        .markdown-body h2 {
-            font-family: 'Lora', Georgia, serif;
-            font-size: 1.45rem;
-            font-weight: 600;
-            margin-top: 1.75rem;
-            margin-bottom: 0.75rem;
-            color: #3D3832;
-        }
-        .markdown-body h3 {
-            font-family: 'Inter', sans-serif;
-            font-size: 1.15rem;
-            font-weight: 600;
-            margin-top: 1.25rem;
-            margin-bottom: 0.5rem;
-            color: #575047;
-        }
-        .markdown-body p {
-            margin-bottom: 1rem;
-            line-height: 1.7;
-        }
-        .markdown-body ul {
-            list-style-type: disc;
-            padding-left: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        .markdown-body ol {
-            list-style-type: decimal;
-            padding-left: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        .markdown-body li {
-            margin-bottom: 0.4rem;
-            line-height: 1.6;
-        }
-        .markdown-body ul.task-list {
-            list-style-type: none;
-            padding-left: 0.25rem;
-        }
-        .markdown-body li.task-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.65rem;
-            padding: 0.35rem 0.5rem;
-            border-radius: 0.5rem;
-            transition: background-color 0.15s ease;
-        }
-        .markdown-body li.task-item:hover {
-            background-color: #F7F3EB;
-        }
-        .markdown-body li.task-item input[type="checkbox"] {
-            margin-top: 0.3rem;
-            width: 1.1rem;
-            height: 1.1rem;
-            accent-color: #C85A32;
-            cursor: pointer;
-            border-radius: 0.25rem;
-            flex-shrink: 0;
-        }
-        .markdown-body li.task-item.checked span {
-            text-decoration: line-through;
-            color: #8C8275;
-        }
-        .markdown-body blockquote {
-            border-left: 4px solid #C85A32;
-            background-color: #F7F3EB;
-            padding: 0.75rem 1rem;
-            margin: 1rem 0;
-            border-radius: 0 0.5rem 0.5rem 0;
-            font-style: italic;
-            color: #575047;
-        }
-        .theme-note .markdown-body blockquote {
-            border-left-color: #3B6988;
-        }
-        .markdown-body code {
-            font-family: 'JetBrains Mono', monospace;
-            background-color: #EFE8DA;
-            padding: 0.15rem 0.4rem;
-            border-radius: 0.3rem;
-            font-size: 0.875em;
-            color: #8F3A1C;
-        }
-        .markdown-body pre {
-            background-color: #26231F;
-            color: #FDFBF7;
-            padding: 1rem;
-            border-radius: 0.75rem;
-            overflow-x: auto;
-            margin-bottom: 1rem;
-        }
-        .markdown-body pre code {
-            background: transparent;
-            color: inherit;
-            padding: 0;
-        }
-        .markdown-body hr {
-            border: 0;
-            height: 1px;
-            background: #E2D6C1;
-            margin: 1.5rem 0;
-        }
-        .markdown-body strong {
-            font-weight: 700;
-            color: #1F1C18;
-        }
-        .markdown-body a {
-            color: #C85A32;
-            text-decoration: underline;
-        }
+/* Barre supérieure de l'application */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 12px}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:clamp(1.5rem,3.5vw,2rem)}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync-pill.saving .sync-dot{background:var(--warn)}
+.sync-pill.err .sync-dot{background:var(--bad)}
+.topbar-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
-        /* Taille dynamique en mode Cuisine/Lecture */
-        .focus-scale-1 { font-size: 1rem; }
-        .focus-scale-2 { font-size: 1.2rem; }
-        .focus-scale-3 { font-size: 1.4rem; }
-        .focus-scale-2 h1 { font-size: 2.3rem; }
-        .focus-scale-3 h1 { font-size: 2.6rem; }
-    </style>
+/* Menu déroulant sauvegarde */
+.dropdown{position:relative}
+.dropdown-menu{position:absolute;right:0;top:calc(100% + 6px);width:240px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:40;display:grid;gap:2px}
+.dropdown-menu button{text-align:left;padding:8px 10px;font-size:13px;font-weight:500;border-radius:8px;display:flex;align-items:center;gap:8px}
+.dropdown-menu button:hover{background:var(--bg)}
+.dropdown-menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* Grille Workspace */
+.workspace{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;min-height:calc(100dvh - 150px);align-items:stretch}
+@media(max-width:920px){
+  .workspace{grid-template-columns:1fr;min-height:auto}
+}
+
+/* Barre latérale */
+.sidebar{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 135px)}
+@media(max-width:920px){
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(86vw,330px);max-height:100dvh;border-radius:0 16px 16px 0;z-index:60;transform:translateX(-105%);transition:transform .2s ease}
+  .sidebar.open{transform:translateX(0)}
+}
+.sb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+.sb-create{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.sb-filters{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 28px 7px 10px;font-size:13px}
+.search-clear{position:absolute;right:4px;padding:2px 6px;font-size:12px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{padding:5px 4px;font-size:12px;border-radius:7px;color:var(--muted)}
+.seg button.active{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tags-bar{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.tags-bar::-webkit-scrollbar{height:4px}
+.tag-pill{flex:none;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.tag-pill.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.doc-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.doc-card{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.doc-card:hover{border-color:var(--accent)}
+.doc-card.active{background:var(--card);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.doc-card.active.is-rec{border-color:var(--recipe);box-shadow:0 0 0 1px var(--recipe)}
+.doc-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
+.doc-card-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.doc-card-date{font-size:11px;color:var(--muted);flex:none}
+.doc-card-snip{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.doc-card-tags{display:flex;gap:4px;flex-wrap:wrap}
+.mini-tag{font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.is-rec .mini-tag{background:color-mix(in srgb,var(--recipe) 14%,transparent);color:var(--recipe)}
+.sb-foot{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* Zone d'édition & aperçu */
+.main-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 135px)}
+@media(max-width:920px){.main-card{max-height:none;min-height:70dvh}}
+.doc-head{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.doc-title-grp{flex:1;min-width:200px;display:flex;align-items:center;gap:8px}
+.type-badge{padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;flex:none}
+.type-badge.rec{background:color-mix(in srgb,var(--recipe) 15%,transparent);color:var(--recipe)}
+.type-badge.note{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+#doc-title-input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid transparent;font:700 1.25rem/1.2 "Newsreader",Georgia,serif;padding:4px 6px;border-radius:6px}
+#doc-title-input:hover,#doc-title-input:focus{border-bottom-color:var(--accent);background:var(--bg)}
+.doc-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.view-seg{display:flex;background:var(--bg);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.view-seg button{padding:4px 9px;font-size:12px;border-radius:7px;color:var(--muted)}
+.view-seg button.active{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media(max-width:760px){.hide-sm{display:none!important}}
+
+/* Barre outils Markdown + Tags */
+.doc-subbar{padding:6px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--card));display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.md-tools{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.md-tools button{padding:4px 8px;font-size:12px;border-radius:7px}
+.md-tools button:hover{background:var(--bg)}
+.md-tools .sep{width:1px;height:16px;background:var(--line);margin:0 4px}
+.doc-tags-edit{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.active-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.active-tag.rec{background:color-mix(in srgb,var(--recipe) 14%,transparent);color:var(--recipe)}
+.active-tag button{padding:0 2px;font-size:13px;line-height:1}
+#add-tag-input{width:88px;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 7px;font-size:12px}
+#add-tag-input:focus{width:120px}
+
+/* Panneaux Édition / Aperçu */
+.panes{flex:1;display:flex;overflow:hidden;min-height:420px}
+.pane-edit{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg) 35%,var(--card))}
+.pane-edit.no-border{border-right:0}
+#markdown-editor{flex:1;width:100%;border:0;background:transparent;padding:20px 24px;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none}
+#markdown-editor:focus{outline:none}
+.pane-prev{flex:1;overflow-y:auto;padding:22px 28px;background:var(--card)}
+
+/* Rendu Markdown */
+.markdown-body{max-width:72ch;margin:0 auto;line-height:1.65}
+.markdown-body h1{font-family:"Newsreader",Georgia,serif;font-size:1.85rem;padding-bottom:.4rem;margin:0 0 1rem;border-bottom:1px solid var(--line)}
+.markdown-body h2{font-family:"Newsreader",Georgia,serif;font-size:1.35rem;margin:1.6rem 0 .6rem}
+.markdown-body h3{font-size:1.05rem;font-weight:700;margin:1.2rem 0 .4rem;color:var(--muted)}
+.markdown-body p{margin:0 0 .9rem}
+.markdown-body ul,.markdown-body ol{padding-left:1.4rem;margin:0 0 1rem}
+.markdown-body li{margin-bottom:.35rem}
+.markdown-body ul.task-list{list-style:none;padding-left:0}
+.markdown-body li.task-item{display:flex;align-items:flex-start;gap:10px;padding:5px 8px;border-radius:8px;transition:background .12s}
+.markdown-body li.task-item:hover{background:var(--bg)}
+.markdown-body li.task-item input[type="checkbox"]{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--recipe);cursor:pointer}
+.theme-note .markdown-body li.task-item input[type="checkbox"]{accent-color:var(--accent)}
+.markdown-body li.task-item.checked span{text-decoration:line-through;opacity:.55}
+.markdown-body blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid var(--recipe);background:var(--bg);border-radius:0 10px 10px 0;font-style:italic;color:var(--muted)}
+.theme-note .markdown-body blockquote{border-left-color:var(--accent)}
+.markdown-body blockquote p:last-child{margin-bottom:0}
+.markdown-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+.markdown-body pre{background:var(--bg);border:1px solid var(--line);padding:12px 14px;border-radius:10px;overflow-x:auto;margin:0 0 1rem}
+.markdown-body pre code{border:0;padding:0;background:transparent}
+.markdown-body hr{border:0;border-top:1px solid var(--line);margin:1.4rem 0}
+.markdown-body a{color:var(--accent)}
+
+/* Mode Cuisine / Lecture plein écran */
+.focus-modal{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;flex-direction:column}
+.focus-bar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.focus-scroll{flex:1;overflow-y:auto;padding:24px 18px 80px}
+.focus-scale-1{font-size:15px}
+.focus-scale-2{font-size:18px}
+.focus-scale-3{font-size:21px}
+
+/* Dialogues & Toasts */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(92vw,400px);box-shadow:var(--shadow);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:90;display:grid;gap:8px;pointer-events:none}
+.toast{background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;animation:fadeIn .2s ease}
+.toast.err{border-color:var(--bad);color:var(--bad)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
-<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+<body>
 
-    <!-- EN-TÊTE PRINCIPAL -->
-    <header class="bg-paper-100 border-b border-paper-300 px-4 py-2.5 flex items-center justify-between gap-2 z-20 shrink-0">
-        <div class="flex items-center gap-3">
-            <!-- Bouton Menu Mobile -->
-            <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-paper-800 hover:bg-paper-200 transition" title="Ouvrir la liste">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
-            <!-- Logo & Titre -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-terracotta-500 text-white flex items-center justify-center shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-serif font-bold text-lg leading-none text-paper-900">Carnet & Cuisine</h1>
-                    <p class="text-xs text-stone-500 hidden sm:block">Bloc-notes & Livre de recettes Markdown</p>
-                </div>
-            </div>
-        </div>
+<!-- Écran de connexion Google (identique à agenda.html) -->
+<div id="login" class="c">
+  <h1>Carnet &amp; Cuisine</h1>
+  <p class="mut">Bloc-notes et livre de recettes Markdown synchronisés.</p>
+  <div><button id="in" class="pri">Se connecter avec Google</button></div>
+  <p class="mut" id="err"></p>
+</div>
 
-        <!-- Actions globales Import / Export -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Input caché pour importer .md ou .json -->
-            <input type="file" id="import-md-input" accept=".md,.markdown,.txt" multiple class="hidden">
-            <input type="file" id="import-backup-input" accept=".json" class="hidden">
-
-            <button onclick="document.getElementById('import-md-input').click()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium bg-white hover:bg-paper-200 text-paper-800 border border-paper-300 rounded-xl shadow-xs transition" title="Importer un ou plusieurs fichiers .md">
-                <svg class="w-4 h-4 text-terracotta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                </svg>
-                <span class="hidden md:inline">Importer .md</span>
-            </button>
-
-            <button id="export-md-btn" class="flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium bg-white hover:bg-paper-200 text-paper-800 border border-paper-300 rounded-xl shadow-xs transition" title="Télécharger la fiche active en .md">
-                <svg class="w-4 h-4 text-slateNote-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span class="hidden md:inline">Télécharger .md</span>
-            </button>
-
-            <!-- Menu Sauvegarde JSON -->
-            <div class="relative">
-                <button id="backup-menu-btn" class="p-2 rounded-xl bg-white hover:bg-paper-200 text-paper-800 border border-paper-300 transition" title="Sauvegarde complète & Options">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
-                    </svg>
-                </button>
-                <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-paper-300 py-1.5 z-50 text-sm">
-                    <button id="export-all-json-btn" class="w-full text-left px-4 py-2 hover:bg-paper-100 flex items-center gap-2 text-paper-800">
-                        <span>📦</span> Exporter tout (Sauvegarde JSON)
-                    </button>
-                    <button onclick="document.getElementById('import-backup-input').click()" class="w-full text-left px-4 py-2 hover:bg-paper-100 flex items-center gap-2 text-paper-800">
-                        <span>📂</span> Restaurer une sauvegarde JSON
-                    </button>
-                    <hr class="my-1 border-paper-200">
-                    <button id="reset-demo-btn" class="w-full text-left px-4 py-2 hover:bg-red-50 flex items-center gap-2 text-red-600">
-                        <span>✨</span> Ajouter les exemples par défaut
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- CONTENEUR PRINCIPAL -->
-    <div class="flex-1 flex overflow-hidden relative">
-
-        <!-- OVERLAY MOBILE POUR LA BARRE LATÉRALE -->
-        <div id="sidebar-overlay" class="fixed inset-0 bg-black/30 z-20 hidden lg:hidden"></div>
-
-        <!-- BARRE LATÉRALE GAUCHE (Bibliothèque) -->
-        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-80 max-w-[85vw] bg-paper-100 border-r border-paper-300 flex flex-col z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-            
-            <!-- Boutons de création rapide -->
-            <div class="p-3 grid grid-cols-2 gap-2 border-b border-paper-200">
-                <button id="new-recipe-btn" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium text-xs sm:text-sm rounded-xl shadow-xs transition cursor-pointer">
-                    <span>🍳</span> + Recette
-                </button>
-                <button id="new-note-btn" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-slateNote-500 hover:bg-slateNote-600 text-white font-medium text-xs sm:text-sm rounded-xl shadow-xs transition cursor-pointer">
-                    <span>📝</span> + Note
-                </button>
-            </div>
-
-            <!-- Recherche & Filtres par catégorie -->
-            <div class="p-3 space-y-2.5 border-b border-paper-200">
-                <!-- Barre de recherche -->
-                <div class="relative">
-                    <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input type="text" id="search-input" placeholder="Rechercher un titre, ingrédient..." class="w-full pl-9 pr-8 py-2 bg-white border border-paper-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-500/40">
-                    <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs">✕</button>
-                </div>
-
-                <!-- Onglets Catégories -->
-                <div class="grid grid-cols-3 bg-paper-200/80 p-1 rounded-xl text-xs font-medium">
-                    <button data-filter="all" class="filter-tab active py-1.5 rounded-lg bg-white text-paper-900 shadow-2xs transition">Toutes</button>
-                    <button data-filter="recipe" class="filter-tab py-1.5 rounded-lg text-stone-600 hover:text-paper-900 transition">Recettes</button>
-                    <button data-filter="note" class="filter-tab py-1.5 rounded-lg text-stone-600 hover:text-paper-900 transition">Notes</button>
-                </div>
-
-                <!-- Filtre par Tags -->
-                <div id="tags-filter-container" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                    <!-- Généré dynamiquement en JS -->
-                </div>
-            </div>
-
-            <!-- Liste des documents -->
-            <div id="items-list" class="flex-1 overflow-y-auto p-2.5 space-y-2">
-                <!-- Généré dynamiquement en JS -->
-            </div>
-
-            <!-- Pied de barre latérale (Statistiques) -->
-            <div class="px-4 py-2 bg-paper-200/50 border-t border-paper-300 text-xs text-stone-500 flex justify-between items-center">
-                <span id="stats-count">0 éléments</span>
-                <span class="text-[11px]">Sauvegarde auto ✓</span>
-            </div>
-        </aside>
-
-        <!-- ZONE PRINCIPALE (Éditeur & Aperçu) -->
-        <main id="main-workspace" class="flex-1 flex flex-col bg-paper-50 overflow-hidden">
-            
-            <!-- Barre supérieure du document actif -->
-            <div class="bg-white border-b border-paper-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                
-                <!-- Titre, Type et Tags du document -->
-                <div class="flex-1 min-w-[220px] flex flex-col sm:flex-row sm:items-center gap-2">
-                    <!-- Sélecteur de type (Recette / Note) -->
-                    <button id="toggle-type-btn" class="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-terracotta-100 text-terracotta-700" title="Cliquer pour basculer entre Recette et Note">
-                        <span id="type-icon">🍳</span>
-                        <span id="type-label">Recette</span>
-                    </button>
-
-                    <!-- Input Titre -->
-                    <input type="text" id="doc-title-input" placeholder="Titre de la recette ou de la note..." class="font-serif font-bold text-lg sm:text-xl text-paper-900 bg-transparent border-b border-transparent hover:border-paper-300 focus:border-terracotta-500 focus:outline-none px-1 py-0.5 flex-1">
-                </div>
-
-                <!-- Contrôles d'affichage & Mode Cuisine -->
-                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <!-- Sélecteur de mode d'affichage (Édition / Partagé / Aperçu) -->
-                    <div class="flex bg-paper-100 p-1 rounded-xl border border-paper-200 text-xs font-medium">
-                        <button data-view="edit" class="view-mode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-paper-900 transition" title="Éditeur Markdown seul">
-                            ✏️ Édition
-                        </button>
-                        <button data-view="split" class="view-mode-btn active px-2.5 py-1 rounded-lg bg-white text-paper-900 shadow-2xs transition hidden md:block" title="Édition et Aperçu côte à côte">
-                            ◫ Partagé
-                        </button>
-                        <button data-view="preview" class="view-mode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-paper-900 transition" title="Aperçu rendu seul">
-                            👁️ Aperçu
-                        </button>
-                    </div>
-
-                    <!-- Bouton Mode Cuisine / Lecture plein écran -->
-                    <button id="focus-mode-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-50 text-terracotta-700 hover:bg-terracotta-100 border border-terracotta-200 transition cursor-pointer" title="Ouvrir en mode Cuisine / Lecture sans distraction">
-                        <span>👨‍🍳</span>
-                        <span class="hidden sm:inline">Mode Cuisine</span>
-                    </button>
-
-                    <!-- Bouton Supprimer -->
-                    <button id="delete-doc-btn" class="p-1.5 rounded-xl text-stone-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" title="Supprimer cette fiche">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Barre secondaire : Gestion des Tags & Barre d'outils Markdown -->
-            <div class="bg-paper-100/70 border-b border-paper-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                
-                <!-- Outils de formatage Markdown -->
-                <div id="markdown-toolbar" class="flex items-center gap-1 overflow-x-auto py-0.5">
-                    <button type="button" data-md="bold" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 font-bold text-xs" title="Gras (**texte**)">B</button>
-                    <button type="button" data-md="italic" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 italic font-serif text-xs" title="Italique (*texte*)">I</button>
-                    <span class="h-4 w-px bg-paper-300 mx-0.5"></span>
-                    <button type="button" data-md="h1" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 font-semibold text-xs" title="Grand Titre (# )">H1</button>
-                    <button type="button" data-md="h2" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 font-semibold text-xs" title="Sous-titre (## )">H2</button>
-                    <button type="button" data-md="h3" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 font-semibold text-xs" title="Section (### )">H3</button>
-                    <span class="h-4 w-px bg-paper-300 mx-0.5"></span>
-                    <button type="button" data-md="checklist" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 text-xs flex items-center gap-1" title="Case à cocher / Ingrédient (- [ ] )">
-                        <span>☑️</span> <span class="hidden sm:inline">Ingrédient</span>
-                    </button>
-                    <button type="button" data-md="ul" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 text-xs" title="Liste à puces (- )">• Liste</button>
-                    <button type="button" data-md="ol" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 text-xs" title="Liste numérotée (1. )">1. Étapes</button>
-                    <span class="h-4 w-px bg-paper-300 mx-0.5"></span>
-                    <button type="button" data-md="quote" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 text-xs" title="Citation / Astuce (> )">❝ Astuce</button>
-                    <button type="button" data-md="hr" class="md-tool-btn px-2 py-1 rounded-lg hover:bg-paper-200 text-paper-800 text-xs" title="Séparateur (---)">—</button>
-                </div>
-
-                <!-- Éditeur de Tags / Étiquettes -->
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs text-stone-400">🏷️</span>
-                    <div id="active-doc-tags" class="flex items-center gap-1 flex-wrap">
-                        <!-- Tags actifs ici -->
-                    </div>
-                    <div class="relative flex items-center">
-                        <input type="text" id="add-tag-input" list="suggested-tags" placeholder="+ tag..." class="w-24 focus:w-32 transition-all text-xs bg-white border border-paper-300 rounded-lg px-2 py-1 focus:outline-none focus:border-terracotta-500">
-                        <datalist id="suggested-tags">
-                            <option value="Entrée">
-                            <option value="Plat">
-                            <option value="Dessert">
-                            <option value="Rapide">
-                            <option value="Végétarien">
-                            <option value="Idées">
-                            <option value="Courses">
-                            <option value="Personnel">
-                        </datalist>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ZONE ÉDITEUR + APERÇU -->
-            <div id="editor-preview-container" class="flex-1 flex overflow-hidden">
-                
-                <!-- Colonne Éditeur Markdown -->
-                <div id="editor-pane" class="flex-1 flex flex-col h-full border-r border-paper-200 bg-paper-50">
-                    <textarea id="markdown-editor" spellcheck="true" placeholder="Écrivez votre recette ou votre note en Markdown ici...&#10;&#10;Astuce : utilisez - [ ] pour créer des cases à cocher interactives pour vos ingrédients !" class="flex-1 w-full p-5 sm:p-8 bg-transparent font-mono text-sm sm:text-[15px] leading-relaxed text-paper-900 resize-none focus:outline-none"></textarea>
-                </div>
-
-                <!-- Colonne Aperçu Rendu -->
-                <div id="preview-pane" class="flex-1 h-full overflow-y-auto bg-white p-5 sm:p-8 lg:px-12">
-                    <div id="markdown-preview" class="markdown-body max-w-3xl mx-auto">
-                        <!-- Rendu HTML généré ici -->
-                    </div>
-                </div>
-
-            </div>
-        </main>
+<!-- Application principale -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="mobile-menu-btn" class="ghost" aria-label="Ouvrir la liste">☰</button>
+      <h1>Carnet &amp; Cuisine</h1>
+      <span id="sync-status" class="sync-pill" title="Synchronisation Firebase">
+        <span class="sync-dot"></span>
+        <span id="sync-text">Synchronisé</span>
+      </span>
     </div>
 
-    <!-- MODAL MODE CUISINE / LECTURE PLEIN ÉCRAN -->
-    <div id="focus-modal" class="fixed inset-0 bg-paper-50 z-50 hidden flex-col">
-        <!-- Barre supérieure Mode Cuisine -->
-        <div class="bg-paper-100 border-b border-paper-300 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 shrink-0">
-            <div class="flex items-center gap-3">
-                <span id="focus-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-terracotta-500 text-white">🍳 Mode Cuisine</span>
-                <span class="text-xs text-stone-500 hidden md:inline">Cochez les ingrédients et étapes au fur et à mesure</span>
-            </div>
+    <div class="topbar-acts">
+      <input type="file" id="import-md-input" accept=".md,.markdown,.txt" multiple hidden>
+      <input type="file" id="import-backup-input" accept=".json" hidden>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Contrôle taille du texte -->
-                <div class="flex items-center bg-white border border-paper-300 rounded-xl p-1 text-xs font-semibold">
-                    <button id="font-decrease-btn" class="px-2.5 py-1 hover:bg-paper-100 rounded-lg" title="Réduire le texte">A-</button>
-                    <span id="font-scale-label" class="px-2 text-stone-500">100%</span>
-                    <button id="font-increase-btn" class="px-2.5 py-1 hover:bg-paper-100 rounded-lg" title="Agrandir le texte">A+</button>
-                </div>
+      <button id="import-md-btn" class="ghost" title="Importer un ou plusieurs fichiers .md">📥 <span class="hide-sm">Importer .md</span></button>
+      <button id="export-md-btn" class="ghost" title="Télécharger la fiche active en .md">⬇️ <span class="hide-sm">Exporter .md</span></button>
 
-                <!-- Bouton Garder l'écran allumé (Wake Lock API) -->
-                <button id="wakelock-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-paper-300 text-paper-800 hover:bg-paper-200 transition" title="Empêcher la mise en veille de l'écran pendant la cuisine">
-                    <span id="wakelock-icon">💡</span>
-                    <span class="hidden sm:inline" id="wakelock-text">Écran actif : Off</span>
-                </button>
-
-                <!-- Fermer le mode cuisine -->
-                <button id="close-focus-btn" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-paper-900 text-white hover:bg-paper-800 transition cursor-pointer">
-                    <span>✕</span> Quitter
-                </button>
-            </div>
+      <div class="dropdown">
+        <button id="backup-menu-btn" class="ghost" aria-label="Options et sauvegardes">•••</button>
+        <div id="backup-dropdown" class="dropdown-menu" hidden>
+          <button id="export-all-json-btn">📦 Exporter tout (JSON)</button>
+          <button id="import-backup-btn">📂 Restaurer un JSON</button>
+          <hr>
+          <button id="reset-demo-btn">✨ Ajouter les exemples</button>
+          <hr>
+          <button id="out" style="color:var(--bad)">🚪 Se déconnecter</button>
         </div>
-
-        <!-- Contenu de lecture confortable -->
-        <div class="flex-1 overflow-y-auto p-6 sm:p-10 lg:p-14">
-            <div id="focus-content" class="markdown-body max-w-3xl mx-auto focus-scale-2 pb-20">
-                <!-- Contenu rendu injecté ici -->
-            </div>
-        </div>
+      </div>
     </div>
+  </header>
 
-    <!-- BOÎTE DE DIALOGUE DE CONFIRMATION PERSONNALISÉE (Remplace confirm()) -->
-    <div id="confirm-modal" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-paper-200">
-            <h3 id="confirm-title" class="font-serif font-bold text-lg text-paper-900 mb-2">Confirmation</h3>
-            <p id="confirm-message" class="text-sm text-stone-600 mb-6">Êtes-vous sûr de vouloir effectuer cette action ?</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-paper-100 hover:bg-paper-200 text-paper-800 transition">Annuler</button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition">Supprimer</button>
-            </div>
+  <div id="sb-overlay" class="sb-overlay" hidden></div>
+
+  <div class="workspace">
+    <!-- Barre latérale : liste des recettes & notes -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sb-create">
+        <button id="new-recipe-btn" class="pri-rec">🍳 + Recette</button>
+        <button id="new-note-btn" class="pri">📝 + Note</button>
+      </div>
+
+      <div class="sb-filters">
+        <div class="search-wrap">
+          <input type="text" id="search-input" placeholder="Rechercher titre, ingrédient…">
+          <button id="clear-search-btn" class="search-clear" hidden aria-label="Effacer">✕</button>
         </div>
+
+        <div class="seg">
+          <button data-filter="all" class="filter-tab active">Toutes</button>
+          <button data-filter="recipe" class="filter-tab">Recettes</button>
+          <button data-filter="note" class="filter-tab">Notes</button>
+        </div>
+
+        <div id="tags-filter-container" class="tags-bar"></div>
+      </div>
+
+      <div id="items-list" class="doc-list"></div>
+
+      <div class="sb-foot">
+        <span id="stats-count">0 fiche</span>
+        <span>Cloud Firebase</span>
+      </div>
+    </aside>
+
+    <!-- Éditeur & Aperçu -->
+    <main id="main-workspace" class="main-card">
+      <div class="doc-head">
+        <div class="doc-title-grp">
+          <button id="toggle-type-btn" class="type-badge rec" title="Cliquer pour basculer entre Recette et Note">
+            <span id="type-icon">🍳</span>
+            <span id="type-label">Recette</span>
+          </button>
+          <input type="text" id="doc-title-input" placeholder="Titre de la recette ou de la note…">
+        </div>
+
+        <div class="doc-controls">
+          <div class="view-seg">
+            <button data-view="edit" class="view-mode-btn">✏️ Édition</button>
+            <button data-view="split" class="view-mode-btn active hide-sm">◫ Partagé</button>
+            <button data-view="preview" class="view-mode-btn">👁️ Aperçu</button>
+          </div>
+
+          <button id="focus-mode-btn" class="ghost" title="Mode Cuisine / Lecture plein écran">👨‍🍳 <span class="hide-sm">Mode Cuisine</span></button>
+          <button id="delete-doc-btn" class="ghost" style="color:var(--bad)" title="Supprimer cette fiche" aria-label="Supprimer">🗑️</button>
+        </div>
+      </div>
+
+      <div class="doc-subbar">
+        <div id="markdown-toolbar" class="md-tools">
+          <button type="button" data-md="bold" title="Gras"><b>B</b></button>
+          <button type="button" data-md="italic" title="Italique"><i>I</i></button>
+          <span class="sep"></span>
+          <button type="button" data-md="h1" title="Titre H1">H1</button>
+          <button type="button" data-md="h2" title="Sous-titre H2">H2</button>
+          <button type="button" data-md="h3" title="Section H3">H3</button>
+          <span class="sep"></span>
+          <button type="button" data-md="checklist" title="Ingrédient / Case à cocher">☑️ Ingrédient</button>
+          <button type="button" data-md="ul" title="Liste à puces">• Liste</button>
+          <button type="button" data-md="ol" title="Étapes numérotées">1. Étapes</button>
+          <span class="sep"></span>
+          <button type="button" data-md="quote" title="Astuce / Citation">❝ Astuce</button>
+          <button type="button" data-md="hr" title="Séparateur">—</button>
+        </div>
+
+        <div class="doc-tags-edit">
+          <span class="mut" style="font-size:12px">🏷️</span>
+          <div id="active-doc-tags" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+          <input type="text" id="add-tag-input" list="suggested-tags" placeholder="+ tag…">
+          <datalist id="suggested-tags">
+            <option value="Entrée">
+            <option value="Plat">
+            <option value="Dessert">
+            <option value="Rapide">
+            <option value="Végétarien">
+            <option value="Idées">
+            <option value="Courses">
+            <option value="Personnel">
+          </datalist>
+        </div>
+      </div>
+
+      <div class="panes">
+        <div id="editor-pane" class="pane-edit">
+          <textarea id="markdown-editor" spellcheck="true" placeholder="Écrivez votre recette ou votre note en Markdown ici…&#10;&#10;Astuce : utilisez - [ ] pour créer des cases à cocher interactives pour vos ingrédients !"></textarea>
+        </div>
+        <div id="preview-pane" class="pane-prev">
+          <div id="markdown-preview" class="markdown-body"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mode Cuisine / Lecture plein écran -->
+<div id="focus-modal" class="focus-modal" hidden>
+  <div class="focus-bar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span id="focus-badge" class="type-badge rec">👨‍🍳 Mode Cuisine</span>
+      <span class="mut hide-sm" style="font-size:13px">Cochez les ingrédients et étapes au fur et à mesure</span>
     </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="view-seg">
+        <button id="font-decrease-btn" title="Réduire le texte">A-</button>
+        <span id="font-scale-label" style="padding:4px 8px;font-size:12px" class="mut">100%</span>
+        <button id="font-increase-btn" title="Agrandir le texte">A+</button>
+      </div>
+      <button id="wakelock-btn" class="ghost" title="Empêcher l'écran de s'éteindre">💡 <span id="wakelock-text" class="hide-sm">Écran actif : Off</span></button>
+      <button id="close-focus-btn" class="pri">✕ Quitter</button>
+    </div>
+  </div>
+  <div class="focus-scroll">
+    <div id="focus-content" class="markdown-body focus-scale-2"></div>
+  </div>
+</div>
 
-    <!-- NOTIFICATION TOAST -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+<!-- Dialogue de confirmation -->
+<dialog id="confirm-dlg">
+  <h2 id="confirm-title" style="font-size:1.25rem;margin-bottom:8px">Confirmation</h2>
+  <p id="confirm-message" class="mut" style="margin:0 0 18px"></p>
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+    <button id="confirm-cancel-btn" class="ghost">Annuler</button>
+    <button id="confirm-ok-btn" class="pri" style="background:var(--bad);color:#fff">Supprimer</button>
+  </div>
+</dialog>
 
-    <!-- SCRIPT PRINCIPAL DE L'APPLICATION -->
-    <script>
-        /**
-         * CARNET & CUISINE — Application complète de prise de notes et livre de recettes Markdown
-         * Architecture : Vanilla JS + LocalStorage + Parseur Markdown intégré avec cases à cocher interactives
-         */
+<div id="toasts"></div>
 
-        // ==========================================
-        // 1. DONNÉES D'EXEMPLE & MODÈLES MARKDOWN
-        // ==========================================
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        const RECIPE_TEMPLATE = `# Nom de la Recette
+/* Configuration Firebase identique à agenda.html */
+const firebaseConfig = {
+  apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
+  authDomain: "agenda-5928a.firebaseapp.com",
+  projectId: "agenda-5928a",
+  storageBucket: "agenda-5928a.firebasestorage.app",
+  messagingSenderId: "789764381866",
+  appId: "1:789764381866:web:82d6de44e7f54ae7d144d3"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+
+const $ = s => document.querySelector(s);
+const ACTIVE_ID_KEY = 'carnet_cuisine_active_id_v1';
+const LEGACY_LOCAL_KEY = 'carnet_cuisine_docs_v1';
+
+const RECIPE_TEMPLATE = `# Nom de la Recette
 
 > 💡 *Petite description gourmande ou astuce du chef ici.*
 
@@ -529,7 +402,7 @@
 - À tester la prochaine fois avec un peu de vanille ou de fleur d'oranger.
 `;
 
-        const NOTE_TEMPLATE = `# Nouvelle Note
+const NOTE_TEMPLATE = `# Nouvelle Note
 
 Date : ${new Date().toLocaleDateString('fr-FR')}
 
@@ -544,14 +417,14 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
 > Note : Utilisez la barre d'outils ci-dessus pour formater votre texte en Markdown.
 `;
 
-        const DEFAULT_ITEMS = [
-            {
-                id: 'recette-crepes-maison',
-                type: 'recipe',
-                title: 'Crêpes maison légères',
-                tags: ['Dessert', 'Rapide'],
-                updatedAt: Date.now() - 3600000 * 5,
-                content: `# Crêpes maison légères
+const DEFAULT_ITEMS = [
+  {
+    id: 'recette-crepes-maison',
+    type: 'recipe',
+    title: 'Crêpes maison légères',
+    tags: ['Dessert', 'Rapide'],
+    updatedAt: Date.now() - 3600000 * 5,
+    content: `# Crêpes maison légères
 
 > La recette inratable pour la Chandeleur ou un goûter gourmand du dimanche après-midi.
 
@@ -583,14 +456,14 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
 
 ## 💡 Astuces de dégustation
 - Gardez les crêpes au chaud sous une feuille d'aluminium ou posées sur une assiette au-dessus d'une casserole d'eau frémissante.`
-            },
-            {
-                id: 'recette-pates-ail-huile',
-                type: 'recipe',
-                title: 'Spaghetti Aglio, Olio e Peperoncino',
-                tags: ['Plat', 'Rapide', 'Végétarien'],
-                updatedAt: Date.now() - 3600000 * 24,
-                content: `# Spaghetti Aglio, Olio e Peperoncino
+  },
+  {
+    id: 'recette-pates-ail-huile',
+    type: 'recipe',
+    title: 'Spaghetti Aglio, Olio e Peperoncino',
+    tags: ['Plat', 'Rapide', 'Végétarien'],
+    updatedAt: Date.now() - 3600000 * 24,
+    content: `# Spaghetti Aglio, Olio e Peperoncino
 
 > Le grand classique italien prêt en moins de 15 minutes avec seulement quelques ingrédients du placard.
 
@@ -617,14 +490,14 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
 3. **Chauffer l'huile doucement :** Dans une grande poêle, versez l'huile d'olive à feu doux. Ajoutez l'ail émincé, les tiges de persil et le piment. L'ail doit frémir doucement sans jamais brunir (sinon il devient amer).
 4. **Émulsionner :** Prélevez une louche d'eau de cuisson riche en amidon et versez-la dans la poêle. Égouttez les pâtes **1 minute avant** la fin du temps indiqué et transférez-les directement dans la poêle.
 5. **Finaliser :** Mélangez vivement hors du feu avec le persil ciselé pour créer une sauce onctueuse qui enrobe chaque spaghetti. Servez immédiatement !`
-            },
-            {
-                id: 'note-liste-courses',
-                type: 'note',
-                title: 'Liste de courses & Marché du samedi',
-                tags: ['Courses', 'Personnel'],
-                updatedAt: Date.now() - 3600000 * 48,
-                content: `# Liste de courses & Marché
+  },
+  {
+    id: 'note-liste-courses',
+    type: 'note',
+    title: 'Liste de courses & Marché du samedi',
+    tags: ['Courses', 'Personnel'],
+    updatedAt: Date.now() - 3600000 * 48,
+    content: `# Liste de courses & Marché
 
 Penser à prendre les sacs réutilisables et les boîtes en verre pour le vrac.
 
@@ -646,1089 +519,817 @@ Penser à prendre les sacs réutilisables et les boîtes en verre pour le vrac.
 - **Lundi soir :** Spaghetti Aglio e Olio + salade verte
 - **Mercredi midi :** Crêpes salées jambon-fromage-champignons
 - **Vendredi soir :** Risotto crémeux aux champignons`
-            }
-        ];
+  }
+];
 
-        // ==========================================
-        // 2. ÉTAT GLOBAL DE L'APPLICATION
-        // ==========================================
+let uid = null;
+let unsub = null;
+let saveTimers = {};
+let initializedCloud = false;
 
-        const STORAGE_KEY = 'carnet_cuisine_docs_v1';
-        const ACTIVE_ID_KEY = 'carnet_cuisine_active_id_v1';
+let state = {
+  docs: [],
+  activeId: localStorage.getItem(ACTIVE_ID_KEY) || null,
+  filterType: 'all',
+  filterTag: null,
+  searchQuery: '',
+  viewMode: window.innerWidth >= 768 ? 'split' : 'edit',
+  focusScale: 2,
+  wakeLock: null
+};
 
-        let state = {
-            docs: [],
-            activeId: null,
-            filterType: 'all', // 'all' | 'recipe' | 'note'
-            filterTag: null,
-            searchQuery: '',
-            viewMode: window.innerWidth >= 768 ? 'split' : 'edit', // 'edit' | 'split' | 'preview'
-            focusScale: 2, // 1, 2, 3
-            wakeLock: null
-        };
+const notesCol = () => collection(db, "users", uid, "notes");
+const noteRef = id => doc(db, "users", uid, "notes", id);
 
-        // ==========================================
-        // 3. PARSEUR MARKDOWN VANILLA ROBUSTE
-        // ==========================================
+function setSyncState(mode, text) {
+  const el = $('#sync-status');
+  el.className = 'sync-pill' + (mode === 'saving' ? ' saving' : mode === 'err' ? ' err' : '');
+  $('#sync-text').textContent = text;
+}
 
-        function escapeHtml(str) {
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+/* ---- Authentification & Synchronisation Firebase ---- */
+$('#in').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $('#err').textContent = e.message);
+$('#out').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  if (unsub) { unsub(); unsub = null; }
+  $('#login').hidden = !!user;
+  $('#app').hidden = !user;
+
+  if (!user) {
+    uid = null;
+    state.docs = [];
+    initializedCloud = false;
+    return;
+  }
+
+  uid = user.uid;
+  initializedCloud = false;
+  setSyncState('saving', 'Connexion…');
+
+  unsub = onSnapshot(notesCol(), async snap => {
+    const cloudDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    cloudDocs.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    // Première synchronisation si le cloud est vide : migration localStorage ou exemples par défaut
+    if (!initializedCloud && cloudDocs.length === 0 && !snap.metadata.hasPendingWrites) {
+      initializedCloud = true;
+      let seedDocs = [];
+      try {
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_LOCAL_KEY) || 'null');
+        if (Array.isArray(legacy) && legacy.length > 0) seedDocs = legacy;
+      } catch {}
+      if (!seedDocs.length) seedDocs = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+      for (const item of seedDocs) {
+        const cleanId = item.id || generateId();
+        await setDoc(noteRef(cleanId), { ...item, id: cleanId });
+      }
+      return;
+    }
+
+    initializedCloud = true;
+    state.docs = cloudDocs;
+
+    if (!state.activeId || !state.docs.some(d => d.id === state.activeId)) {
+      state.activeId = state.docs[0]?.id || null;
+      if (state.activeId) localStorage.setItem(ACTIVE_ID_KEY, state.activeId);
+    }
+
+    setSyncState('ok', snap.metadata.fromCache ? 'Hors-ligne (cache)' : 'Synchronisé');
+    renderAll();
+  }, err => {
+    console.error(err);
+    setSyncState('err', 'Erreur sync');
+    showToast('Erreur Firestore : ' + err.message, 'error');
+  });
+});
+
+function persistDoc(docObj, immediate = false) {
+  if (!uid || !docObj) return;
+  setSyncState('saving', 'Enregistrement…');
+  clearTimeout(saveTimers[docObj.id]);
+
+  const write = async () => {
+    try {
+      await setDoc(noteRef(docObj.id), {
+        id: docObj.id,
+        type: docObj.type || 'recipe',
+        title: docObj.title || '',
+        tags: Array.isArray(docObj.tags) ? docObj.tags : [],
+        content: docObj.content || '',
+        updatedAt: docObj.updatedAt || Date.now()
+      });
+      setSyncState('ok', 'Synchronisé');
+    } catch (e) {
+      setSyncState('err', 'Erreur sync');
+      showToast('Erreur sauvegarde cloud : ' + e.message, 'error');
+    }
+  };
+
+  if (immediate) write();
+  else saveTimers[docObj.id] = setTimeout(write, 450);
+}
+
+/* ---- Parseur Markdown ---- */
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function formatInlineMarkdown(text) {
+  let escaped = escapeHtml(text);
+  escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+  escaped = escaped.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  escaped = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  escaped = escaped.replace(/__(.+?)__/g, '<strong>$1</strong>');
+  escaped = escaped.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  escaped = escaped.replace(/_(.+?)_/g, '<em>$1</em>');
+  escaped = escaped.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return escaped;
+}
+
+function parseMarkdown(mdText) {
+  if (!mdText || !mdText.trim()) {
+    return '<p class="mut"><em>Document vide. Commencez à écrire dans l’éditeur…</em></p>';
+  }
+
+  const lines = mdText.split('\n');
+  let html = [];
+  let inCodeBlock = false;
+  let codeBuffer = [];
+  let listType = null;
+  let inBlockquote = false;
+  let taskIndex = 0;
+
+  const closeList = () => {
+    if (listType) {
+      html.push(listType === 'ol' ? '</ol>' : '</ul>');
+      listType = null;
+    }
+  };
+  const closeBlockquote = () => {
+    if (inBlockquote) {
+      html.push('</blockquote>');
+      inBlockquote = false;
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    if (line.trim().startsWith('```')) {
+      closeList();
+      closeBlockquote();
+      if (!inCodeBlock) {
+        inCodeBlock = true;
+        codeBuffer = [];
+      } else {
+        inCodeBlock = false;
+        html.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+      }
+      continue;
+    }
+
+    if (inCodeBlock) { codeBuffer.push(line); continue; }
+
+    const trimmed = line.trim();
+    if (trimmed === '') { closeList(); closeBlockquote(); continue; }
+
+    if (/^([-*_])\1{2,}$/.test(trimmed)) {
+      closeList(); closeBlockquote();
+      html.push('<hr>');
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch) {
+      closeList(); closeBlockquote();
+      const level = headingMatch[1].length;
+      html.push(`<h${level}>${formatInlineMarkdown(headingMatch[2])}</h${level}>`);
+      continue;
+    }
+
+    if (trimmed.startsWith('>')) {
+      closeList();
+      if (!inBlockquote) { html.push('<blockquote>'); inBlockquote = true; }
+      html.push(`<p>${formatInlineMarkdown(trimmed.replace(/^>\s?/, ''))}</p>`);
+      continue;
+    } else {
+      closeBlockquote();
+    }
+
+    const taskMatch = trimmed.match(/^[-*]\s+\[([ xX])\]\s+(.+)$/);
+    if (taskMatch) {
+      if (listType !== 'task') { closeList(); html.push('<ul class="task-list">'); listType = 'task'; }
+      const isChecked = taskMatch[1].toLowerCase() === 'x';
+      html.push(`<li class="task-item ${isChecked ? 'checked' : ''}"><input type="checkbox" data-task-index="${taskIndex}" ${isChecked ? 'checked' : ''}><span>${formatInlineMarkdown(taskMatch[2])}</span></li>`);
+      taskIndex++;
+      continue;
+    }
+
+    const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (ulMatch) {
+      if (listType !== 'ul') { closeList(); html.push('<ul>'); listType = 'ul'; }
+      html.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+      continue;
+    }
+
+    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    if (olMatch) {
+      if (listType !== 'ol') { closeList(); html.push('<ol>'); listType = 'ol'; }
+      html.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+      continue;
+    }
+
+    closeList();
+    html.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
+  }
+
+  closeList();
+  closeBlockquote();
+  if (inCodeBlock) html.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+  return html.join('\n');
+}
+
+/* ---- Actions CRUD ---- */
+const getActiveDoc = () => state.docs.find(d => d.id === state.activeId) || null;
+const generateId = () => 'doc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
+
+function createNewDocument(type) {
+  const isRecipe = type === 'recipe';
+  const newDoc = {
+    id: generateId(),
+    type,
+    title: isRecipe ? 'Nouvelle Recette' : 'Nouvelle Note',
+    tags: isRecipe ? ['Plat'] : ['Idées'],
+    updatedAt: Date.now(),
+    content: isRecipe ? RECIPE_TEMPLATE : NOTE_TEMPLATE
+  };
+
+  state.docs.unshift(newDoc);
+  state.activeId = newDoc.id;
+  localStorage.setItem(ACTIVE_ID_KEY, newDoc.id);
+  if (state.filterType !== 'all' && state.filterType !== type) state.filterType = 'all';
+
+  persistDoc(newDoc, true);
+  renderAll();
+  closeMobileSidebar();
+  showToast(isRecipe ? 'Nouvelle recette créée 🍳' : 'Nouvelle note créée 📝');
+
+  const titleInput = $('#doc-title-input');
+  titleInput.focus();
+  titleInput.select();
+}
+
+function selectDocument(id) {
+  state.activeId = id;
+  localStorage.setItem(ACTIVE_ID_KEY, id);
+  renderSidebar();
+  renderActiveDocument();
+  closeMobileSidebar();
+}
+
+function deleteActiveDocument() {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
+  openConfirmModal(
+    'Supprimer cette fiche ?',
+    `Voulez-vous vraiment supprimer « ${docObj.title || 'Sans titre'} » ?`,
+    async () => {
+      const delId = docObj.id;
+      clearTimeout(saveTimers[delId]);
+      state.docs = state.docs.filter(d => d.id !== delId);
+      state.activeId = state.docs[0]?.id || null;
+      if (state.activeId) localStorage.setItem(ACTIVE_ID_KEY, state.activeId);
+      renderAll();
+      try {
+        await deleteDoc(noteRef(delId));
+        showToast('Fiche supprimée');
+      } catch (e) {
+        showToast('Erreur suppression : ' + e.message, 'error');
+      }
+    }
+  );
+}
+
+function toggleDocumentType() {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+  docObj.type = docObj.type === 'recipe' ? 'note' : 'recipe';
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj, true);
+  renderAll();
+  showToast(`Converti en ${docObj.type === 'recipe' ? 'Recette 🍳' : 'Note 📝'}`);
+}
+
+function toggleMarkdownCheckbox(targetIndex) {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
+  const lines = docObj.content.split('\n');
+  let currentIdx = 0;
+  let inCodeBlock = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith('```')) { inCodeBlock = !inCodeBlock; continue; }
+    if (inCodeBlock) continue;
+
+    const match = lines[i].match(/^(\s*[-*]\s+\[)([ xX])(\]\s+.*)$/);
+    if (match) {
+      if (currentIdx === targetIndex) {
+        lines[i] = `${match[1]}${match[2].toLowerCase() === 'x' ? ' ' : 'x'}${match[3]}`;
+        break;
+      }
+      currentIdx++;
+    }
+  }
+
+  docObj.content = lines.join('\n');
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj, true);
+  $('#markdown-editor').value = docObj.content;
+  updatePreviewOnly();
+}
+
+/* ---- Barre d'outils Markdown ---- */
+function applyMarkdownTool(tool) {
+  const textarea = $('#markdown-editor');
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const text = textarea.value;
+  const selected = text.substring(start, end);
+  let insertion = '';
+  let cursorOffset = 0;
+
+  switch (tool) {
+    case 'bold': insertion = `**${selected || 'texte en gras'}**`; cursorOffset = selected ? insertion.length : 2; break;
+    case 'italic': insertion = `*${selected || 'texte en italique'}*`; cursorOffset = selected ? insertion.length : 1; break;
+    case 'h1': insertion = `\n# ${selected || 'Grand Titre'}\n`; cursorOffset = insertion.length; break;
+    case 'h2': insertion = `\n## ${selected || 'Sous-titre'}\n`; cursorOffset = insertion.length; break;
+    case 'h3': insertion = `\n### ${selected || 'Section'}\n`; cursorOffset = insertion.length; break;
+    case 'checklist': insertion = `\n- [ ] ${selected || 'Ingrédient ou tâche'}`; cursorOffset = insertion.length; break;
+    case 'ul': insertion = `\n- ${selected || 'Élément de liste'}`; cursorOffset = insertion.length; break;
+    case 'ol': insertion = `\n1. ${selected || 'Étape de préparation'}`; cursorOffset = insertion.length; break;
+    case 'quote': insertion = `\n> ${selected || 'Astuce ou remarque'}`; cursorOffset = insertion.length; break;
+    case 'hr': insertion = `\n\n---\n\n`; cursorOffset = insertion.length; break;
+  }
+
+  textarea.value = text.substring(0, start) + insertion + text.substring(end);
+  docObj.content = textarea.value;
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj);
+  updatePreviewOnly();
+  renderSidebar();
+
+  textarea.focus();
+  if (!selected && (tool === 'bold' || tool === 'italic')) {
+    textarea.setSelectionRange(start + cursorOffset, start + insertion.length - cursorOffset);
+  } else {
+    textarea.setSelectionRange(start + cursorOffset, start + cursorOffset);
+  }
+}
+
+/* ---- Import / Export .md & .json ---- */
+function exportActiveAsMarkdown() {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
+  const safeName = (docObj.title || 'fiche')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'fiche';
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([docObj.content], { type: 'text/markdown;charset=utf-8' }));
+  a.download = `${safeName}.md`;
+  a.click();
+  showToast(`Fichier « ${safeName}.md » téléchargé ⬇️`);
+}
+
+function handleImportMarkdownFiles(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = async e => {
+      const content = e.target.result;
+      const h1Match = content.match(/^#\s+(.+)$/m);
+      const fileTitle = file.name.replace(/\.(md|markdown|txt)$/i, '').replace(/[-_]/g, ' ');
+      const title = h1Match ? h1Match[1].trim() : fileTitle;
+      const lower = content.toLowerCase();
+      const isRecipe = lower.includes('ingrédient') || lower.includes('cuisson') || lower.includes('préparation') || lower.includes('recette');
+
+      const newDoc = {
+        id: generateId(),
+        type: isRecipe ? 'recipe' : 'note',
+        title,
+        tags: isRecipe ? ['Importé', 'Recette'] : ['Importé'],
+        updatedAt: Date.now(),
+        content
+      };
+
+      state.activeId = newDoc.id;
+      localStorage.setItem(ACTIVE_ID_KEY, newDoc.id);
+      await setDoc(noteRef(newDoc.id), newDoc);
+      showToast(`« ${title} » importé et synchronisé`);
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+  event.target.value = '';
+}
+
+function exportAllAsJson() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.docs, null, 2)], { type: 'application/json' }));
+  a.download = `carnet-cuisine-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('Sauvegarde JSON téléchargée 📦');
+}
+
+function handleImportJsonBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed)) throw new Error();
+      let added = 0;
+      for (const item of parsed) {
+        if (item && item.title && typeof item.content === 'string') {
+          const newId = generateId();
+          await setDoc(noteRef(newId), {
+            id: newId,
+            type: item.type || 'recipe',
+            title: item.title,
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            content: item.content,
+            updatedAt: item.updatedAt || Date.now()
+          });
+          added++;
         }
-
-        function formatInlineMarkdown(text) {
-            let escaped = escapeHtml(text);
-
-            // Code inline `code`
-            escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
-            // Gras + Italique ***texte***
-            escaped = escaped.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-            // Gras **texte** ou __texte__
-            escaped = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-            escaped = escaped.replace(/__(.+?)__/g, '<strong>$1</strong>');
-            // Italique *texte* ou _texte_
-            escaped = escaped.replace(/\*(.+?)\*/g, '<em>$1</em>');
-            escaped = escaped.replace(/_(.+?)_/g, '<em>$1</em>');
-            // Barré ~~texte~~
-            escaped = escaped.replace(/~~(.+?)~~/g, '<del>$1</del>');
-            // Liens [texte](url)
-            escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-            return escaped;
-        }
-
-        /**
-         * Convertit le texte Markdown en HTML structuré avec indexation des cases à cocher
-         * pour permettre de les cocher/décocher directement dans l'aperçu ou le mode cuisine.
-         */
-        function parseMarkdown(mdText) {
-            if (!mdText || !mdText.trim()) {
-                return '<p class="text-stone-400 italic">Document vide. Commencez à écrire dans l\'éditeur...</p>';
-            }
-
-            const lines = mdText.split('\n');
-            let html = [];
-            let inCodeBlock = false;
-            let codeBuffer = [];
-            let listType = null; // 'ul' | 'ol' | 'task'
-            let inBlockquote = false;
-            let taskIndex = 0;
-
-            function closeList() {
-                if (listType) {
-                    html.push(listType === 'ol' ? '</ol>' : '</ul>');
-                    listType = null;
-                }
-            }
-
-            function closeBlockquote() {
-                if (inBlockquote) {
-                    html.push('</blockquote>');
-                    inBlockquote = false;
-                }
-            }
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-
-                // Gestion des blocs de code ```
-                if (line.trim().startsWith('```')) {
-                    closeList();
-                    closeBlockquote();
-                    if (!inCodeBlock) {
-                        inCodeBlock = true;
-                        codeBuffer = [];
-                    } else {
-                        inCodeBlock = false;
-                        html.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
-                    }
-                    continue;
-                }
-
-                if (inCodeBlock) {
-                    codeBuffer.push(line);
-                    continue;
-                }
-
-                const trimmed = line.trim();
-
-                // Ligne vide
-                if (trimmed === '') {
-                    closeList();
-                    closeBlockquote();
-                    continue;
-                }
-
-                // Séparateur horizontal --- ou ***
-                if (/^([-*_])\1{2,}$/.test(trimmed)) {
-                    closeList();
-                    closeBlockquote();
-                    html.push('<hr>');
-                    continue;
-                }
-
-                // Titres H1, H2, H3
-                const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
-                if (headingMatch) {
-                    closeList();
-                    closeBlockquote();
-                    const level = headingMatch[1].length;
-                    html.push(`<h${level}>${formatInlineMarkdown(headingMatch[2])}</h${level}>`);
-                    continue;
-                }
-
-                // Citations > texte
-                if (trimmed.startsWith('>')) {
-                    closeList();
-                    if (!inBlockquote) {
-                        html.push('<blockquote>');
-                        inBlockquote = true;
-                    }
-                    const quoteContent = trimmed.replace(/^>\s?/, '');
-                    html.push(`<p>${formatInlineMarkdown(quoteContent)}</p>`);
-                    continue;
-                } else {
-                    closeBlockquote();
-                }
-
-                // Cases à cocher - [ ] ou - [x]
-                const taskMatch = trimmed.match(/^[-*]\s+\[([ xX])\]\s+(.+)$/);
-                if (taskMatch) {
-                    if (listType !== 'task') {
-                        closeList();
-                        html.push('<ul class="task-list">');
-                        listType = 'task';
-                    }
-                    const isChecked = taskMatch[1].toLowerCase() === 'x';
-                    const content = formatInlineMarkdown(taskMatch[2]);
-                    html.push(`
-                        <li class="task-item ${isChecked ? 'checked' : ''}">
-                            <input type="checkbox" data-task-index="${taskIndex}" ${isChecked ? 'checked' : ''}>
-                            <span>${content}</span>
-                        </li>
-                    `);
-                    taskIndex++;
-                    continue;
-                }
-
-                // Liste à puces simple - ou *
-                const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
-                if (ulMatch) {
-                    if (listType !== 'ul') {
-                        closeList();
-                        html.push('<ul>');
-                        listType = 'ul';
-                    }
-                    html.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
-                    continue;
-                }
-
-                // Liste numérotée 1.
-                const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
-                if (olMatch) {
-                    if (listType !== 'ol') {
-                        closeList();
-                        html.push('<ol>');
-                        listType = 'ol';
-                    }
-                    html.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
-                    continue;
-                }
-
-                // Paragraphe standard
-                closeList();
-                html.push(`<p>${formatInlineMarkdown(trimmed)}</p>`);
-            }
-
-            closeList();
-            closeBlockquote();
-            if (inCodeBlock) {
-                html.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
-            }
-
-            return html.join('\n');
-        }
-
-        // ==========================================
-        // 4. PERSISTANCE & GESTION DES DONNÉES
-        // ==========================================
-
-        function loadFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    state.docs = JSON.parse(raw);
-                } else {
-                    state.docs = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-                    saveToStorage();
-                }
-
-                const savedActiveId = localStorage.getItem(ACTIVE_ID_KEY);
-                if (savedActiveId && state.docs.some(d => d.id === savedActiveId)) {
-                    state.activeId = savedActiveId;
-                } else if (state.docs.length > 0) {
-                    state.activeId = state.docs[0].id;
-                }
-            } catch (e) {
-                console.error('Erreur chargement localStorage:', e);
-                state.docs = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-                state.activeId = state.docs[0].id;
-            }
-        }
-
-        function saveToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.docs));
-                if (state.activeId) {
-                    localStorage.setItem(ACTIVE_ID_KEY, state.activeId);
-                }
-            } catch (e) {
-                showToast('Erreur de sauvegarde locale (espace plein ?)', 'error');
-            }
-        }
-
-        function getActiveDoc() {
-            return state.docs.find(d => d.id === state.activeId) || null;
-        }
-
-        function generateId() {
-            return 'doc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
-        }
-
-        // ==========================================
-        // 5. ACTIONS SUR LES DOCUMENTS
-        // ==========================================
-
-        function createNewDocument(type) {
-            const isRecipe = type === 'recipe';
-            const newDoc = {
-                id: generateId(),
-                type: type,
-                title: isRecipe ? 'Nouvelle Recette' : 'Nouvelle Note',
-                tags: isRecipe ? ['Plat'] : ['Idées'],
-                updatedAt: Date.now(),
-                content: isRecipe ? RECIPE_TEMPLATE : NOTE_TEMPLATE
-            };
-
-            state.docs.unshift(newDoc);
-            state.activeId = newDoc.id;
-            // Réinitialiser le filtre si incompatible
-            if (state.filterType !== 'all' && state.filterType !== type) {
-                state.filterType = 'all';
-            }
-            saveToStorage();
-            renderAll();
-            closeMobileSidebar();
-            showToast(isRecipe ? 'Nouvelle recette créée 🍳' : 'Nouvelle note créée 📝');
-
-            // Sélectionner le titre pour édition rapide
-            const titleInput = document.getElementById('doc-title-input');
-            titleInput.focus();
-            titleInput.select();
-        }
-
-        function selectDocument(id) {
-            state.activeId = id;
-            saveToStorage();
-            renderSidebar();
-            renderActiveDocument();
-            closeMobileSidebar();
-        }
-
-        function deleteActiveDocument() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            openConfirmModal(
-                'Supprimer ce document ?',
-                `Voulez-vous vraiment supprimer « ${doc.title || 'Sans titre'} » ? Cette action est irréversible.`,
-                () => {
-                    state.docs = state.docs.filter(d => d.id !== doc.id);
-                    if (state.docs.length > 0) {
-                        state.activeId = state.docs[0].id;
-                    } else {
-                        // Créer un document vide si la liste devient vide
-                        createNewDocument('recipe');
-                        return;
-                    }
-                    saveToStorage();
-                    renderAll();
-                    showToast('Document supprimé');
-                }
-            );
-        }
-
-        function toggleDocumentType() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-            doc.type = doc.type === 'recipe' ? 'note' : 'recipe';
-            doc.updatedAt = Date.now();
-            saveToStorage();
-            renderAll();
-            showToast(`Converti en ${doc.type === 'recipe' ? 'Recette 🍳' : 'Note 📝'}`);
-        }
-
-        /**
-         * Permet de cocher/décocher une case directement depuis l'aperçu HTML ou le mode cuisine
-         * et synchronise automatiquement le texte Markdown source (- [ ] <-> - [x]).
-         */
-        function toggleMarkdownCheckbox(targetIndex) {
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            const lines = doc.content.split('\n');
-            let currentIdx = 0;
-            let inCodeBlock = false;
-
-            for (let i = 0; i < lines.length; i++) {
-                if (lines[i].trim().startsWith('```')) {
-                    inCodeBlock = !inCodeBlock;
-                    continue;
-                }
-                if (inCodeBlock) continue;
-
-                const match = lines[i].match(/^(\s*[-*]\s+\[)([ xX])(\]\s+.*)$/);
-                if (match) {
-                    if (currentIdx === targetIndex) {
-                        const newState = match[2].toLowerCase() === 'x' ? ' ' : 'x';
-                        lines[i] = `${match[1]}${newState}${match[3]}`;
-                        break;
-                    }
-                    currentIdx++;
-                }
-            }
-
-            doc.content = lines.join('\n');
-            doc.updatedAt = Date.now();
-            saveToStorage();
-
-            // Mettre à jour l'éditeur et les vues
-            document.getElementById('markdown-editor').value = doc.content;
-            updatePreviewOnly();
-        }
-
-        // ==========================================
-        // 6. BARRE D'OUTILS MARKDOWN
-        // ==========================================
-
-        function applyMarkdownTool(tool) {
-            const textarea = document.getElementById('markdown-editor');
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const text = textarea.value;
-            const selected = text.substring(start, end);
-
-            let insertion = '';
-            let cursorOffset = 0;
-
-            switch (tool) {
-                case 'bold':
-                    insertion = `**${selected || 'texte en gras'}**`;
-                    cursorOffset = selected ? insertion.length : 2;
-                    break;
-                case 'italic':
-                    insertion = `*${selected || 'texte en italique'}*`;
-                    cursorOffset = selected ? insertion.length : 1;
-                    break;
-                case 'h1':
-                    insertion = `\n# ${selected || 'Grand Titre'}\n`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'h2':
-                    insertion = `\n## ${selected || 'Sous-titre'}\n`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'h3':
-                    insertion = `\n### ${selected || 'Section'}\n`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'checklist':
-                    insertion = `\n- [ ] ${selected || 'Ingrédient ou tâche'}`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'ul':
-                    insertion = `\n- ${selected || 'Élément de liste'}`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'ol':
-                    insertion = `\n1. ${selected || 'Étape de préparation'}`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'quote':
-                    insertion = `\n> ${selected || 'Astuce ou remarque importante'}`;
-                    cursorOffset = insertion.length;
-                    break;
-                case 'hr':
-                    insertion = `\n\n---\n\n`;
-                    cursorOffset = insertion.length;
-                    break;
-            }
-
-            textarea.value = text.substring(0, start) + insertion + text.substring(end);
-            doc.content = textarea.value;
-            doc.updatedAt = Date.now();
-            saveToStorage();
-            updatePreviewOnly();
-            renderSidebar();
-
-            textarea.focus();
-            if (!selected && (tool === 'bold' || tool === 'italic')) {
-                textarea.setSelectionRange(start + cursorOffset, start + insertion.length - cursorOffset);
-            } else {
-                textarea.setSelectionRange(start + cursorOffset, start + cursorOffset);
-            }
-        }
-
-        // ==========================================
-        // 7. IMPORT & EXPORT (.MD ET .JSON)
-        // ==========================================
-
-        function exportActiveAsMarkdown() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            const safeFilename = (doc.title || 'document')
-                .toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '') || 'fiche';
-
-            const blob = new Blob([doc.content], { type: 'text/markdown;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${safeFilename}.md`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast(`Fichier « ${safeFilename}.md » téléchargé ⬇️`);
-        }
-
-        function handleImportMarkdownFiles(event) {
-            const files = Array.from(event.target.files);
-            if (!files.length) return;
-
-            let importedCount = 0;
-
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const content = e.target.result;
-                    // Extraire un titre depuis le premier # H1 ou le nom du fichier
-                    const h1Match = content.match(/^#\s+(.+)$/m);
-                    const fileTitle = file.name.replace(/\.(md|markdown|txt)$/i, '').replace(/[-_]/g, ' ');
-                    const title = h1Match ? h1Match[1].trim() : fileTitle;
-
-                    // Détecter automatiquement s'il s'agit d'une recette via mots-clés
-                    const lowerContent = content.toLowerCase();
-                    const isLikelyRecipe = lowerContent.includes('ingrédient') ||
-                                           lowerContent.includes('cuisson') ||
-                                           lowerContent.includes('préparation') ||
-                                           lowerContent.includes('recette');
-
-                    const newDoc = {
-                        id: generateId(),
-                        type: isLikelyRecipe ? 'recipe' : 'note',
-                        title: title,
-                        tags: isLikelyRecipe ? ['Importé', 'Recette'] : ['Importé'],
-                        updatedAt: Date.now(),
-                        content: content
-                    };
-
-                    state.docs.unshift(newDoc);
-                    state.activeId = newDoc.id;
-                    importedCount++;
-
-                    if (importedCount === files.length) {
-                        saveToStorage();
-                        renderAll();
-                        showToast(`${importedCount} fichier(s) .md importé(s) avec succès !`);
-                    }
-                };
-                reader.readAsText(file, 'UTF-8');
-            });
-
-            event.target.value = '';
-        }
-
-        function exportAllAsJson() {
-            const dataStr = JSON.stringify(state.docs, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const dateStr = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = `carnet-cuisine-sauvegarde-${dateStr}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Sauvegarde complète JSON téléchargée 📦');
-        }
-
-        function handleImportJsonBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed)) {
-                        // Fusionner sans écraser les IDs existants
-                        const existingIds = new Set(state.docs.map(d => d.id));
-                        let added = 0;
-                        parsed.forEach(item => {
-                            if (item && item.title && typeof item.content === 'string') {
-                                if (existingIds.has(item.id)) {
-                                    item.id = generateId();
-                                }
-                                state.docs.unshift(item);
-                                added++;
-                            }
-                        });
-                        if (added > 0) {
-                            state.activeId = state.docs[0].id;
-                            saveToStorage();
-                            renderAll();
-                            showToast(`${added} fiche(s) restaurée(s) depuis la sauvegarde !`);
-                        } else {
-                            showToast('Aucune fiche valide trouvée dans ce fichier.', 'error');
-                        }
-                    }
-                } catch (err) {
-                    showToast('Fichier de sauvegarde JSON invalide.', 'error');
-                }
-            };
-            reader.readAsText(file, 'UTF-8');
-            event.target.value = '';
-        }
-
-        // ==========================================
-        // 8. RENDU DE L'INTERFACE
-        // ==========================================
-
-        function renderSidebar() {
-            const listEl = document.getElementById('items-list');
-            const tagsFilterEl = document.getElementById('tags-filter-container');
-            const statsEl = document.getElementById('stats-count');
-
-            // 1. Collecter tous les tags uniques disponibles
-            const allTags = new Set();
-            state.docs.forEach(doc => {
-                (doc.tags || []).forEach(t => allTags.add(t));
-            });
-
-            // Rendu des pilules de tags
-            let tagsHtml = `<button data-tag="" class="tag-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${!state.filterTag ? 'bg-paper-800 text-white' : 'bg-white text-stone-600 border border-paper-300 hover:bg-paper-200'}">Tous les tags</button>`;
-            allTags.forEach(tag => {
-                const isSelected = state.filterTag === tag;
-                tagsHtml += `<button data-tag="${escapeHtml(tag)}" class="tag-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${isSelected ? 'bg-terracotta-500 text-white' : 'bg-white text-stone-600 border border-paper-300 hover:bg-paper-200'}">#${escapeHtml(tag)}</button>`;
-            });
-            tagsFilterEl.innerHTML = tagsHtml;
-
-            // 2. Filtrer les documents
-            const query = state.searchQuery.toLowerCase().trim();
-            const filteredDocs = state.docs.filter(doc => {
-                if (state.filterType !== 'all' && doc.type !== state.filterType) return false;
-                if (state.filterTag && !(doc.tags || []).includes(state.filterTag)) return false;
-                if (query) {
-                    const matchTitle = (doc.title || '').toLowerCase().includes(query);
-                    const matchContent = (doc.content || '').toLowerCase().includes(query);
-                    const matchTag = (doc.tags || []).some(t => t.toLowerCase().includes(query));
-                    return matchTitle || matchContent || matchTag;
-                }
-                return true;
-            });
-
-            // 3. Rendu de la liste
-            if (filteredDocs.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-center py-10 px-4 text-stone-400">
-                        <p class="text-2xl mb-2">🔍</p>
-                        <p class="text-sm font-medium text-stone-600">Aucun résultat trouvé</p>
-                        <p class="text-xs mt-1">Essayez de modifier vos filtres ou créez une nouvelle fiche.</p>
-                    </div>
-                `;
-            } else {
-                listEl.innerHTML = filteredDocs.map(doc => {
-                    const isActive = doc.id === state.activeId;
-                    const isRecipe = doc.type === 'recipe';
-                    // Extrait propre sans symboles Markdown
-                    const plainSnippet = (doc.content || '')
-                        .replace(/^#+\s+.*/gm, '')
-                        .replace(/[-*>\[\]#`]/g, '')
-                        .trim()
-                        .slice(0, 75);
-
-                    const dateStr = new Date(doc.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-
-                    return `
-                        <div data-doc-id="${doc.id}" class="doc-card group p-3 rounded-xl border transition cursor-pointer ${
-                            isActive
-                                ? (isRecipe ? 'bg-white border-terracotta-500 shadow-xs ring-1 ring-terracotta-500/20' : 'bg-white border-slateNote-500 shadow-xs ring-1 ring-slateNote-500/20')
-                                : 'bg-white/70 hover:bg-white border-paper-200 hover:border-paper-300'
-                        }">
-                            <div class="flex items-start justify-between gap-2 mb-1">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="text-sm shrink-0">${isRecipe ? '🍳' : '📝'}</span>
-                                    <h3 class="font-semibold text-sm text-paper-900 truncate">${escapeHtml(doc.title || 'Sans titre')}</h3>
-                                </div>
-                                <span class="text-[10px] text-stone-400 shrink-0">${dateStr}</span>
-                            </div>
-                            <p class="text-xs text-stone-500 line-clamp-1 mb-2">${escapeHtml(plainSnippet || 'Aucun contenu...')}</p>
-                            <div class="flex items-center gap-1 flex-wrap">
-                                ${(doc.tags || []).slice(0, 3).map(t => `
-                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium ${
-                                        isRecipe ? 'bg-terracotta-50 text-terracotta-700' : 'bg-slateNote-50 text-slateNote-700'
-                                    }">#${escapeHtml(t)}</span>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Mettre à jour les onglets de catégorie
-            document.querySelectorAll('.filter-tab').forEach(btn => {
-                const isSelected = btn.dataset.filter === state.filterType;
-                btn.className = `filter-tab py-1.5 rounded-lg transition cursor-pointer ${
-                    isSelected ? 'bg-white text-paper-900 shadow-2xs font-semibold' : 'text-stone-600 hover:text-paper-900'
-                }`;
-            });
-
-            const recipesCount = state.docs.filter(d => d.type === 'recipe').length;
-            const notesCount = state.docs.filter(d => d.type === 'note').length;
-            statsEl.textContent = `${recipesCount} recette${recipesCount > 1 ? 's' : ''} • ${notesCount} note${notesCount > 1 ? 's' : ''}`;
-        }
-
-        function renderActiveDocument() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            const isRecipe = doc.type === 'recipe';
-            const workspace = document.getElementById('main-workspace');
-            workspace.classList.toggle('theme-note', !isRecipe);
-
-            // Badge Type
-            const toggleBtn = document.getElementById('toggle-type-btn');
-            toggleBtn.className = `self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                isRecipe ? 'bg-terracotta-100 text-terracotta-700 hover:bg-terracotta-200' : 'bg-slateNote-100 text-slateNote-700 hover:bg-slateNote-200'
-            }`;
-            document.getElementById('type-icon').textContent = isRecipe ? '🍳' : '📝';
-            document.getElementById('type-label').textContent = isRecipe ? 'Recette' : 'Note';
-
-            // Bouton Mode Cuisine / Lecture
-            const focusBtn = document.getElementById('focus-mode-btn');
-            focusBtn.innerHTML = isRecipe
-                ? '<span>👨‍🍳</span><span class="hidden sm:inline">Mode Cuisine</span>'
-                : '<span>📖</span><span class="hidden sm:inline">Mode Lecture</span>';
-
-            // Titre
-            const titleInput = document.getElementById('doc-title-input');
-            if (document.activeElement !== titleInput) {
-                titleInput.value = doc.title;
-            }
-
-            // Tags du document actif
-            const tagsContainer = document.getElementById('active-doc-tags');
-            tagsContainer.innerHTML = (doc.tags || []).map(tag => `
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
-                    isRecipe ? 'bg-terracotta-100/70 text-terracotta-700' : 'bg-slateNote-100/70 text-slateNote-700'
-                }">
-                    #${escapeHtml(tag)}
-                    <button type="button" data-remove-tag="${escapeHtml(tag)}" class="hover:text-red-600 font-bold ml-0.5 cursor-pointer">×</button>
-                </span>
-            `).join('');
-
-            // Éditeur & Aperçu
-            const editor = document.getElementById('markdown-editor');
-            if (document.activeElement !== editor) {
-                editor.value = doc.content;
-            }
-
-            updatePreviewOnly();
-            applyViewModeLayout();
-        }
-
-        function updatePreviewOnly() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-            const renderedHtml = parseMarkdown(doc.content);
-            document.getElementById('markdown-preview').innerHTML = renderedHtml;
-
-            // Si le mode cuisine plein écran est ouvert, le mettre à jour aussi
-            if (!document.getElementById('focus-modal').classList.contains('hidden')) {
-                document.getElementById('focus-content').innerHTML = renderedHtml;
-            }
-        }
-
-        function applyViewModeLayout() {
-            const editorPane = document.getElementById('editor-pane');
-            const previewPane = document.getElementById('preview-pane');
-            const toolbar = document.getElementById('markdown-toolbar');
-
-            document.querySelectorAll('.view-mode-btn').forEach(btn => {
-                const active = btn.dataset.view === state.viewMode;
-                btn.className = `view-mode-btn px-2.5 py-1 rounded-lg transition cursor-pointer ${
-                    btn.dataset.view === 'split' ? 'hidden md:block ' : ''
-                }${active ? 'bg-white text-paper-900 shadow-2xs font-semibold' : 'text-stone-600 hover:text-paper-900'}`;
-            });
-
-            if (state.viewMode === 'edit') {
-                editorPane.classList.remove('hidden');
-                editorPane.classList.remove('border-r');
-                previewPane.classList.add('hidden');
-                toolbar.classList.remove('opacity-40', 'pointer-events-none');
-            } else if (state.viewMode === 'preview') {
-                editorPane.classList.add('hidden');
-                previewPane.classList.remove('hidden');
-                toolbar.classList.add('opacity-40', 'pointer-events-none');
-            } else {
-                // split
-                editorPane.classList.remove('hidden');
-                editorPane.classList.add('border-r');
-                previewPane.classList.remove('hidden');
-                toolbar.classList.remove('opacity-40', 'pointer-events-none');
-            }
-        }
-
-        function renderAll() {
-            renderSidebar();
-            renderActiveDocument();
-        }
-
-        // ==========================================
-        // 9. MODE CUISINE / LECTURE & WAKE LOCK
-        // ==========================================
-
-        function openFocusMode() {
-            const doc = getActiveDoc();
-            if (!doc) return;
-
-            const modal = document.getElementById('focus-modal');
-            const badge = document.getElementById('focus-badge');
-            const isRecipe = doc.type === 'recipe';
-
-            badge.textContent = isRecipe ? '👨‍🍳 Mode Cuisine' : '📖 Mode Lecture';
-            badge.className = `px-3 py-1 rounded-full text-xs font-bold text-white ${
-                isRecipe ? 'bg-terracotta-500' : 'bg-slateNote-500'
-            }`;
-
-            document.getElementById('focus-content').innerHTML = parseMarkdown(doc.content);
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeFocusMode() {
-            const modal = document.getElementById('focus-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            releaseWakeLock();
-        }
-
-        function updateFocusFontScale(delta) {
-            state.focusScale = Math.min(3, Math.max(1, state.focusScale + delta));
-            const contentEl = document.getElementById('focus-content');
-            contentEl.classList.remove('focus-scale-1', 'focus-scale-2', 'focus-scale-3');
-            contentEl.classList.add(`focus-scale-${state.focusScale}`);
-
-            const labels = { 1: '90%', 2: '100%', 3: '120%' };
-            document.getElementById('font-scale-label').textContent = labels[state.focusScale];
-        }
-
-        async function toggleWakeLock() {
-            if (!('wakeLock' in navigator)) {
-                showToast('Votre navigateur ne supporte pas le maintien d\'écran actif.', 'error');
-                return;
-            }
-
-            if (state.wakeLock) {
-                releaseWakeLock();
-            } else {
-                try {
-                    state.wakeLock = await navigator.wakeLock.request('screen');
-                    document.getElementById('wakelock-text').textContent = 'Écran actif : On';
-                    document.getElementById('wakelock-btn').classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900');
-                    showToast('Écran maintenu allumé pendant la cuisine 💡');
-
-                    state.wakeLock.addEventListener('release', () => {
-                        state.wakeLock = null;
-                        document.getElementById('wakelock-text').textContent = 'Écran actif : Off';
-                        document.getElementById('wakelock-btn').classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-900');
-                    });
-                } catch (err) {
-                    showToast('Impossible d\'activer le maintien d\'écran.', 'error');
-                }
-            }
-        }
-
-        function releaseWakeLock() {
-            if (state.wakeLock) {
-                state.wakeLock.release();
-                state.wakeLock = null;
-            }
-        }
-
-        // ==========================================
-        // 10. UTILITAIRES UI (TOASTS, MODALS, MOBILE)
-        // ==========================================
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${
-                type === 'error' ? 'bg-red-600 text-white' : 'bg-paper-900 text-paper-50'
-            }`;
-            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✨'}</span><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function openConfirmModal(title, message, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const okBtn = document.getElementById('confirm-ok-btn');
-            const cancelBtn = document.getElementById('confirm-cancel-btn');
-
-            const cleanup = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                okBtn.onclick = null;
-                cancelBtn.onclick = null;
-            };
-
-            okBtn.onclick = () => {
-                cleanup();
-                onConfirm();
-            };
-            cancelBtn.onclick = cleanup;
-        }
-
-        function openMobileSidebar() {
-            document.getElementById('sidebar').classList.remove('-translate-x-full');
-            document.getElementById('sidebar-overlay').classList.remove('hidden');
-        }
-
-        function closeMobileSidebar() {
-            document.getElementById('sidebar').classList.add('-translate-x-full');
-            document.getElementById('sidebar-overlay').classList.add('hidden');
-        }
-
-        // ==========================================
-        // 11. INITIALISATION & ÉCOUTEURS D'ÉVÉNEMENTS
-        // ==========================================
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadFromStorage();
-            renderAll();
-
-            // Boutons création
-            document.getElementById('new-recipe-btn').addEventListener('click', () => createNewDocument('recipe'));
-            document.getElementById('new-note-btn').addEventListener('click', () => createNewDocument('note'));
-
-            // Recherche en temps réel
-            const searchInput = document.getElementById('search-input');
-            const clearSearchBtn = document.getElementById('clear-search-btn');
-            searchInput.addEventListener('input', (e) => {
-                state.searchQuery = e.target.value;
-                clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
-                renderSidebar();
-            });
-            clearSearchBtn.addEventListener('click', () => {
-                state.searchQuery = '';
-                searchInput.value = '';
-                clearSearchBtn.classList.add('hidden');
-                renderSidebar();
-            });
-
-            // Onglets filtres (Toutes / Recettes / Notes)
-            document.querySelectorAll('.filter-tab').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.filterType = btn.dataset.filter;
-                    renderSidebar();
-                });
-            });
-
-            // Délégation clic sur les tags de filtre & cartes de documents
-            document.getElementById('tags-filter-container').addEventListener('click', (e) => {
-                const btn = e.target.closest('.tag-filter-pill');
-                if (btn) {
-                    state.filterTag = btn.dataset.tag || null;
-                    renderSidebar();
-                }
-            });
-
-            document.getElementById('items-list').addEventListener('click', (e) => {
-                const card = e.target.closest('.doc-card');
-                if (card) {
-                    selectDocument(card.dataset.docId);
-                }
-            });
-
-            // Édition du titre en temps réel
-            document.getElementById('doc-title-input').addEventListener('input', (e) => {
-                const doc = getActiveDoc();
-                if (!doc) return;
-                doc.title = e.target.value;
-                doc.updatedAt = Date.now();
-                saveToStorage();
-                renderSidebar();
-            });
-
-            // Édition du contenu Markdown en temps réel
-            document.getElementById('markdown-editor').addEventListener('input', (e) => {
-                const doc = getActiveDoc();
-                if (!doc) return;
-                doc.content = e.target.value;
-                doc.updatedAt = Date.now();
-                saveToStorage();
-                updatePreviewOnly();
-                renderSidebar();
-            });
-
-            // Support de la touche Tabulation dans l'éditeur Markdown
-            document.getElementById('markdown-editor').addEventListener('keydown', (e) => {
-                if (e.key === 'Tab') {
-                    e.preventDefault();
-                    const start = e.target.selectionStart;
-                    const end = e.target.selectionEnd;
-                    e.target.value = e.target.value.substring(0, start) + '  ' + e.target.value.substring(end);
-                    e.target.selectionStart = e.target.selectionEnd = start + 2;
-                    e.target.dispatchEvent(new Event('input'));
-                }
-            });
-
-            // Cases à cocher interactives dans l'aperçu ET dans le mode cuisine
-            const handleCheckboxClick = (e) => {
-                if (e.target.matches('input[type="checkbox"][data-task-index]')) {
-                    const idx = parseInt(e.target.dataset.taskIndex, 10);
-                    toggleMarkdownCheckbox(idx);
-                }
-            };
-            document.getElementById('markdown-preview').addEventListener('change', handleCheckboxClick);
-            document.getElementById('focus-content').addEventListener('change', handleCheckboxClick);
-
-            // Basculer le type Recette <-> Note
-            document.getElementById('toggle-type-btn').addEventListener('click', toggleDocumentType);
-
-            // Supprimer le document actif
-            document.getElementById('delete-doc-btn').addEventListener('click', deleteActiveDocument);
-
-            // Barre d'outils Markdown
-            document.querySelectorAll('.md-tool-btn').forEach(btn => {
-                btn.addEventListener('click', () => applyMarkdownTool(btn.dataset.md));
-            });
-
-            // Gestion des Tags sur le document actif
-            const addTagInput = document.getElementById('add-tag-input');
-            addTagInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const rawTag = addTagInput.value.trim().replace(/^#/, '');
-                    const doc = getActiveDoc();
-                    if (rawTag && doc) {
-                        if (!doc.tags) doc.tags = [];
-                        if (!doc.tags.includes(rawTag)) {
-                            doc.tags.push(rawTag);
-                            doc.updatedAt = Date.now();
-                            saveToStorage();
-                            renderAll();
-                        }
-                    }
-                    addTagInput.value = '';
-                }
-            });
-
-            document.getElementById('active-doc-tags').addEventListener('click', (e) => {
-                const removeBtn = e.target.closest('[data-remove-tag]');
-                if (removeBtn) {
-                    const tagToRemove = removeBtn.dataset.removeTag;
-                    const doc = getActiveDoc();
-                    if (doc && doc.tags) {
-                        doc.tags = doc.tags.filter(t => t !== tagToRemove);
-                        doc.updatedAt = Date.now();
-                        saveToStorage();
-                        renderAll();
-                    }
-                }
-            });
-
-            // Modes d'affichage (Édition / Partagé / Aperçu)
-            document.querySelectorAll('.view-mode-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.viewMode = btn.dataset.view;
-                    applyViewModeLayout();
-                });
-            });
-
-            // Mode Cuisine / Lecture
-            document.getElementById('focus-mode-btn').addEventListener('click', openFocusMode);
-            document.getElementById('close-focus-btn').addEventListener('click', closeFocusMode);
-            document.getElementById('font-increase-btn').addEventListener('click', () => updateFocusFontScale(1));
-            document.getElementById('font-decrease-btn').addEventListener('click', () => updateFocusFontScale(-1));
-            document.getElementById('wakelock-btn').addEventListener('click', toggleWakeLock);
-
-            // Export / Import
-            document.getElementById('export-md-btn').addEventListener('click', exportActiveAsMarkdown);
-            document.getElementById('import-md-input').addEventListener('change', handleImportMarkdownFiles);
-            document.getElementById('export-all-json-btn').addEventListener('click', exportAllAsJson);
-            document.getElementById('import-backup-input').addEventListener('change', handleImportJsonBackup);
-
-            // Menu déroulant Sauvegarde
-            const backupBtn = document.getElementById('backup-menu-btn');
-            const backupDropdown = document.getElementById('backup-dropdown');
-            backupBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                backupDropdown.classList.toggle('hidden');
-            });
-            document.addEventListener('click', () => backupDropdown.classList.add('hidden'));
-
-            // Réinjecter les exemples par défaut
-            document.getElementById('reset-demo-btn').addEventListener('click', () => {
-                const cloned = JSON.parse(JSON.stringify(DEFAULT_ITEMS)).map(item => ({
-                    ...item,
-                    id: generateId(),
-                    updatedAt: Date.now()
-                }));
-                state.docs = [...cloned, ...state.docs];
-                state.activeId = cloned[0].id;
-                saveToStorage();
-                renderAll();
-                showToast('Recettes et notes d\'exemple ajoutées !');
-            });
-
-            // Menu Mobile
-            document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
-            document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
-
-            // Raccourci clavier Échap pour fermer le mode cuisine
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && !document.getElementById('focus-modal').classList.contains('hidden')) {
-                    closeFocusMode();
-                }
-            });
-        });
-    </script>
+      }
+      showToast(`${added} fiche(s) importée(s) dans le cloud !`);
+    } catch {
+      showToast('Fichier JSON invalide.', 'error');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+  event.target.value = '';
+}
+
+/* ---- Rendu UI ---- */
+function renderSidebar() {
+  const allTags = new Set();
+  state.docs.forEach(d => (d.tags || []).forEach(t => allTags.add(t)));
+
+  let tagsHtml = `<button data-tag="" class="tag-pill ${!state.filterTag ? 'active' : ''}">Tous</button>`;
+  allTags.forEach(tag => {
+    tagsHtml += `<button data-tag="${escapeHtml(tag)}" class="tag-pill ${state.filterTag === tag ? 'active' : ''}">#${escapeHtml(tag)}</button>`;
+  });
+  $('#tags-filter-container').innerHTML = tagsHtml;
+
+  const q = state.searchQuery.toLowerCase().trim();
+  const filtered = state.docs.filter(d => {
+    if (state.filterType !== 'all' && d.type !== state.filterType) return false;
+    if (state.filterTag && !(d.tags || []).includes(state.filterTag)) return false;
+    if (q) {
+      return (d.title || '').toLowerCase().includes(q) ||
+             (d.content || '').toLowerCase().includes(q) ||
+             (d.tags || []).some(t => t.toLowerCase().includes(q));
+    }
+    return true;
+  });
+
+  const listEl = $('#items-list');
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="mut" style="text-align:center;padding:24px 12px;font-size:13px">Aucune fiche trouvée.</p>`;
+  } else {
+    listEl.innerHTML = filtered.map(d => {
+      const isActive = d.id === state.activeId;
+      const isRec = d.type === 'recipe';
+      const snip = (d.content || '').replace(/^#+\s+.*/gm, '').replace(/[-*>\[\]#`]/g, '').trim().slice(0, 70);
+      const dateStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+      return `
+        <div data-doc-id="${d.id}" class="doc-card ${isActive ? 'active' : ''} ${isRec ? 'is-rec' : ''}">
+          <div class="doc-card-top">
+            <div class="doc-card-title"><span>${isRec ? '🍳' : '📝'}</span><span>${escapeHtml(d.title || 'Sans titre')}</span></div>
+            <span class="doc-card-date">${dateStr}</span>
+          </div>
+          <div class="doc-card-snip">${escapeHtml(snip || 'Aucun contenu…')}</div>
+          <div class="doc-card-tags">${(d.tags || []).slice(0, 3).map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === state.filterType);
+  });
+
+  const rCount = state.docs.filter(d => d.type === 'recipe').length;
+  const nCount = state.docs.filter(d => d.type === 'note').length;
+  $('#stats-count').textContent = `${rCount} recette${rCount > 1 ? 's' : ''} · ${nCount} note${nCount > 1 ? 's' : ''}`;
+}
+
+function renderActiveDocument() {
+  const docObj = getActiveDoc();
+  const mainEl = $('#main-workspace');
+
+  if (!docObj) {
+    $('#doc-title-input').value = '';
+    $('#markdown-editor').value = '';
+    $('#active-doc-tags').innerHTML = '';
+    $('#markdown-preview').innerHTML = '<p class="mut">Créez une nouvelle recette ou note à gauche pour commencer.</p>';
+    return;
+  }
+
+  const isRec = docObj.type === 'recipe';
+  mainEl.classList.toggle('theme-note', !isRec);
+
+  const badge = $('#toggle-type-btn');
+  badge.className = `type-badge ${isRec ? 'rec' : 'note'}`;
+  $('#type-icon').textContent = isRec ? '🍳' : '📝';
+  $('#type-label').textContent = isRec ? 'Recette' : 'Note';
+
+  $('#focus-mode-btn').innerHTML = isRec
+    ? '👨‍🍳 <span class="hide-sm">Mode Cuisine</span>'
+    : '📖 <span class="hide-sm">Mode Lecture</span>';
+
+  const titleInput = $('#doc-title-input');
+  if (document.activeElement !== titleInput) titleInput.value = docObj.title || '';
+
+  $('#active-doc-tags').innerHTML = (docObj.tags || []).map(tag => `
+    <span class="active-tag ${isRec ? 'rec' : ''}">
+      #${escapeHtml(tag)}
+      <button type="button" data-remove-tag="${escapeHtml(tag)}">×</button>
+    </span>
+  `).join('');
+
+  const editor = $('#markdown-editor');
+  if (document.activeElement !== editor) editor.value = docObj.content || '';
+
+  updatePreviewOnly();
+  applyViewModeLayout();
+}
+
+function updatePreviewOnly() {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+  const html = parseMarkdown(docObj.content);
+  $('#markdown-preview').innerHTML = html;
+  if (!$('#focus-modal').hidden) $('#focus-content').innerHTML = html;
+}
+
+function applyViewModeLayout() {
+  const editorPane = $('#editor-pane');
+  const previewPane = $('#preview-pane');
+  const toolbar = $('#markdown-toolbar');
+
+  document.querySelectorAll('.view-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === state.viewMode);
+  });
+
+  if (state.viewMode === 'edit') {
+    editorPane.hidden = false;
+    editorPane.classList.add('no-border');
+    previewPane.hidden = true;
+    toolbar.style.opacity = '1';
+    toolbar.style.pointerEvents = 'auto';
+  } else if (state.viewMode === 'preview') {
+    editorPane.hidden = true;
+    previewPane.hidden = false;
+    toolbar.style.opacity = '.4';
+    toolbar.style.pointerEvents = 'none';
+  } else {
+    editorPane.hidden = false;
+    editorPane.classList.remove('no-border');
+    previewPane.hidden = false;
+    toolbar.style.opacity = '1';
+    toolbar.style.pointerEvents = 'auto';
+  }
+}
+
+function renderAll() {
+  renderSidebar();
+  renderActiveDocument();
+}
+
+/* ---- Mode Cuisine / Lecture & Wake Lock ---- */
+function openFocusMode() {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+  const isRec = docObj.type === 'recipe';
+  const badge = $('#focus-badge');
+  badge.textContent = isRec ? '👨‍🍳 Mode Cuisine' : '📖 Mode Lecture';
+  badge.className = `type-badge ${isRec ? 'rec' : 'note'}`;
+  $('#focus-content').innerHTML = parseMarkdown(docObj.content);
+  $('#focus-modal').hidden = false;
+}
+
+function closeFocusMode() {
+  $('#focus-modal').hidden = true;
+  if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; }
+}
+
+function updateFocusFontScale(delta) {
+  state.focusScale = Math.min(3, Math.max(1, state.focusScale + delta));
+  const el = $('#focus-content');
+  el.classList.remove('focus-scale-1', 'focus-scale-2', 'focus-scale-3');
+  el.classList.add(`focus-scale-${state.focusScale}`);
+  $('#font-scale-label').textContent = { 1: '85%', 2: '100%', 3: '120%' }[state.focusScale];
+}
+
+async function toggleWakeLock() {
+  if (!('wakeLock' in navigator)) {
+    showToast('Maintien d’écran non supporté sur ce navigateur.', 'error');
+    return;
+  }
+  if (state.wakeLock) {
+    state.wakeLock.release();
+    state.wakeLock = null;
+  } else {
+    try {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+      $('#wakelock-text').textContent = 'Écran actif : On';
+      showToast('Écran maintenu allumé 💡');
+      state.wakeLock.addEventListener('release', () => {
+        state.wakeLock = null;
+        $('#wakelock-text').textContent = 'Écran actif : Off';
+      });
+    } catch {
+      showToast('Impossible de bloquer la veille.', 'error');
+    }
+  }
+}
+
+/* ---- Helpers UI ---- */
+function showToast(msg, type = 'ok') {
+  const div = document.createElement('div');
+  div.className = 'toast' + (type === 'error' ? ' err' : '');
+  div.textContent = msg;
+  $('#toasts').appendChild(div);
+  setTimeout(() => div.remove(), 3000);
+}
+
+function openConfirmModal(title, msg, onConfirm) {
+  const dlg = $('#confirm-dlg');
+  $('#confirm-title').textContent = title;
+  $('#confirm-message').textContent = msg;
+  dlg.showModal();
+  $('#confirm-ok-btn').onclick = () => { dlg.close(); onConfirm(); };
+  $('#confirm-cancel-btn').onclick = () => dlg.close();
+}
+
+const openMobileSidebar = () => { $('#sidebar').classList.add('open'); $('#sb-overlay').hidden = false; };
+const closeMobileSidebar = () => { $('#sidebar').classList.remove('open'); $('#sb-overlay').hidden = true; };
+
+/* ---- Événements ---- */
+$('#new-recipe-btn').onclick = () => createNewDocument('recipe');
+$('#new-note-btn').onclick = () => createNewDocument('note');
+
+$('#search-input').oninput = e => {
+  state.searchQuery = e.target.value;
+  $('#clear-search-btn').hidden = !state.searchQuery;
+  renderSidebar();
+};
+$('#clear-search-btn').onclick = () => {
+  state.searchQuery = '';
+  $('#search-input').value = '';
+  $('#clear-search-btn').hidden = true;
+  renderSidebar();
+};
+
+document.querySelectorAll('.filter-tab').forEach(btn => {
+  btn.onclick = () => { state.filterType = btn.dataset.filter; renderSidebar(); };
+});
+
+$('#tags-filter-container').onclick = e => {
+  const btn = e.target.closest('.tag-pill');
+  if (btn) { state.filterTag = btn.dataset.tag || null; renderSidebar(); }
+};
+
+$('#items-list').onclick = e => {
+  const card = e.target.closest('.doc-card');
+  if (card) selectDocument(card.dataset.docId);
+};
+
+$('#doc-title-input').oninput = e => {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+  docObj.title = e.target.value;
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj);
+  renderSidebar();
+};
+
+$('#markdown-editor').oninput = e => {
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+  docObj.content = e.target.value;
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj);
+  updatePreviewOnly();
+  renderSidebar();
+};
+
+$('#markdown-editor').onkeydown = e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = e.target.selectionStart, end = e.target.selectionEnd;
+    e.target.value = e.target.value.substring(0, s) + '  ' + e.target.value.substring(end);
+    e.target.selectionStart = e.target.selectionEnd = s + 2;
+    e.target.dispatchEvent(new Event('input'));
+  }
+};
+
+const handleCheckbox = e => {
+  if (e.target.matches('input[type="checkbox"][data-task-index]')) {
+    toggleMarkdownCheckbox(parseInt(e.target.dataset.taskIndex, 10));
+  }
+};
+$('#markdown-preview').onchange = handleCheckbox;
+$('#focus-content').onchange = handleCheckbox;
+
+$('#toggle-type-btn').onclick = toggleDocumentType;
+$('#delete-doc-btn').onclick = deleteActiveDocument;
+
+document.querySelectorAll('.md-tools button[data-md]').forEach(btn => {
+  btn.onclick = () => applyMarkdownTool(btn.dataset.md);
+});
+
+$('#add-tag-input').onkeydown = e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const tag = e.target.value.trim().replace(/^#/, '');
+    const docObj = getActiveDoc();
+    if (tag && docObj) {
+      if (!docObj.tags) docObj.tags = [];
+      if (!docObj.tags.includes(tag)) {
+        docObj.tags.push(tag);
+        docObj.updatedAt = Date.now();
+        persistDoc(docObj, true);
+        renderAll();
+      }
+    }
+    e.target.value = '';
+  }
+};
+
+$('#active-doc-tags').onclick = e => {
+  const btn = e.target.closest('[data-remove-tag]');
+  if (!btn) return;
+  const docObj = getActiveDoc();
+  if (docObj && docObj.tags) {
+    docObj.tags = docObj.tags.filter(t => t !== btn.dataset.removeTag);
+    docObj.updatedAt = Date.now();
+    persistDoc(docObj, true);
+    renderAll();
+  }
+};
+
+document.querySelectorAll('.view-mode-btn').forEach(btn => {
+  btn.onclick = () => { state.viewMode = btn.dataset.view; applyViewModeLayout(); };
+});
+
+$('#focus-mode-btn').onclick = openFocusMode;
+$('#close-focus-btn').onclick = closeFocusMode;
+$('#font-increase-btn').onclick = () => updateFocusFontScale(1);
+$('#font-decrease-btn').onclick = () => updateFocusFontScale(-1);
+$('#wakelock-btn').onclick = toggleWakeLock;
+
+$('#import-md-btn').onclick = () => $('#import-md-input').click();
+$('#import-md-input').onchange = handleImportMarkdownFiles;
+$('#export-md-btn').onclick = exportActiveAsMarkdown;
+$('#export-all-json-btn').onclick = exportAllAsJson;
+$('#import-backup-btn').onclick = () => $('#import-backup-input').click();
+$('#import-backup-input').onchange = handleImportJsonBackup;
+
+$('#backup-menu-btn').onclick = e => {
+  e.stopPropagation();
+  $('#backup-dropdown').hidden = !$('#backup-dropdown').hidden;
+};
+document.addEventListener('click', () => { $('#backup-dropdown').hidden = true; });
+
+$('#reset-demo-btn').onclick = async () => {
+  for (const item of DEFAULT_ITEMS) {
+    const newId = generateId();
+    await setDoc(noteRef(newId), { ...item, id: newId, updatedAt: Date.now() });
+  }
+  showToast('Exemples ajoutés au cloud ✨');
+};
+
+$('#mobile-menu-btn').onclick = openMobileSidebar;
+$('#sb-overlay').onclick = closeMobileSidebar;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#focus-modal').hidden) closeFocusMode(); });
+</script>
 </body>
 </html>

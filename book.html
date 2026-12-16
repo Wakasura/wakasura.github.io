@@ -675,7 +675,7 @@ function persistDoc(docObj, immediate = false) {
   else saveTimers[docObj.id] = setTimeout(write, 450);
 }
 
-/* ---- Gestion des Images ---- */
+/* ---- Gestion des Images (avec références Markdown en bas de page) ---- */
 function compressImageFile(file, maxWidth = 850, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -727,11 +727,35 @@ async function handleImageFileUpload(file, customAlt = '') {
     showToast('Ce fichier n’est pas une image.', 'error');
     return;
   }
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
   try {
     const dataUrl = await compressImageFile(file);
     const alt = (customAlt || file.name.replace(/\.[^.]+$/, '') || 'Photo').replace(/[\[\]]/g, '');
-    insertTextAtCursor(`\n![${alt}](${dataUrl})\n`);
-    showToast('Image insérée 🖼️');
+    const refId = 'img-' + Math.random().toString(36).substring(2, 6);
+
+    // 1. Insère la balise courte ![Alt][img-xxxx] à l'endroit du curseur
+    const textarea = $('#markdown-editor');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const shortTag = `\n![${alt}][${refId}]\n`;
+    const bodyWithTag = textarea.value.substring(0, start) + shortTag + textarea.value.substring(end);
+
+    // 2. Relègue la définition Base64 tout en bas du document
+    docObj.content = bodyWithTag.trimEnd() + `\n\n[${refId}]: ${dataUrl}`;
+    docObj.updatedAt = Date.now();
+
+    textarea.value = docObj.content;
+    persistDoc(docObj);
+    updatePreviewOnly();
+    renderSidebar();
+
+    textarea.focus();
+    const pos = start + shortTag.length;
+    textarea.setSelectionRange(pos, pos);
+
+    showToast('Image insérée (données placées en bas) 🖼️');
   } catch {
     showToast('Impossible de traiter cette image.', 'error');
   }
@@ -768,7 +792,23 @@ function parseMarkdown(mdText) {
     return '<p class="mut"><em>Document vide. Commencez à écrire dans l’éditeur…</em></p>';
   }
 
-  const lines = mdText.split('\n');
+  // Extraire les références d'images [id]: data:... / url en bas de page
+  const refMap = {};
+  const cleanedLines = mdText.split('\n').filter(line => {
+    const refMatch = line.trim().match(/^\[([^\]]+)\]:\s*(\S+)$/);
+    if (refMatch) {
+      refMap[refMatch[1]] = refMatch[2];
+      return false;
+    }
+    return true;
+  });
+
+  // Résoudre ![alt][id] en ![alt](url) avant le rendu
+  const resolvedText = cleanedLines.join('\n').replace(/!\[([^\]]*)\]\[([^\]]+)\]/g, (full, alt, id) => {
+    return refMap[id] ? `![${alt}](${refMap[id]})` : full;
+  });
+
+  const lines = resolvedText.split('\n');
   let html = [];
   let inCodeBlock = false;
   let codeBuffer = [];
@@ -1130,7 +1170,14 @@ function renderSidebar() {
     listEl.innerHTML = filtered.map(d => {
       const isActive = d.id === state.activeId;
       const isRec = d.type === 'recipe';
-      const snip = (d.content || '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/^#+\s+.*/gm, '').replace(/[-*>\[\]#`]/g, '').trim().slice(0, 70);
+      const snip = (d.content || '')
+        .replace(/^\[[^\]]+\]:\s*\S+$/gm, '')
+        .replace(/!\[[^\]]*\]\[[^\]]+\]/g, '')
+        .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+        .replace(/^#+\s+.*/gm, '')
+        .replace(/[-*>\[\]#`]/g, '')
+        .trim()
+        .slice(0, 70);
       const dateStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
       return `
         <div data-doc-id="${d.id}" class="doc-card ${isActive ? 'active' : ''} ${isRec ? 'is-rec' : ''}">

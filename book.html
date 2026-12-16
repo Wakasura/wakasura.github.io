@@ -127,8 +127,9 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 
 /* Panneaux Édition / Aperçu */
 .panes{flex:1;display:flex;overflow:hidden;width:100%}
-.pane-edit{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg) 25%,var(--card))}
+.pane-edit{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg) 25%,var(--card));position:relative}
 .pane-edit.no-border{border-right:0}
+.pane-edit.drag-over::after{content:"Déposez votre image ici 🖼️";position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--card) 88%,transparent);display:grid;place-items:center;font-weight:700;color:var(--accent);pointer-events:none}
 #markdown-editor{flex:1;width:100%;height:100%;border:0;background:transparent;padding:24px 28px;font:15px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none}
 #markdown-editor:focus{outline:none}
 .pane-prev{flex:1 1 50%;min-width:0;height:100%;overflow-y:auto;padding:24px 32px;background:var(--card)}
@@ -158,6 +159,7 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 .markdown-body pre code{border:0;padding:0;background:transparent}
 .markdown-body hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
 .markdown-body a{color:var(--accent)}
+.markdown-body img{max-width:100%;max-height:420px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);cursor:zoom-in;display:block;margin:.75rem 0}
 
 /* Mode Cuisine / Lecture plein écran */
 .focus-modal{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;flex-direction:column}
@@ -168,9 +170,16 @@ h1,h2{font-family:"Newsreader",Georgia,serif;letter-spacing:-.01em;margin:0}
 .focus-scale-2{font-size:18px}
 .focus-scale-3{font-size:21px}
 
+/* Lightbox image */
+.img-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:95;display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.img-lightbox img{max-width:94vw;max-height:90dvh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+
 /* Dialogues & Toasts */
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(92vw,400px);box-shadow:var(--shadow);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-field{display:grid;gap:6px;margin-bottom:14px}
+.dlg-field label{font-size:13px;font-weight:600;color:var(--muted)}
+.dlg-field input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:100%}
 #toasts{position:fixed;right:18px;bottom:18px;z-index:90;display:grid;gap:8px;pointer-events:none}
 .toast{background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:var(--shadow);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;animation:fadeIn .2s ease}
 .toast.err{border-color:var(--bad);color:var(--bad)}
@@ -203,6 +212,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="acts">
       <input type="file" id="import-md-input" accept=".md,.markdown,.txt" multiple hidden>
       <input type="file" id="import-backup-input" accept=".json" hidden>
+      <input type="file" id="insert-image-input" accept="image/*" hidden>
 
       <button id="import-md-btn" class="ghost">Importer .md</button>
       <button id="export-md-btn" class="ghost">Exporter .md</button>
@@ -290,6 +300,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
           <button type="button" data-md="ul" title="Liste à puces">• Liste</button>
           <button type="button" data-md="ol" title="Étapes numérotées">1. Étapes</button>
           <span class="sep"></span>
+          <button type="button" id="open-img-dlg-btn" title="Insérer une image">🖼️ Image</button>
           <button type="button" data-md="quote" title="Astuce / Citation">❝ Astuce</button>
           <button type="button" data-md="hr" title="Séparateur">—</button>
         </div>
@@ -343,6 +354,33 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="focus-scroll">
     <div id="focus-content" class="markdown-body focus-scale-2"></div>
   </div>
+</div>
+
+<!-- Dialogue d'insertion d'image -->
+<dialog id="image-dlg">
+  <h2 style="font-size:1.25rem;margin-bottom:14px">Ajouter une image</h2>
+  <div class="dlg-field">
+    <label>Depuis votre appareil</label>
+    <button type="button" id="pick-local-img-btn" class="pri" style="width:100%">📁 Choisir une photo…</button>
+  </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <div class="dlg-field">
+    <label for="img-url-input">Ou via un lien web (URL)</label>
+    <input type="url" id="img-url-input" placeholder="https://exemple.com/photo.jpg">
+  </div>
+  <div class="dlg-field">
+    <label for="img-alt-input">Description (optionnel)</label>
+    <input type="text" id="img-alt-input" placeholder="Ex : Photo du plat">
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+    <button type="button" id="img-cancel-btn" class="ghost">Annuler</button>
+    <button type="button" id="img-insert-url-btn" class="pri">Insérer</button>
+  </div>
+</dialog>
+
+<!-- Lightbox zoom image -->
+<div id="img-lightbox" class="img-lightbox" hidden>
+  <img id="lightbox-img" src="" alt="">
 </div>
 
 <!-- Dialogue de confirmation -->
@@ -637,9 +675,75 @@ function persistDoc(docObj, immediate = false) {
   else saveTimers[docObj.id] = setTimeout(write, 450);
 }
 
+/* ---- Gestion des Images ---- */
+function compressImageFile(file, maxWidth = 850, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function insertTextAtCursor(insertion) {
+  const textarea = $('#markdown-editor');
+  const docObj = getActiveDoc();
+  if (!docObj) return;
+
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const text = textarea.value;
+  textarea.value = text.substring(0, start) + insertion + text.substring(end);
+  docObj.content = textarea.value;
+  docObj.updatedAt = Date.now();
+  persistDoc(docObj);
+  updatePreviewOnly();
+  renderSidebar();
+
+  textarea.focus();
+  const pos = start + insertion.length;
+  textarea.setSelectionRange(pos, pos);
+}
+
+async function handleImageFileUpload(file, customAlt = '') {
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('Ce fichier n’est pas une image.', 'error');
+    return;
+  }
+  try {
+    const dataUrl = await compressImageFile(file);
+    const alt = (customAlt || file.name.replace(/\.[^.]+$/, '') || 'Photo').replace(/[\[\]]/g, '');
+    insertTextAtCursor(`\n![${alt}](${dataUrl})\n`);
+    showToast('Image insérée 🖼️');
+  } catch {
+    showToast('Impossible de traiter cette image.', 'error');
+  }
+}
+
 /* ---- Parseur Markdown ---- */
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function isSafeImageSrc(src) {
+  return /^(https?:\/\/|data:image\/(jpeg|jpg|png|webp|gif);base64,)/i.test(src.trim());
 }
 
 function formatInlineMarkdown(text) {
@@ -651,6 +755,10 @@ function formatInlineMarkdown(text) {
   escaped = escaped.replace(/\*(.+?)\*/g, '<em>$1</em>');
   escaped = escaped.replace(/_(.+?)_/g, '<em>$1</em>');
   escaped = escaped.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  escaped = escaped.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => {
+    if (!isSafeImageSrc(src)) return escapeHtml(alt);
+    return `<img src="${src}" alt="${alt}" loading="lazy">`;
+  });
   escaped = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   return escaped;
 }
@@ -1022,7 +1130,7 @@ function renderSidebar() {
     listEl.innerHTML = filtered.map(d => {
       const isActive = d.id === state.activeId;
       const isRec = d.type === 'recipe';
-      const snip = (d.content || '').replace(/^#+\s+.*/gm, '').replace(/[-*>\[\]#`]/g, '').trim().slice(0, 70);
+      const snip = (d.content || '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/^#+\s+.*/gm, '').replace(/[-*>\[\]#`]/g, '').trim().slice(0, 70);
       const dateStr = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
       return `
         <div data-doc-id="${d.id}" class="doc-card ${isActive ? 'active' : ''} ${isRec ? 'is-rec' : ''}">
@@ -1269,6 +1377,72 @@ $('#markdown-editor').onkeydown = e => {
   }
 };
 
+/* Coller & Glisser-Déposer d'images */
+const editorPane = $('#editor-pane');
+const editorTextarea = $('#markdown-editor');
+
+editorTextarea.addEventListener('paste', e => {
+  const items = Array.from(e.clipboardData?.items || []);
+  const imgItem = items.find(i => i.type.startsWith('image/'));
+  if (imgItem) {
+    e.preventDefault();
+    handleImageFileUpload(imgItem.getAsFile(), 'Capture');
+  }
+});
+
+editorPane.addEventListener('dragover', e => {
+  e.preventDefault();
+  editorPane.classList.add('drag-over');
+});
+editorPane.addEventListener('dragleave', () => editorPane.classList.remove('drag-over'));
+editorPane.addEventListener('drop', e => {
+  e.preventDefault();
+  editorPane.classList.remove('drag-over');
+  const file = Array.from(e.dataTransfer?.files || []).find(f => f.type.startsWith('image/'));
+  if (file) handleImageFileUpload(file);
+});
+
+/* Dialogue d'insertion d'image */
+$('#open-img-dlg-btn').onclick = () => {
+  $('#img-url-input').value = '';
+  $('#img-alt-input').value = '';
+  $('#image-dlg').showModal();
+};
+$('#img-cancel-btn').onclick = () => $('#image-dlg').close();
+$('#pick-local-img-btn').onclick = () => $('#insert-image-input').click();
+$('#insert-image-input').onchange = e => {
+  const file = e.target.files[0];
+  if (file) {
+    const alt = $('#img-alt-input').value.trim();
+    $('#image-dlg').close();
+    handleImageFileUpload(file, alt);
+  }
+  e.target.value = '';
+};
+$('#img-insert-url-btn').onclick = () => {
+  const url = $('#img-url-input').value.trim();
+  const alt = ($('#img-alt-input').value.trim() || 'Photo').replace(/[\[\]]/g, '');
+  if (!/^https?:\/\//i.test(url)) {
+    showToast('Entrez une URL valide commençant par https://', 'error');
+    return;
+  }
+  $('#image-dlg').close();
+  insertTextAtCursor(`\n![${alt}](${url})\n`);
+  showToast('Image insérée 🖼️');
+};
+
+/* Zoom au clic sur une image */
+const handlePreviewClick = e => {
+  const img = e.target.closest('img');
+  if (img && img.src) {
+    $('#lightbox-img').src = img.src;
+    $('#img-lightbox').hidden = false;
+  }
+};
+$('#markdown-preview').addEventListener('click', handlePreviewClick);
+$('#focus-content').addEventListener('click', handlePreviewClick);
+$('#img-lightbox').onclick = () => { $('#img-lightbox').hidden = true; };
+
 const handleCheckbox = e => {
   if (e.target.matches('input[type="checkbox"][data-task-index]')) {
     toggleMarkdownCheckbox(parseInt(e.target.dataset.taskIndex, 10));
@@ -1347,7 +1521,12 @@ $('#reset-demo-btn').onclick = async () => {
 
 $('#toggle-sidebar-btn').onclick = toggleSidebar;
 $('#sb-overlay').onclick = closeMobileSidebar;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#focus-modal').hidden) closeFocusMode(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#img-lightbox').hidden) $('#img-lightbox').hidden = true;
+    else if (!$('#focus-modal').hidden) closeFocusMode();
+  }
+});
 </script>
 </body>
 </html>

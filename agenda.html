@@ -53,6 +53,32 @@ h2{font-size:22px}
 .it input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .empty{color:var(--muted);font-size:13px}
+.bar .nav{flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border-radius:0}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.tgw{margin-bottom:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.tgs{max-height:560px;overflow:auto}
+.tgi{min-width:720px}
+.tgh,.tgad,.tgb{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr))}
+.tgh{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line)}
+.tgh div{padding:6px 4px;text-align:center;font-size:12px;color:var(--muted);text-transform:capitalize}
+.tgh div b{display:block;font:700 18px "Newsreader",Georgia,serif;color:var(--fg)}
+.tgh .t b{color:var(--accent)}
+.tgad{border-bottom:1px solid var(--line)}
+.tgad div{padding:3px;min-height:6px;border-left:1px solid var(--line)}
+.tgad span{display:block;font-size:11px;border-radius:4px;padding:1px 5px;margin-bottom:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgg{font-size:10px;color:var(--muted);position:relative}
+.tgg span{position:absolute;right:4px;transform:translateY(-50%)}
+.tgc{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 44px}
+.tgc.t{background-color:color-mix(in srgb,var(--accent) 5%,transparent)}
+.ev{position:absolute;border-radius:6px;padding:2px 5px;font-size:11px;line-height:1.25;color:#fff;overflow:hidden;border:1px solid var(--card)}
+.ev[data-edit]{cursor:pointer}
+.ev b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.ev small{display:block;opacity:.85}
+.ev.tk2{background:color-mix(in srgb,var(--warn) 25%,var(--card))!important;color:var(--fg);border-left:3px solid var(--warn)}
+.ev.dn{opacity:.5;text-decoration:line-through}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
 @media(max-width:860px){.cols{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
@@ -104,7 +130,7 @@ input[type=color]{padding:2px;height:38px}
 
   <div class="bar">
     <h2>Cette semaine</h2>
-    <div class="nav"><button id="addEv" class="pri">+ Événement</button><button id="wp" class="ghost" aria-label="Semaine précédente">‹</button><span id="wt" class="mut"></span><button id="wn" class="ghost" aria-label="Semaine suivante">›</button><button id="w0" class="ghost">Aujourd'hui</button></div>
+    <div class="nav"><button id="addEv" class="pri">+ Événement</button><span class="seg"><button id="vl">Liste</button><button id="vg">Grille</button></span><button id="wp" class="ghost" aria-label="Semaine précédente">‹</button><span id="wt" class="mut"></span><button id="wn" class="ghost" aria-label="Semaine suivante">›</button><button id="w0" class="ghost">Aujourd'hui</button></div>
   </div>
   <div class="week" id="week"></div>
 
@@ -280,6 +306,57 @@ const taskDate=t=>t.date?fmtD(new Date(t.date+"T00:00"),{weekday:"short",day:"nu
 const tkRow=t=>`<div class="tk${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Terminée"><div><div>${esc(t.title)}</div><small class="${isLate(t)?"late":""}">${taskDate(t)}${isLate(t)?" · en retard":""}</small></div><button data-edit="tasks:${t.id}" aria-label="Modifier">✎</button><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
 const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-edit="${x.del}" aria-label="Modifier">✎</button><button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}</div>`;
 
+/* ---- Grille horaire (événements simultanés côte à côte) ---- */
+S.view=(()=>{try{return localStorage.getItem("agv")}catch{return null}})()||"grid";
+let tgTop=null;
+const HH=44,toMin=t=>+t.slice(0,2)*60+ +t.slice(3,5),isT=s=>/^\d\d:\d\d$/.test(s||"");
+function layoutDay(items){
+  items.sort((a,b)=>a.s-b.s||b.e-a.e);
+  const out=[];let cluster=[],cEnd=0;
+  const flush=()=>{
+    const cols=[];
+    cluster.forEach(it=>{let c=0;while(cols[c]!==undefined&&cols[c]>it.s)c++;cols[c]=it.e;it.cl=c});
+    cluster.forEach(it=>{it.nn=cols.length;out.push(it)});
+    cluster=[];
+  };
+  items.forEach(it=>{
+    if(cluster.length&&it.s>=cEnd){flush();cEnd=0}
+    cluster.push(it);cEnd=Math.max(cEnd,it.e);
+  });
+  if(cluster.length)flush();
+  return out;
+}
+function gridHtml(w0,today){
+  const days=[];let lo=8,hi=20;
+  for(let i=0;i<7;i++){
+    const d=addDays(w0,i),k=ymd(d),timed=[],plain=[];
+    itemsOn(k).forEach(x=>{
+      if(isT(x.time)){
+        const s=toMin(x.time);let e=isT(x.end)?toMin(x.end):s+(x.task?30:60);
+        if(e<=s)e=s+30;e=Math.min(e,1440);
+        timed.push({...x,s,e});lo=Math.min(lo,Math.floor(s/60));hi=Math.max(hi,Math.ceil(e/60));
+      }else plain.push(x);
+    });
+    days.push({d,k,timed:layoutDay(timed),plain});
+  }
+  lo=Math.max(0,lo);hi=Math.min(24,hi);
+  const H=(hi-lo)*HH,n=new Date(),nowM=n.getHours()*60+n.getMinutes();
+  let h=`<div class="tgs" data-lo="${lo}"><div class="tgi"><div class="tgh"><div></div>`+
+    days.map(o=>`<div class="${o.k===today?"t":""}">${fmtD(o.d,{weekday:"short"})}<b>${o.d.getDate()}</b></div>`).join("")+`</div>`;
+  if(days.some(o=>o.plain.length))h+=`<div class="tgad"><div></div>`+days.map(o=>`<div>${o.plain.map(x=>`<span style="background:color-mix(in srgb,${x.c} 85%,#000)"${x.del?` data-edit="${x.del}"`:""}>${esc(x.t)}</span>`).join("")}</div>`).join("")+`</div>`;
+  h+=`<div class="tgb"><div class="tgg" style="height:${H}px">`+Array.from({length:hi-lo},(_,i)=>i?`<span style="top:${i*HH}px">${pad(lo+i)}:00</span>`:"").join("")+`</div>`;
+  days.forEach(o=>{
+    h+=`<div class="tgc${o.k===today?" t":""}" data-d="${o.k}" style="height:${H}px">`;
+    o.timed.forEach(x=>{
+      const top=(x.s-lo*60)/60*HH,ht=Math.max((x.e-x.s)/60*HH,18);
+      h+=`<div class="ev${x.task?" tk2":""}${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""} title="${esc(x.t)}" style="top:${top}px;height:${ht}px;left:calc(${x.cl/x.nn*100}% + 1px);width:calc(${100/x.nn}% - 2px);background:color-mix(in srgb,${x.c} 85%,#000)"><b>${esc(x.t)}</b><small>${x.time}${isT(x.end)?"–"+x.end:""}</small></div>`;
+    });
+    if(o.k===today&&nowM>=lo*60&&nowM<=hi*60)h+=`<div class="now" style="top:${(nowM-lo*60)/60*HH}px"></div>`;
+    h+=`</div>`;
+  });
+  return h+`</div></div></div>`;
+}
+
 /* ---- Affichage ---- */
 function render(){
   const now=new Date(),today=ymd(now),ws=weekStart(now),we=addDays(ws,6),wsK=ymd(ws),weK=ymd(we);
@@ -308,7 +385,11 @@ function render(){
     wh+=`<div class="dc${k===today?" t":""}${k===S.sel?" s":""}" data-d="${k}"><h4>${fmtD(d,{weekday:"short"})} <b>${d.getDate()}</b></h4>`+
       (it.length?it.map(x=>`<div class="it${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""}>${x.task?`<input type="checkbox" data-done="${x.task}" ${x.done?"checked":""} aria-label="Terminée">`:`<span class="dot" style="background:${x.c}"></span>`}<span>${esc(x.t)}<small>${x.time}${x.end?"–"+x.end:""}${x.task?(x.time?" · ":"")+"deadline":""}</small></span></div>`).join(""):`<p class="empty">Rien</p>`)+`</div>`;
   }
-  $("#week").innerHTML=wh;
+  const wkEl=$("#week"),oldS=wkEl.querySelector(".tgs");if(oldS)tgTop=oldS.scrollTop;
+  wkEl.className=S.view==="grid"?"tgw":"week";
+  wkEl.innerHTML=S.view==="grid"?gridHtml(w0,today):wh;
+  $("#vl").classList.toggle("on",S.view!=="grid");$("#vg").classList.toggle("on",S.view==="grid");
+  const newS=wkEl.querySelector(".tgs");if(newS)newS.scrollTop=tgTop??Math.max(0,(now.getHours()-1-(+newS.dataset.lo))*HH);
 
   /* tâches groupées */
   const grp=(title,a,cls="")=>a.length?`<h3 class="g ${cls}">${title} (${a.length})</h3>`+a.map(tkRow).join(""):"";
@@ -350,7 +431,17 @@ document.addEventListener("click",async e=>{
   if(ed){const [c,id]=ed.dataset.edit.split(":"),it=S[c].find(x=>x.id===id);if(it)openDlg(it.date||S.sel,"ev",it,c);return}
   const d=t.closest("[data-d]");if(d){S.sel=d.dataset.d;render()}
 });
-document.addEventListener("dblclick",e=>{const d=e.target.closest("[data-d]");if(d&&!e.target.closest("[data-edit]")){S.sel=d.dataset.d;openDlg(S.sel)}});
+document.addEventListener("dblclick",e=>{
+  const d=e.target.closest("[data-d]");
+  if(!d||e.target.closest("[data-edit]"))return;
+  S.sel=d.dataset.d;openDlg(S.sel);
+  const c=e.target.closest(".tgc");
+  if(c){const lo=+c.closest(".tgs").dataset.lo,m=Math.floor(((e.clientY-c.getBoundingClientRect().top)/HH*60+lo*60)/30)*30;
+    $("#f").elements.t1.value=pad(Math.floor(m/60))+":"+pad(m%60)}
+});
+const setView=v=>{S.view=v;try{localStorage.setItem("agv",v)}catch{}render()};
+$("#vl").onclick=()=>setView("list");
+$("#vg").onclick=()=>setView("grid");
 document.addEventListener("change",e=>{if(e.target.dataset.done)updateDoc(doc(db,"users",uid,"tasks",e.target.dataset.done),{done:e.target.checked})});
 $("#pv").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()-1,1);render()};
 $("#nx").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,1);render()};

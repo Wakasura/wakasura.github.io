@@ -47,6 +47,7 @@ h2{font-size:22px}
 .it{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:3px 0;border-top:1px solid var(--line)}
 .it:first-of-type{border-top:0}
 .it .dot{margin-top:5px}
+.it[data-edit]{cursor:pointer}
 .it small{color:var(--muted);display:block}
 .it.dn span{text-decoration:line-through;opacity:.55}
 .it input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
@@ -103,7 +104,7 @@ input[type=color]{padding:2px;height:38px}
 
   <div class="bar">
     <h2>Cette semaine</h2>
-    <div class="nav"><button id="wp" class="ghost" aria-label="Semaine précédente">‹</button><span id="wt" class="mut"></span><button id="wn" class="ghost" aria-label="Semaine suivante">›</button><button id="w0" class="ghost">Aujourd'hui</button></div>
+    <div class="nav"><button id="addEv" class="pri">+ Événement</button><button id="wp" class="ghost" aria-label="Semaine précédente">‹</button><span id="wt" class="mut"></span><button id="wn" class="ghost" aria-label="Semaine suivante">›</button><button id="w0" class="ghost">Aujourd'hui</button></div>
   </div>
   <div class="week" id="week"></div>
 
@@ -134,10 +135,13 @@ input[type=color]{padding:2px;height:38px}
 <button id="fab" aria-label="Ajouter">+</button>
 
 <dialog id="dlg"><form id="f">
+  <h2 id="dt" style="font-size:20px">Nouveau</h2>
   <label>Type<select name="type" id="ty"><option value="ev">Événement</option><option value="task">Tâche</option></select></label>
   <label>Titre<input name="title" required></label>
   <label><span id="dl">Date</span><input name="date" id="dd" type="date"></label>
   <div class="row"><label><span id="l1">Début</span><input name="t1" type="time"></label><label id="w2">Fin<input name="t2" type="time"></label></div>
+  <div class="row" id="evx"><label>Répétition<select name="rep"><option value="">Aucune</option><option value="daily">Chaque jour</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></label><label>Jusqu'au<input name="until" type="date"></label></div>
+  <label id="wc">Couleur<input name="color" type="color" value="#2d5bb0"></label>
   <div class="row"><button type="button" id="cn" class="ghost">Annuler</button><button class="pri">Enregistrer</button></div>
 </form></dialog>
 </div>
@@ -255,17 +259,26 @@ function buildExt(){
 async function refresh(){await Promise.all(S.feeds.map(loadFeed));buildExt()}
 
 /* ---- Données ---- */
+const occ=(e,day)=>{
+  if(e.date===day)return true;
+  if(!e.rep||!e.date||day<e.date||(e.until&&day>e.until))return false;
+  const a=new Date(e.date+"T00:00"),b=new Date(day+"T00:00");
+  if(e.rep==="daily")return true;
+  if(e.rep==="weekly")return Math.round((b-a)/864e5)%7===0;
+  if(e.rep==="monthly")return a.getDate()===b.getDate();
+  return false;
+};
 function itemsOn(day){
   const a=[];
-  S.events.forEach(e=>e.date===day&&a.push({t:e.title,time:e.start||"",end:e.end||"",c:"var(--accent)",del:"events:"+e.id,ev:1}));
+  S.events.forEach(e=>occ(e,day)&&a.push({t:e.title,time:e.start||"",end:e.end||"",c:e.color||"var(--accent)",del:"events:"+e.id,ev:1,sub:e.rep?"↻":""}));
   S.tasks.forEach(t=>t.date===day&&a.push({t:t.title,time:t.time||"",c:"var(--warn)",sub:"deadline",del:"tasks:"+t.id,task:t.id,done:!!t.done}));
   S.ext.forEach(e=>ymd(e.start)===day&&a.push({t:e.title,time:e.allDay?"":hm(e.start),end:e.end&&!e.allDay?hm(e.end):"",c:e.c,sub:e.loc,ev:1}));
   return a.sort((x,y)=>x.time.localeCompare(y.time));
 }
 const isLate=t=>!t.done&&t.date&&due(t)<new Date();
 const taskDate=t=>t.date?fmtD(new Date(t.date+"T00:00"),{weekday:"short",day:"numeric",month:"short"})+(t.time?" "+t.time:""):"Sans date";
-const tkRow=t=>`<div class="tk${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Terminée"><div><div>${esc(t.title)}</div><small class="${isLate(t)?"late":""}">${taskDate(t)}${isLate(t)?" · en retard":""}</small></div><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
-const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}</div>`;
+const tkRow=t=>`<div class="tk${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Terminée"><div><div>${esc(t.title)}</div><small class="${isLate(t)?"late":""}">${taskDate(t)}${isLate(t)?" · en retard":""}</small></div><button data-edit="tasks:${t.id}" aria-label="Modifier">✎</button><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
+const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-edit="${x.del}" aria-label="Modifier">✎</button><button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}</div>`;
 
 /* ---- Affichage ---- */
 function render(){
@@ -293,7 +306,7 @@ function render(){
   for(let i=0;i<7;i++){
     const d=addDays(w0,i),k=ymd(d),it=itemsOn(k);
     wh+=`<div class="dc${k===today?" t":""}${k===S.sel?" s":""}" data-d="${k}"><h4>${fmtD(d,{weekday:"short"})} <b>${d.getDate()}</b></h4>`+
-      (it.length?it.map(x=>`<div class="it${x.done?" dn":""}">${x.task?`<input type="checkbox" data-done="${x.task}" ${x.done?"checked":""} aria-label="Terminée">`:`<span class="dot" style="background:${x.c}"></span>`}<span>${esc(x.t)}<small>${x.time}${x.end?"–"+x.end:""}${x.task?(x.time?" · ":"")+"deadline":""}</small></span></div>`).join(""):`<p class="empty">Rien</p>`)+`</div>`;
+      (it.length?it.map(x=>`<div class="it${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""}>${x.task?`<input type="checkbox" data-done="${x.task}" ${x.done?"checked":""} aria-label="Terminée">`:`<span class="dot" style="background:${x.c}"></span>`}<span>${esc(x.t)}<small>${x.time}${x.end?"–"+x.end:""}${x.task?(x.time?" · ":"")+"deadline":""}</small></span></div>`).join(""):`<p class="empty">Rien</p>`)+`</div>`;
   }
   $("#week").innerHTML=wh;
 
@@ -333,8 +346,11 @@ document.addEventListener("click",async e=>{
     return;
   }
   if(t.tagName==="INPUT")return;
+  const ed=t.closest("[data-edit]");
+  if(ed){const [c,id]=ed.dataset.edit.split(":"),it=S[c].find(x=>x.id===id);if(it)openDlg(it.date||S.sel,"ev",it,c);return}
   const d=t.closest("[data-d]");if(d){S.sel=d.dataset.d;render()}
 });
+document.addEventListener("dblclick",e=>{const d=e.target.closest("[data-d]");if(d&&!e.target.closest("[data-edit]")){S.sel=d.dataset.d;openDlg(S.sel)}});
 document.addEventListener("change",e=>{if(e.target.dataset.done)updateDoc(doc(db,"users",uid,"tasks",e.target.dataset.done),{done:e.target.checked})});
 $("#pv").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()-1,1);render()};
 $("#nx").onclick=()=>{S.cur=new Date(S.cur.getFullYear(),S.cur.getMonth()+1,1);render()};
@@ -349,16 +365,31 @@ $("#ff").onsubmit=async e=>{
 };
 const sync=()=>{
   const task=$("#ty").value==="task";
-  $("#w2").hidden=task;$("#l1").textContent=task?"Heure limite":"Début";$("#dl").textContent=task?"Deadline (facultative)":"Date";
+  $("#w2").hidden=task;$("#evx").hidden=task;$("#wc").hidden=task;
+  $("#l1").textContent=task?"Heure limite":"Début";$("#dl").textContent=task?"Deadline (facultative)":"Date";
 };
 $("#ty").onchange=sync;
-$("#fab").onclick=()=>{$("#dd").value=S.sel;sync();$("#dlg").showModal()};
+let editing=null;
+function openDlg(date,type="ev",item=null,c=null){
+  const f=$("#f"),E=f.elements;f.reset();
+  editing=item?{c,id:item.id}:null;
+  $("#ty").value=c==="tasks"?"task":type;$("#ty").disabled=!!item;
+  $("#dt").textContent=item?"Modifier":"Nouveau";
+  E.title.value=item?.title||"";E.date.value=item?(item.date||""):date;
+  if(item&&c==="tasks")E.t1.value=item.time||"";
+  else if(item){E.t1.value=item.start||"";E.t2.value=item.end||"";E.rep.value=item.rep||"";E.until.value=item.until||"";E.color.value=item.color||"#2d5bb0"}
+  sync();$("#dlg").showModal();
+}
+$("#fab").onclick=()=>openDlg(S.sel);
+$("#addEv").onclick=()=>openDlg(S.sel);
 $("#cn").onclick=()=>$("#dlg").close();
 $("#f").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target),title=f.get("title").trim();
-  if(f.get("type")==="task")await addDoc(col("tasks"),{title,date:f.get("date")||"",time:f.get("t1")||"",done:false});
-  else await addDoc(col("events"),{title,date:f.get("date")||S.sel,start:f.get("t1")||"",end:f.get("t2")||""});
-  $("#dlg").close();e.target.reset();
+  e.preventDefault();const f=new FormData(e.target),title=f.get("title").trim(),task=$("#ty").value==="task",c=task?"tasks":"events";
+  const data=task?{title,date:f.get("date")||"",time:f.get("t1")||""}
+    :{title,date:f.get("date")||S.sel,start:f.get("t1")||"",end:f.get("t2")||"",color:f.get("color"),rep:f.get("rep")||"",until:f.get("until")||""};
+  if(editing)await updateDoc(doc(db,"users",uid,c,editing.id),data);
+  else await addDoc(col(c),task?{...data,done:false}:data);
+  $("#dlg").close();
 };
 $("#fb").onclick=()=>$("#fd").showModal();
 $("#fc").onclick=()=>$("#fd").close();

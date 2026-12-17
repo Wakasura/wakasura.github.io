@@ -47,7 +47,7 @@ h2{font-size:22px}
 .it{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:3px 0;border-top:1px solid var(--line)}
 .it:first-of-type{border-top:0}
 .it .dot{margin-top:5px}
-.it[data-edit]{cursor:pointer}
+.it[data-edit],[data-ext]{cursor:pointer}
 .it small{color:var(--muted);display:block}
 .it.dn span{text-decoration:line-through;opacity:.55}
 .it input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
@@ -158,6 +158,7 @@ input[type=color]{padding:2px;height:38px}
   </form>
   <div class="row" style="margin-top:8px"><button id="rf" type="button" class="ghost">Actualiser</button><button id="fc" type="button" class="ghost">Fermer</button></div>
 </dialog>
+<dialog id="hd"><div id="hb"></div></dialog>
 <button id="fab" aria-label="Ajouter">+</button>
 
 <dialog id="dlg"><form id="f">
@@ -175,7 +176,7 @@ input[type=color]{padding:2px;height:38px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
@@ -197,7 +198,7 @@ const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 const weekStart=d=>addDays(d,-((d.getDay()+6)%7));
 const S={events:[],tasks:[],feeds:[],ext:[],cur:new Date(),sel:ymd(new Date()),wk:0};
-let uid=null,unsubs=[];
+let uid=null,unsubs=[],feedSig="";
 const col=n=>collection(db,"users",uid,n);
 const due=t=>new Date(`${t.date}T${t.time||"23:59"}`);
 const fmtD=(d,o)=>d.toLocaleDateString("fr-BE",o);
@@ -212,7 +213,7 @@ onAuthStateChanged(auth,u=>{
   uid=u.uid;
   ["events","tasks","feeds"].forEach(n=>unsubs.push(onSnapshot(col(n),s=>{
     S[n]=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(n==="feeds"){buildExt();refresh()}else render();
+    if(n==="feeds"){const sg=S.feeds.map(f=>f.id+f.url).join();buildExt();if(sg!==feedSig){feedSig=sg;refresh()}}else render();
   })));
   unsubs.push(onSnapshot(col("feedcache"),async s=>{
     for(const d of s.docs){try{localStorage.setItem("ics_"+d.id,await unpack(d.data().d));if(ST[d.id]!=="ok")ST[d.id]="cache"}catch{}}
@@ -279,12 +280,17 @@ async function loadFeed(f){
 }
 function buildExt(){
   S.ext=[];
-  S.feeds.forEach(f=>{const t=localStorage.getItem("ics_"+f.id);if(!t)return;const a=parseICS(t);CNT[f.id]=a.length;a.forEach(e=>S.ext.push({...e,c:f.color}))});
+  S.feeds.forEach(f=>{const t=localStorage.getItem("ics_"+f.id);if(!t)return;const a=parseICS(t);CNT[f.id]=a.length;a.forEach(e=>S.ext.push({...e,c:f.color,fid:f.id}))});
+  S.ext.forEach((e,i)=>{e.xi=i});
   render();
 }
 async function refresh(){await Promise.all(S.feeds.map(loadFeed));buildExt()}
 
 /* ---- Données ---- */
+const isHid=e=>{
+  const f=S.feeds.find(x=>x.id===e.fid);if(!f)return false;
+  return !!f.hidden||(f.hs||[]).includes(e.title)||(f.ho||[]).includes(+e.start+"|"+e.title);
+};
 const occ=(e,day)=>{
   if(e.date===day)return true;
   if(!e.rep||!e.date||day<e.date||(e.until&&day>e.until))return false;
@@ -298,13 +304,13 @@ function itemsOn(day){
   const a=[];
   S.events.forEach(e=>occ(e,day)&&a.push({t:e.title,time:e.start||"",end:e.end||"",c:e.color||"var(--accent)",del:"events:"+e.id,ev:1,sub:e.rep?"↻":""}));
   S.tasks.forEach(t=>t.date===day&&a.push({t:t.title,time:t.time||"",c:"var(--warn)",sub:"deadline",del:"tasks:"+t.id,task:t.id,done:!!t.done}));
-  S.ext.forEach(e=>ymd(e.start)===day&&a.push({t:e.title,time:e.allDay?"":hm(e.start),end:e.end&&!e.allDay?hm(e.end):"",c:e.c,sub:e.loc,ev:1}));
+  S.ext.forEach(e=>ymd(e.start)===day&&!isHid(e)&&a.push({t:e.title,time:e.allDay?"":hm(e.start),end:e.end&&!e.allDay?hm(e.end):"",c:e.c,sub:e.loc,ev:1,xi:e.xi}));
   return a.sort((x,y)=>x.time.localeCompare(y.time));
 }
 const isLate=t=>!t.done&&t.date&&due(t)<new Date();
 const taskDate=t=>t.date?fmtD(new Date(t.date+"T00:00"),{weekday:"short",day:"numeric",month:"short"})+(t.time?" "+t.time:""):"Sans date";
 const tkRow=t=>`<div class="tk${t.done?" dn":""}"><input type="checkbox" data-done="${t.id}" ${t.done?"checked":""} aria-label="Terminée"><div><div>${esc(t.title)}</div><small class="${isLate(t)?"late":""}">${taskDate(t)}${isLate(t)?" · en retard":""}</small></div><button data-edit="tasks:${t.id}" aria-label="Modifier">✎</button><button data-del="tasks:${t.id}" aria-label="Supprimer">✕</button></div>`;
-const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-edit="${x.del}" aria-label="Modifier">✎</button><button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}</div>`;
+const row=x=>`<div class="r"><span class="dot" style="background:${x.c}"></span><div><div>${esc(x.t)}</div><small>${x.time}${x.end?"–"+x.end:""} ${esc(x.sub||"")}</small></div>${x.del?`<button data-edit="${x.del}" aria-label="Modifier">✎</button><button data-del="${x.del}" aria-label="Supprimer">✕</button>`:""}${x.xi!=null?`<button data-ext="${x.xi}" aria-label="Masquer" title="Masquer">🙈</button>`:""}</div>`;
 
 /* ---- Grille horaire (événements simultanés côte à côte) ---- */
 S.view=(()=>{try{return localStorage.getItem("agv")}catch{return null}})()||"grid";
@@ -343,13 +349,13 @@ function gridHtml(w0,today){
   const H=(hi-lo)*HH,n=new Date(),nowM=n.getHours()*60+n.getMinutes();
   let h=`<div class="tgs" data-lo="${lo}"><div class="tgi"><div class="tgh"><div></div>`+
     days.map(o=>`<div class="${o.k===today?"t":""}">${fmtD(o.d,{weekday:"short"})}<b>${o.d.getDate()}</b></div>`).join("")+`</div>`;
-  if(days.some(o=>o.plain.length))h+=`<div class="tgad"><div></div>`+days.map(o=>`<div>${o.plain.map(x=>`<span style="background:color-mix(in srgb,${x.c} 85%,#000)"${x.del?` data-edit="${x.del}"`:""}>${esc(x.t)}</span>`).join("")}</div>`).join("")+`</div>`;
+  if(days.some(o=>o.plain.length))h+=`<div class="tgad"><div></div>`+days.map(o=>`<div>${o.plain.map(x=>`<span style="background:color-mix(in srgb,${x.c} 85%,#000)"${x.del?` data-edit="${x.del}"`:""}${x.xi!=null?` data-ext="${x.xi}"`:""}>${esc(x.t)}</span>`).join("")}</div>`).join("")+`</div>`;
   h+=`<div class="tgb"><div class="tgg" style="height:${H}px">`+Array.from({length:hi-lo},(_,i)=>i?`<span style="top:${i*HH}px">${pad(lo+i)}:00</span>`:"").join("")+`</div>`;
   days.forEach(o=>{
     h+=`<div class="tgc${o.k===today?" t":""}" data-d="${o.k}" style="height:${H}px">`;
     o.timed.forEach(x=>{
       const top=(x.s-lo*60)/60*HH,ht=Math.max((x.e-x.s)/60*HH,18);
-      h+=`<div class="ev${x.task?" tk2":""}${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""} title="${esc(x.t)}" style="top:${top}px;height:${ht}px;left:calc(${x.cl/x.nn*100}% + 1px);width:calc(${100/x.nn}% - 2px);background:color-mix(in srgb,${x.c} 85%,#000)"><b>${esc(x.t)}</b><small>${x.time}${isT(x.end)?"–"+x.end:""}</small></div>`;
+      h+=`<div class="ev${x.task?" tk2":""}${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""}${x.xi!=null?` data-ext="${x.xi}"`:""} title="${esc(x.t)}" style="top:${top}px;height:${ht}px;left:calc(${x.cl/x.nn*100}% + 1px);width:calc(${100/x.nn}% - 2px);background:color-mix(in srgb,${x.c} 85%,#000)"><b>${esc(x.t)}</b><small>${x.time}${isT(x.end)?"–"+x.end:""}</small></div>`;
     });
     if(o.k===today&&nowM>=lo*60&&nowM<=hi*60)h+=`<div class="now" style="top:${(nowM-lo*60)/60*HH}px"></div>`;
     h+=`</div>`;
@@ -358,6 +364,15 @@ function gridHtml(w0,today){
 }
 
 /* ---- Affichage ---- */
+const hRow=(fid,k,v,l)=>`<div class="r" style="margin-left:18px"><div><small>Masqué : ${esc(l)}</small></div><button data-un="${k}" data-fid="${fid}" data-v="${esc(v)}" class="ghost">Réafficher</button></div>`;
+const fmtHo=v=>{const[i,...r]=v.split("|");return r.join("|")+" · "+fmtD(new Date(+i),{day:"numeric",month:"short"})};
+function openExt(i){
+  const e=S.ext[i];if(!e)return;const f=S.feeds.find(x=>x.id===e.fid);
+  $("#hb").innerHTML=`<h2 style="font-size:20px">${esc(e.title)}</h2><p class="mut">${esc(f?f.name:"")} · ${fmtD(e.start,{weekday:"long",day:"numeric",month:"long"})}${e.allDay?"":" · "+hm(e.start)+(e.end?"–"+hm(e.end):"")}${e.loc?"<br>"+esc(e.loc):""}</p>
+  <div class="row" style="flex-wrap:wrap"><button class="pri" data-hide="occ|${i}">Masquer cette fois</button><button class="ghost" data-hide="series|${i}">Masquer tous « ${esc(e.title)} »</button></div>
+  <div class="row" style="margin-top:8px"><button class="ghost" id="hc" type="button">Fermer</button></div>`;
+  $("#hd").showModal();
+}
 function render(){
   const now=new Date(),today=ymd(now),ws=weekStart(now),we=addDays(ws,6),wsK=ymd(ws),weK=ymd(we);
   const h=now.getHours();
@@ -383,7 +398,7 @@ function render(){
   for(let i=0;i<7;i++){
     const d=addDays(w0,i),k=ymd(d),it=itemsOn(k);
     wh+=`<div class="dc${k===today?" t":""}${k===S.sel?" s":""}" data-d="${k}"><h4>${fmtD(d,{weekday:"short"})} <b>${d.getDate()}</b></h4>`+
-      (it.length?it.map(x=>`<div class="it${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""}>${x.task?`<input type="checkbox" data-done="${x.task}" ${x.done?"checked":""} aria-label="Terminée">`:`<span class="dot" style="background:${x.c}"></span>`}<span>${esc(x.t)}<small>${x.time}${x.end?"–"+x.end:""}${x.task?(x.time?" · ":"")+"deadline":""}</small></span></div>`).join(""):`<p class="empty">Rien</p>`)+`</div>`;
+      (it.length?it.map(x=>`<div class="it${x.done?" dn":""}"${x.del?` data-edit="${x.del}"`:""}${x.xi!=null?` data-ext="${x.xi}"`:""}>${x.task?`<input type="checkbox" data-done="${x.task}" ${x.done?"checked":""} aria-label="Terminée">`:`<span class="dot" style="background:${x.c}"></span>`}<span>${esc(x.t)}<small>${x.time}${x.end?"–"+x.end:""}${x.task?(x.time?" · ":"")+"deadline":""}</small></span></div>`).join(""):`<p class="empty">Rien</p>`)+`</div>`;
   }
   const wkEl=$("#week"),oldS=wkEl.querySelector(".tgs");if(oldS)tgTop=oldS.scrollTop;
   wkEl.className=S.view==="grid"?"tgw":"week";
@@ -415,7 +430,7 @@ function render(){
   const l=itemsOn(S.sel);
   $("#ag").innerHTML=`<h3>${fmtD(new Date(S.sel+"T00:00"),{weekday:"long",day:"numeric",month:"long"})}</h3>`+(l.length?l.map(row).join(""):`<p class="mut">Rien de prévu ce jour-là.</p>`);
 
-  $("#fl").innerHTML=S.feeds.length?S.feeds.map(f=>`<div class="r"><span class="dot" style="background:${f.color}"></span><div><div>${esc(f.name)}</div><small>${ST[f.id]===undefined?"chargement…":ST[f.id]==="échec"?"⚠ lien illisible (bloqué ou invalide)":(CNT[f.id]||0)+" événements"+(ST[f.id]==="cache"?" (copie en cache)":"")}</small></div><button data-del="feeds:${f.id}" aria-label="Supprimer">✕</button></div>`).join(""):`<p class="mut">Aucun abonnement.</p>`;
+  $("#fl").innerHTML=S.feeds.length?S.feeds.map(f=>`<div class="r"><span class="dot" style="background:${f.color}"></span><div><div>${esc(f.name)}${f.hidden?" (masqué)":""}</div><small>${ST[f.id]===undefined?"chargement…":ST[f.id]==="échec"?"⚠ lien illisible (bloqué ou invalide)":(CNT[f.id]||0)+" événements"+(ST[f.id]==="cache"?" (copie en cache)":"")}</small></div><button data-ft="${f.id}" class="ghost">${f.hidden?"Afficher":"Masquer"}</button><button data-del="feeds:${f.id}" aria-label="Supprimer">✕</button></div>${(f.hs||[]).map(v=>hRow(f.id,"hs",v,"Tous « "+v+" »")).join("")}${(f.ho||[]).map(v=>hRow(f.id,"ho",v,fmtHo(v))).join("")}`).join(""):`<p class="mut">Aucun abonnement.</p>`;
 }
 
 /* ---- Interactions ---- */
@@ -427,6 +442,15 @@ document.addEventListener("click",async e=>{
     return;
   }
   if(t.tagName==="INPUT")return;
+  if(t.id==="hc"){$("#hd").close();return}
+  if(t.dataset.ft){const f=S.feeds.find(x=>x.id===t.dataset.ft);if(f)await updateDoc(doc(db,"users",uid,"feeds",f.id),{hidden:!f.hidden});return}
+  if(t.dataset.un){await updateDoc(doc(db,"users",uid,"feeds",t.dataset.fid),{[t.dataset.un]:arrayRemove(t.dataset.v)});return}
+  if(t.dataset.hide){
+    const [k,i]=t.dataset.hide.split("|"),e=S.ext[+i];
+    if(e)await updateDoc(doc(db,"users",uid,"feeds",e.fid),k==="series"?{hs:arrayUnion(e.title)}:{ho:arrayUnion(+e.start+"|"+e.title)});
+    $("#hd").close();return;
+  }
+  const xe=t.closest("[data-ext]");if(xe){openExt(+xe.dataset.ext);return}
   const ed=t.closest("[data-edit]");
   if(ed){const [c,id]=ed.dataset.edit.split(":"),it=S[c].find(x=>x.id===id);if(it)openDlg(it.date||S.sel,"ev",it,c);return}
   const d=t.closest("[data-d]");if(d){S.sel=d.dataset.d;render()}

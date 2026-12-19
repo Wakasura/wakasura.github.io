@@ -1,13 +1,20 @@
 /* site.js : barre de navigation et thème communs (à charger avec defer, après la page) */
 (function () {
   var P = location.pathname.toLowerCase(), root = document.documentElement;
-  var page = /\/musictrainer/.test(P) ? ['p-music', 'Music Trainer']
-    : /\/qiyana-guide/.test(P) ? ['p-qiyana', 'Guide Qiyana']
-    : /\/japanese-trainer/.test(P) ? ['p-japanese', 'Nihongo Sensei']
-    : /series\.html$/.test(P) ? ['p-series', 'Mes séries']
-    : /agenda\.html$/.test(P) ? ['p-agenda', 'Dashboard']
-    : /\/book(\.html)?$/.test(P) ? ['p-book', 'Carnet & Cuisine']
-    : ['p-home', 'Accueil'];
+  var apps = [
+    ["p-home","Accueil","/"],
+    ["p-agenda","Agenda","/agenda.html"],
+    ["p-book","Carnet & Cuisine","/book.html"],
+    ["p-series","Mes séries","/series.html"],
+    ["p-japanese","Nihongo Sensei","/Japanese-Trainer/Japanese-Trainer.html"],
+    ["p-music","Music Trainer","/MusicTrainer/"],
+    ["p-qiyana","Guide Qiyana","/qiyana-guide/qiyana-guide.html"]
+  ];
+  var page = apps.find(function (item) {
+    var path = item[2].toLowerCase();
+    return P === path || (path !== '/' && path.endsWith('/') && P === path.slice(0,-1)) || (path.endsWith('/') && P === path + 'index.html') ||
+      (path.endsWith('.html') && P === path.slice(0,-5));
+  }) || apps[0];
   document.body.classList.add(page[0]);
 
   /* thème : même clé « theme » que les autres pages ('auto' | 'light' | 'dark') */
@@ -26,11 +33,52 @@
     + '<span class="sb-title"></span><button type="button" aria-label="Changer de thème"></button></div>';
   bar.querySelector('.sb-title').textContent = page[1];
   var btn = bar.querySelector('button');
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label','Applications');
+  toggle.title = 'Applications';
+  toggle.setAttribute('aria-controls','site-app-list');
+  toggle.setAttribute('aria-expanded','false');
+  toggle.innerHTML = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg>';
+  var list = document.createElement('div');
+  list.id = 'site-app-list';
+  list.setAttribute('role','navigation');
+  list.setAttribute('aria-label','Applications');
+  list.hidden = true;
+  apps.forEach(function (item) {
+    var link = document.createElement('a');
+    link.href = item[2];
+    link.textContent = item[1];
+    if (item === page) link.setAttribute('aria-current','page');
+    list.appendChild(link);
+  });
+  btn.before(toggle,list);
+  function expand(open) {
+    toggle.setAttribute('aria-expanded',String(open));
+    list.hidden = !open;
+  }
+  toggle.addEventListener('click',function () { expand(list.hidden); });
+  document.addEventListener('click',function (e) {
+    if (!list.hidden && !toggle.contains(e.target) && !list.contains(e.target)) expand(false);
+  });
+  document.addEventListener('focusin',function (e) {
+    if (!list.hidden && e.target !== toggle && !list.contains(e.target)) expand(false);
+  });
+  bar.addEventListener('keydown',function (e) {
+    if (e.key === 'Escape' && !list.hidden) {
+      expand(false);
+      toggle.focus();
+      e.stopPropagation();
+    }
+  });
   document.body.prepend(bar);
   var sp = document.createElement('div'); sp.className = 'site-bar-spacer'; bar.after(sp);
 
   function sync() {
-    var d = isDark(); btn.innerHTML = d ? SUN : MOON;
+    var d = isDark();
+    btn.title = d ? 'Passer au thème clair' : 'Passer au thème sombre';
+    btn.setAttribute('aria-label',btn.title);
+    btn.innerHTML = d ? SUN : MOON;
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = getComputedStyle(root).getPropertyValue('--bg').trim() || m.content;
   }

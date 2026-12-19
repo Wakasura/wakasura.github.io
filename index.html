@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",syste
 
 @media(min-width:760px){
   .hero{padding:56px 0 40px}
-  .tiles{grid-template-columns:repeat(2,1fr);gap:20px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
   .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;padding:28px;min-height:230px;position:relative}
   .ic{width:60px;height:60px;border-radius:16px;margin-bottom:22px}
   .ic svg{width:32px;height:32px}
@@ -55,7 +55,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",syste
   .tags i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
   .go{position:absolute;top:28px;right:28px}
 }
-@media(min-width:1000px){.tile{min-height:250px}}
+@media(min-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:246px;padding:22px}}
 @media(prefers-reduced-motion:reduce){.tile,.go{transition:none}}
 </style>
 <script src="site.js" defer></script>
@@ -63,15 +63,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",syste
 <body>
 <main class="hub">
   <section class="hero">
-    <p class="eyebrow">Tableau de bord</p>
     <h1>Mes applications</h1>
-    <p>Suivi de séries, entraînement musical, guide de jeu, apprentissage du japonais et recettes : tout au même endroit.</p>
+
   </section>
 
   <ul class="tiles">
     <li><a class="tile" href="series.html">
       <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="44" height="30" rx="5"/><path d="M20 48h16"/><path d="M24 18l12 7-12 7z" fill="currentColor"/></svg></span>
-      <span class="txt"><b>TV Time</b><span>Épisodes à voir, prochaines sorties et statistiques.</span><span class="tags"><i>Épisodes</i><i>Sorties</i><i>Stats</i></span></span>
+      <span class="txt"><b>Mes séries</b><span>Épisodes à voir, prochaines sorties et statistiques.</span><span class="tags"><i>Épisodes</i><i>Sorties</i><i>Stats</i></span></span>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
     </a></li>
     <li><a class="tile" href="MusicTrainer/">
@@ -86,12 +85,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",syste
     </a></li>
     <li><a class="tile" href="Japanese-Trainer/Japanese-Trainer.html">
       <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="18"/><text x="28" y="36" text-anchor="middle" fill="currentColor" stroke="none" font-size="24" font-family="sans-serif">あ</text></svg></span>
-      <span class="txt"><b>Japanese Learner</b><span>Apprendre le japonais avec Nihongo Sensei.</span><span class="tags"><i>Kana</i><i>Kanji</i><i>Vocabulaire</i></span></span>
+      <span class="txt"><b>Nihongo Sensei</b><span>Apprendre le japonais avec Nihongo Sensei.</span><span class="tags"><i>Kana</i><i>Kanji</i><i>Vocabulaire</i></span></span>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
     </a></li>
     <li><a class="tile" href="agenda.html">
       <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="11" width="42" height="38" rx="5"/><path d="M7 22h42M18 6v10M38 6v10"/><path d="M19 33l6 6 12-12"/></svg></span>
-      <span class="txt"><b>Dashboard</b><span>Tâches de la semaine, événements et deadlines.</span><span class="tags"><i>Semaine</i><i>Tâches</i><i>Calendrier</i></span></span>
+      <span class="txt"><b>Agenda</b><span>Tâches de la semaine, événements et échéances.</span><span class="tags"><i>Semaine</i><i>Tâches</i><i>Calendrier</i></span></span>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
     </a></li>
     <li><a class="tile" href="book.html">

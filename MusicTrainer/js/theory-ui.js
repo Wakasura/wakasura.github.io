@@ -45,7 +45,7 @@ function theoryQuiz(sec,i){                                    // mini-quiz en f
   const show = () => {
     box.textContent = '';
     if(k>=qs.length){
-      TQ[i] = Math.max(TQ[i]||0,score); try{ localStorage.setItem('ptq',JSON.stringify(TQ)); }catch(e){} badge(i);
+      TQ[i] = Math.max(TQ[i]||0,score); try{ localStorage.setItem('ptq',JSON.stringify(TQ));window.dispatchEvent(new CustomEvent('waka-change',{detail:'musique'})); }catch(e){} badge(i);
       const b = document.createElement('b'); b.textContent = `Quiz terminé : ${score}/${qs.length} `;
       const r = document.createElement('button'); r.textContent = 'Nouveau quiz'; r.onclick = () => { qs = drawQuiz(i); k = 0; score = 0; show(); };
       box.append(b,r); return;

@@ -231,7 +231,7 @@ if(m[3])h+='<p class="reg"><b>Réglage conseillé :</b> '+m[3]+'</p>';
 det.innerHTML=h;
 }
 tiles.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;sel=+b.dataset.i;drawTiles();drawDetail();det.scrollIntoView({behavior:"smooth",block:"nearest"})});
-det.addEventListener("click",function(e){var b=e.target.closest("#fv");if(!b)return;var n=M[sel][0],k=fav.indexOf(n);if(k<0)fav.push(n);else fav.splice(k,1);try{localStorage.setItem("qfav",JSON.stringify(fav))}catch(x){}drawTiles();drawDetail()});
+det.addEventListener("click",function(e){var b=e.target.closest("#fv");if(!b)return;var n=M[sel][0],k=fav.indexOf(n);if(k<0)fav.push(n);else fav.splice(k,1);try{localStorage.setItem("qfav",JSON.stringify(fav));window.dispatchEvent(new CustomEvent('waka-change',{detail:'qiyana'}))}catch(x){}drawTiles();drawDetail()});
 q.addEventListener("input",drawTiles);
 chips.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;f=b.dataset.f;chips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===b)});drawTiles()});
 function grid(id,a){document.getElementById(id).innerHTML=a.map(function(x){return '<div class="box"><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join("")}

@@ -72,7 +72,7 @@ nav{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 <header><svg viewBox="0 0 512 512">><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M200 160l170 96-170 96z" fill="#fff"/></svg><span>Mes séries</span><a href="/" style="margin-left:auto;color:var(--ac);font-weight:600;font-size:15px;text-decoration:none">🏠 Accueil</a><button data-th aria-label="Changer de thème" style="padding:7px 9px;border-radius:99px;line-height:0" id="th"></button></header><main id="app"></main><nav id="nav"></nav><script>
 const $=s=>document.querySelector(s);
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){err='Stockage impossible'}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(k==='theme')window.dispatchEvent(new CustomEvent('waka-change',{detail:'preferences'}));if(['data','country','cache'].includes(k))window.dispatchEvent(new CustomEvent('waka-change',{detail:'series'}))}catch(e){err='Stockage impossible'}};
 let D=LS('data')||{shows:{}},C=LS('cache')||{},K=LS('key')||'';
 let tab='todo',open=null,os=null,res=[],q='',busy='',err='',ty='all',st='all',so='recent',qs='';
 const pad=n=>String(n).padStart(2,'0');
@@ -177,7 +177,9 @@ function vDetail(id){const s=D.shows[id],T=today(),eps=C[id]?.eps||[],by={},[v,t
  if(os==null){const f=eps.find(x=>x[3]&&x[3]<=T&&!s.seen[x[0]+'-'+x[1]]);os=f?f[0]:+Object.keys(by).pop()}
  let h=`<p><button data-back>Retour</button></p><div class="hd">${s.poster?`<img src="https://image.tmdb.org/t/p/w185${s.poster}" alt="">`:'<div class="ph"></div>'}<div class="t"><h2 style="margin-top:0">${esc(s.name)}</h2><span class="m">${s.kind=='anime'?'Anime':'Série'}${s.dropped?', abandonnée':''}</span><p class="m">${v} sur ${tot} épisodes vus (${p} %)</p>${bar(p)}</div></div>`+
   (s.overview?`<p>${esc(s.overview)}</p>`:'')+
-  `<div class="ac2"><button data-drop="${id}">${s.dropped?'Reprendre le suivi':'Drop (abandonner)'}</button><button data-kind="${id}">Classer comme ${s.kind=='anime'?'série':'anime'}</button><button data-del="${id}">Ne plus suivre</button></div>${provHtml(id)}<h2>Saisons</h2>`;
+  `<div class="ac2"><button data-calendar="${id}" aria-pressed="${!!s.calendar}" class="${s.calendar?'p':''}">${s.calendar?'Retirer de l’agenda':'Ajouter à l’agenda'}</button><a href="/agenda.html">Ouvrir l’agenda</a></div>
+  <p class="m">${s.calendar?'Sorties datées dans l’agenda · '+eps.filter(x=>x[3]&&x[3]>=T).length+' à venir. ':''}<span id="tv-sync" role="status"></span></p>
+  <div class="ac2"><button data-drop="${id}">${s.dropped?'Reprendre le suivi':'Drop (abandonner)'}</button><button data-kind="${id}">Classer comme ${s.kind=='anime'?'série':'anime'}</button><button data-del="${id}">Ne plus suivre</button></div>${provHtml(id)}<h2>Saisons</h2>`;
  for(const n in by)h+=`<details${n==os?' open':''}><summary><b>Saison ${n}</b></summary><p><button data-all="${id}|${n}">Tout marquer comme vu</button></p>`+
   by[n].map(x=>{const k=x[0]+'-'+x[1],ok=x[3]&&x[3]<=T;return `<div class="ep${ok?'':' fut'}"><label class="lb"><input type="checkbox" data-ep="${id}|${x[0]}|${x[1]}"${s.seen[k]?' checked':''}><span class="t">${x[1]}. ${esc(x[2])}<br><span class="m">${x[3]?fd(x[3]):'Date inconnue'}</span></span></label>${ok?`<button data-upto="${id}|${x[0]}|${x[1]}">Vu jusqu'ici</button>`:''}</div>`}).join('')+'</details>';
  return h}
@@ -198,13 +200,25 @@ function vSet(){return `<h2>Thème</h2>${chips('th',[['auto','Auto'],['light','C
 <h2>À propos</h2><p class="m">Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par <a href="https://www.themoviedb.org" style="color:var(--ac)">TMDB</a>. Données de disponibilité : JustWatch.</p>`}
 const IC={stats:'<path d="M5 20V10M12 20V4M19 20v-7"/>',todo:'<path d="M8 5v14l11-7z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',list:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 function render(){const y=window.scrollY;
- const body=open?vDetail(open):!K&&tab!='set'?'<h2>Bienvenue</h2><p>Ajoute ta clé TMDB dans Réglages pour commencer.</p>':{todo:vTodo,cal:vCal,list:vList,add:vAdd,stats:vStats,set:vSet}[tab]();
+ const body=open?vDetail(open):!K&&!Object.keys(D.shows).length&&tab!='set'?'<h2>Bienvenue</h2><p>Ajoute ta clé TMDB dans Réglages pour commencer.</p>':{todo:vTodo,cal:vCal,list:vList,add:vAdd,stats:vStats,set:vSet}[tab]();
  $('#app').innerHTML=(err?`<p class="er">${esc(err)}</p>`:'')+(busy?`<p class="m">${busy}</p>`:'')+(open||tab=='set'?'':bk())+body+'<p class="m" style="margin-top:28px;font-size:12px">Données et images fournies par TMDB.</p>';
  $('#nav').innerHTML=[['todo','À voir'],['cal','Sorties'],['list','Séries'],['stats','Stats'],['add','Explorer'],['set','Réglages']].map(([k,l])=>`<button data-tab="${k}" class="${tab==k&&!open?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span>${l}</span></button>`).join('');
  window.scrollTo(0,y)}
 document.addEventListener('click',async ev=>{
- const t=ev.target.closest('[data-tab],[data-seen],[data-open],[data-back],[data-ep],[data-all],[data-upto],[data-f],[data-drop],[data-kind],[data-more],[data-th],[data-snooze],[data-savecty],[data-add],[data-del],[data-savekey],[data-exp],[data-imp],[data-refresh]');if(!t)return;const d=t.dataset;
- if('tab'in d){tab=d.tab;open=null;err='';if(tab=='add')loadDisc()}
+ const t=ev.target.closest('[data-tab],[data-seen],[data-open],[data-back],[data-ep],[data-all],[data-upto],[data-f],[data-calendar],[data-drop],[data-kind],[data-more],[data-th],[data-snooze],[data-savecty],[data-add],[data-del],[data-savekey],[data-exp],[data-imp],[data-refresh]');if(!t)return;const d=t.dataset;
+ if('calendar'in d){
+   const s=D.shows[d.calendar];
+   if(!s)return;
+   s.calendar=!s.calendar;
+   save('data',D);render();
+   if(err==='Stockage impossible')return;
+   const label=document.getElementById('tv-sync');
+   if(label)label.textContent='Enregistrement local…';
+   const ok=await window.wakaSeriesSync?.();
+   if(!ok && label && label.textContent==='Enregistrement local…')label.textContent='Choix enregistré sur cet appareil. Active la synchronisation avec le bouton nuage.';
+   return;
+ }
+ else if('tab'in d){tab=d.tab;open=null;err='';if(tab=='add')loadDisc()}
  else if('seen'in d){ev.stopPropagation();const[i,s,e]=d.seen.split('|');D.shows[i].seen[s+'-'+e]=today();D.shows[i].last=Date.now();save('data',D)}
  else if('open'in d){open=d.open;os=null;window.scrollTo(0,0);loadProv(d.open)}
  else if('back'in d)open=null;
@@ -237,5 +251,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll
 applyTheme();matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',applyTheme);
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+window.addEventListener('waka-status',e=>{
+ const label=document.getElementById('tv-sync');if(label)label.textContent=e.detail.message;
+});
 render();refreshAll(false);
 </script></body></html>

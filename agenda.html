@@ -209,8 +209,8 @@ $("#out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   $("#login").hidden=!!u;$("#app").hidden=!u;
+  uid=u?.uid||null;
   if(!u)return;
-  uid=u.uid;
   ["events","tasks","feeds"].forEach(n=>unsubs.push(onSnapshot(col(n),s=>{
     S[n]=s.docs.map(d=>({id:d.id,...d.data()}));
     if(n==="feeds"){const sg=S.feeds.map(f=>f.id+f.url).join();buildExt();if(sg!==feedSig){feedSig=sg;refresh()}}else render();
@@ -300,8 +300,17 @@ const occ=(e,day)=>{
   if(e.rep==="monthly")return a.getDate()===b.getDate();
   return false;
 };
+let seriesByDate=new Map();
+window.addEventListener('waka-releases',({detail})=>{
+  seriesByDate=new Map();
+  for(const {date,title} of detail){
+    if(!seriesByDate.has(date))seriesByDate.set(date,[]);
+    seriesByDate.get(date).push({t:title,time:'',end:'',c:'#8055bc',sub:'TV Time · sortie',ev:1});
+  }
+  if(uid)render();
+});
 function itemsOn(day){
-  const a=[];
+  const a=[...(seriesByDate.get(day)||[])];
   S.events.forEach(e=>occ(e,day)&&a.push({t:e.title,time:e.start||"",end:e.end||"",c:e.color||"var(--accent)",del:"events:"+e.id,ev:1,sub:e.rep?"↻":""}));
   S.tasks.forEach(t=>t.date===day&&a.push({t:t.title,time:t.time||"",c:"var(--warn)",sub:"deadline",del:"tasks:"+t.id,task:t.id,done:!!t.done}));
   S.ext.forEach(e=>ymd(e.start)===day&&!isHid(e)&&a.push({t:e.title,time:e.allDay?"":hm(e.start),end:e.end&&!e.allDay?hm(e.end):"",c:e.c,sub:e.loc,ev:1,xi:e.xi}));
@@ -463,7 +472,7 @@ document.addEventListener("dblclick",e=>{
   if(c){const lo=+c.closest(".tgs").dataset.lo,m=Math.floor(((e.clientY-c.getBoundingClientRect().top)/HH*60+lo*60)/30)*30;
     $("#f").elements.t1.value=pad(Math.floor(m/60))+":"+pad(m%60)}
 });
-const setView=v=>{S.view=v;try{localStorage.setItem("agv",v)}catch{}render()};
+const setView=v=>{S.view=v;try{localStorage.setItem("agv",v);window.dispatchEvent(new CustomEvent("waka-change",{detail:"preferences"}))}catch{}render()};
 $("#vl").onclick=()=>setView("list");
 $("#vg").onclick=()=>setView("grid");
 document.addEventListener("change",e=>{if(e.target.dataset.done)updateDoc(doc(db,"users",uid,"tasks",e.target.dataset.done),{done:e.target.checked})});

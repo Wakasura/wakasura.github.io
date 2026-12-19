@@ -90,4 +90,21 @@
   new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ['data-theme']});
   mq.addEventListener && mq.addEventListener('change', sync);
   sync();
+  const cloud=document.createElement('button');
+  cloud.id='waka-cloud';cloud.type='button';
+  cloud.setAttribute('aria-label','Compte et synchronisation Firebase');
+  cloud.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13.5 1A4.5 4.5 0 0 1 18 19Z"/></svg>';
+  toggle.before(cloud);
+  const panel=document.createElement('dialog');
+  panel.id='waka-panel';
+  panel.setAttribute('aria-labelledby','waka-heading');
+  panel.innerHTML='<form method="dialog"><button aria-label="Fermer">×</button></form><h2 id="waka-heading">Synchronisation</h2><strong></strong><p>Agenda et Carnet utilisent déjà Firebase. Active aussi la copie de tes autres applications sur ce navigateur.</p><output role="status">Chargement de Firebase…</output><div><button hidden data-sync-now>Connexion Google</button><button hidden data-pause>Mettre en pause</button><button hidden data-signout>Se déconnecter</button></div><small>La déconnexion conserve les données locales. Sur un appareil partagé, utilise un profil de navigateur personnel.</small>';
+  document.body.append(panel);
+  cloud.onclick=()=>{expand(false);panel.showModal()};
+  const start=()=>import('/firebase-sync.js').then(()=>{panel.querySelector('[data-sync-now]').hidden=false}).catch(()=>{
+    panel.querySelector('output').textContent='Firebase indisponible. Vérifie ta connexion et recharge la page.';
+    cloud.dataset.error='true';
+  });
+  if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
+  btn.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('waka-change',{detail:'preferences'})));
 })();

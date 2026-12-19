@@ -11,7 +11,7 @@ const S = {mode:'game', cur:60, streak:0, best:0, err:{}, snd:true, solfege:fals
   hand:0, loop:{a:null,b:null}, si:-1, hit:[], W:800};
 try{ Object.assign(S, JSON.parse(localStorage.getItem('pt')||'{}')); }catch(e){}
 const persist = () => { try{ localStorage.setItem('pt', JSON.stringify({best:S.best, err:S.err, snd:S.snd, solfege:S.solfege, lo:S.lo, hi:S.hi, clef:S.clef, acc:S.acc, labels:S.labels, count:S.count, gameType:S.gameType, chordSet:S.chordSet, chordInv:S.chordInv, chordKey:S.chordKey, chordDeg:S.chordDeg, chordShow:S.chordShow, theme:S.theme, hand:S.hand, corr:S.corr, bpms:S.bpms, zoom:S.zoom, fold:S.fold, lastMode:S.lastMode, lastScore:S.lastScore,
-    ex:{x:$('exo').value, v:$('variant').value, t:$('tonic').value, r:$('reps').value}})); }catch(e){} };
+    ex:{x:$('exo').value, v:$('variant').value, t:$('tonic').value, r:$('reps').value}}));window.dispatchEvent(new CustomEvent('waka-change',{detail:'musique'})); }catch(e){} };
 let LIB = [];
 
 /* ---------- jeu des accords ---------- */

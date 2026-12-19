@@ -9,7 +9,7 @@ const gdbOp = (mode, fn) => new Promise((res,rej)=>{
   const r = indexedDB.open('guitar-trainer',1);
   r.onupgradeneeded = () => r.result.createObjectStore('f',{keyPath:'name'});
   r.onerror = () => rej(r.error);
-  r.onsuccess = () => { const t = r.result.transaction('f',mode), q = fn(t.objectStore('f')); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); };
+  r.onsuccess = () => { const t = r.result.transaction('f',mode), q = fn(t.objectStore('f')); t.oncomplete = () => { r.result.close(); res(q?.result); if(mode==='readwrite')window.dispatchEvent(new CustomEvent('waka-change',{detail:'tablatures'})); }; t.onerror = () => rej(t.error); };
 });
 const gKind = name => /\.(mxl|musicxml|xml)$/i.test(name) ? 'xml' : /\.gp\w*$/i.test(name) ? 'gp' : null;
 

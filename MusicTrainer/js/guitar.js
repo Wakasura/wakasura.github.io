@@ -6,7 +6,7 @@ const GT = {streak:0, q:null, chord:null, sel:[null,null,null,null,null,null], c
   correct:-1, ex:null, idx:0, got:new Set(), timers:[], listening:false};
 const GC = {mode:'game', game:'find', frets:12, acc:true, labels:false, set:'open', exo:'scale', variant:'pmin', tonic:'9', pos:'0', hints:true, bpm:80, best:0, song:'', track:0, sbpm:{}, shints:true, a4:440, tstr:'auto', gsound:'pluck'};
 try{ Object.assign(GC, JSON.parse(localStorage.getItem('ptg')||'{}')); }catch(e){}
-const gSave = () => { try{ localStorage.setItem('ptg', JSON.stringify(GC)); }catch(e){} };
+const gSave = () => { try{ localStorage.setItem('ptg', JSON.stringify(GC));window.dispatchEvent(new CustomEvent('waka-change',{detail:'musique'})); }catch(e){} };
 let gfbT; function gfb(t,ok){ const f = $('gfb'); f.textContent = t; f.style.color = ok ? 'var(--ok)' : 'var(--bad)'; clearTimeout(gfbT); gfbT = setTimeout(()=>f.textContent='', 2800); }
 const gScore = ok => { if(ok){ GT.streak++; GC.best = Math.max(GC.best, GT.streak); } else GT.streak = 0; gSave(); };
 const gSound = (m, vel=.8, dur=1400) => { if(!S.snd) return; if(GC.gsound==='piano' || !gGuitarNote(m, vel)) playNote(m, vel, dur); };   // corde pincée, ou piano en repli
@@ -230,7 +230,7 @@ function gtQuiz(sec, i, badge){
   const show = () => {
     box.textContent = '';
     if(k>=qs.length){
-      gtBest[i] = Math.max(gtBest[i]||0, score); try{ localStorage.setItem('ptqg', JSON.stringify(gtBest)); }catch(e){} gtBadge(i, badge);
+      gtBest[i] = Math.max(gtBest[i]||0, score); try{ localStorage.setItem('ptqg', JSON.stringify(gtBest));window.dispatchEvent(new CustomEvent('waka-change',{detail:'musique'})); }catch(e){} gtBadge(i, badge);
       const b = document.createElement('b'), r = document.createElement('button'); b.textContent = `Quiz terminé : ${score}/${qs.length} `;
       r.textContent = 'Nouveau quiz'; r.onclick = () => { qs = gtDraw(i); k = 0; score = 0; show(); }; box.append(b, r); return;
     }

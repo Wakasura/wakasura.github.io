@@ -109,7 +109,7 @@ var kt=function(s){return Array.from(s).map(function(c){return String.fromCharCo
 var ALL=Array.from(HC).map(function(c,i){return{h:c,k:kt(c),r:HR[i],d:0}}).concat(Array.from(DC).map(function(c,i){return{h:c,k:kt(c),r:DR[i],d:1}}));
 var S={ok:{},ko:{},done:{},les:{},cs:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("nj")||"{}"))}catch(e){}
-function save(){try{localStorage.setItem("nj",JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem("nj",JSON.stringify(S));window.dispatchEvent(new CustomEvent('waka-change',{detail:'japonais'}))}catch(e){}}
 function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function kanaKey(type,x){return(type==="k"?"k:":"h:")+x.h}
 function kanaStat(map,type,x){var key=kanaKey(type,x);if(map[key]!=null)return map[key];return type==="h"?(map[x.h]||0):0}

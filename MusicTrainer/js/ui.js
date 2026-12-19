@@ -6,7 +6,7 @@ const dbOp = (mode,fn) => new Promise((res,rej)=>{
   r.onupgradeneeded = () => r.result.createObjectStore('f',{keyPath:'name'});
   r.onerror = () => rej(r.error);
   r.onsuccess = () => { const t = r.result.transaction('f',mode), q = fn(t.objectStore('f'));
-    t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); };
+    t.oncomplete = () => { r.result.close(); res(q?.result); if(mode==='readwrite')window.dispatchEvent(new CustomEvent('waka-change',{detail:'partitions'})); }; t.onerror = () => rej(t.error); };
 });
 function refreshLib(){
   $('lib').innerHTML = `<option value="">Mes partitions (${LIB.length})</option>` + LIB.map((s,i)=>`<option value="${i}">${s.title}</option>`).join('');

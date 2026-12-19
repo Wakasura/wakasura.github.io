@@ -84,8 +84,8 @@ function afterAdvance(){
   const c = S.steps[S.idx]; if(!c || c.m>L.b) S.idx = stepOf(L.a);
 }
 
-function press(m, vel=.8, dur=1000){
-  if(S.snd) playNote(m,vel,dur);
+function press(m, vel=.8, dur=1000, acoustic=false){
+  if(!acoustic && S.snd) playNote(m,vel,dur);
   const exp = expected(); if(!exp.length) return;
   if(S.mode==='game' && S.gameType==='chord'){                               // jeu des accords : octave et renversement libres
     const C = S.chord;
@@ -117,7 +117,9 @@ function press(m, vel=.8, dur=1000){
 
 /* ---------- son : piano échantillonné (Tone.js) avec repli oscillateur ---------- */
 let actx, samp;
+let pianoMuteUntil=0;
 function playNote(m, vel=.8, dur=1000, when){
+  pianoMuteUntil=Math.max(pianoMuteUntil, performance.now()+(Number.isFinite(dur)?dur:900)+350);
   if(dur===Infinity) sustained.delete(m);                                  // touche rejouée pendant la pédale
   if(window.Tone){
     Tone.start();

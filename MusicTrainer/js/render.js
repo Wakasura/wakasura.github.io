@@ -200,7 +200,7 @@ async function drawOsmd(){
       await new Promise(r=>setTimeout(r,50));                     // laisse le message s'afficher avant le calcul
       const div = document.createElement('div'); if(paged){ div.style.width = pw+'px'; div.style.margin = '0 auto'; }
       const o = new opensheetmusicdisplay.OpenSheetMusicDisplay(div,{autoResize:false, drawTitle:false, drawPartNames:false, followCursor:false,
-        ...(paged ? {pageFormat:'A4 P', pageBackgroundColor:'#FFFFFF', newSystemFromXML:true, newPageFromXML:true} : {})});
+        ...(paged ? {pageFormat:'A4 P', pageBackgroundColor:'#FFFFFF', newSystemFromXML:false, newPageFromXML:false} : {})});
       await o.load(sc.xml); if(S.osmdBusy!==key) return;
       if(paged) o.zoom = Math.min(1, pw/794);                      // page réduite = même échelle qu'une vraie A4 (794 px) : même nombre de mesures par ligne
       else o.zoom = scoreScale();                                     // partition courante : zoom choisi par l'utilisateur

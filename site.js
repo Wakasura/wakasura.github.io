@@ -27,50 +27,91 @@
   var MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/></svg>';
 
   var bar = document.createElement('div'); bar.className = 'site-bar'; bar.setAttribute('role', 'banner');
-  bar.innerHTML = '<div class="sb-in">' + (page[0] === 'p-home'
-      ? '<span class="sb-logo" aria-hidden="true"></span>'
-      : '<a class="sb-home" href="/" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Accueil</a><span class="sb-sep" aria-hidden="true"></span>')
-    + '<span class="sb-title"></span><button type="button" aria-label="Changer de thème"></button></div>';
-  bar.querySelector('.sb-title').textContent = page[1];
-  var btn = bar.querySelector('button');
-  var toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.setAttribute('aria-label','Applications');
-  toggle.title = 'Applications';
-  toggle.setAttribute('aria-controls','site-app-list');
-  toggle.setAttribute('aria-expanded','false');
-  toggle.innerHTML = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg>';
-  var list = document.createElement('div');
-  list.id = 'site-app-list';
-  list.setAttribute('role','navigation');
-  list.setAttribute('aria-label','Applications');
-  list.hidden = true;
-  apps.forEach(function (item) {
-    var link = document.createElement('a');
-    link.href = item[2];
-    link.textContent = item[1];
-    if (item === page) link.setAttribute('aria-current','page');
-    list.appendChild(link);
-  });
-  btn.before(toggle,list);
-  function expand(open) {
-    toggle.setAttribute('aria-expanded',String(open));
-    list.hidden = !open;
+  const glyph=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const icons=[glyph('M3 10 12 3l9 7v11h-6v-8H9v8H3Z'),...["<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"11\" width=\"42\" height=\"38\" rx=\"5\"/><path d=\"M7 22h42M18 6v10M38 6v10\"/><path d=\"M19 33l6 6 12-12\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M28 14c-4.5-3-10.5-4-16-4v32c5.5 0 11.5 1 16 4 4.5-3 10.5-4 16-4V10c-5.5 0-11.5 1-16 4z\"/><path d=\"M28 14v32\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"10\" width=\"44\" height=\"30\" rx=\"5\"/><path d=\"M20 48h16\"/><path d=\"M24 18l12 7-12 7z\" fill=\"currentColor\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"28\" cy=\"28\" r=\"18\"/><text x=\"28\" y=\"36\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-size=\"24\" font-family=\"sans-serif\">あ</text></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"12\" width=\"44\" height=\"32\" rx=\"4\"/><path d=\"M17 12v32M28 12v32M39 12v32\"/><rect x=\"13\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/><rect x=\"24\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/><rect x=\"35\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 44L40 14\"/><path d=\"M34 12h10v10\"/><path d=\"M8 40l8 8M14 34l8 8\"/><path d=\"M46 44L16 14\"/><path d=\"M22 12H12v10\"/></svg>"]];
+  const short=['Accueil','Agenda','Carnet','Séries','Japonais','Musique','Qiyana'];
+  if(page[0]==='p-series')document.getElementById('app').before(document.getElementById('nav'));
+  const mobile=matchMedia('(max-width: 899px)');
+  const narrow=matchMedia('(max-width: 1199px)');
+  bar.innerHTML='<div class="sb-in"><button type="button" class="rail-switch" aria-controls="wk-rail"></button><span class="sb-title"></span><button type="button" class="wk-theme"></button></div>';
+  bar.querySelector('.sb-title').textContent=page===apps[0]?'Tableau de bord':page[1];
+  const btn=bar.querySelector('.wk-theme'),switcher=bar.querySelector('.rail-switch');
+  switcher.innerHTML=glyph('M3 4h18v16H3z M9 4v16');
+  const rail=document.createElement('div'), dock=document.createElement('div');
+  rail.id='wk-rail';dock.id='wk-dock';
+  for(const node of [rail,dock]){
+    node.setAttribute('role','navigation');
+    node.setAttribute('aria-label',node===rail?'Applications':'Navigation rapide');
+    document.body.append(node);
   }
-  toggle.addEventListener('click',function () { expand(list.hidden); });
-  document.addEventListener('click',function (e) {
-    if (!list.hidden && !toggle.contains(e.target) && !list.contains(e.target)) expand(false);
+  function entry(i,compact=false){
+    const link=document.createElement('a');
+    link.href=apps[i][2];link.title=apps[i][1];link.setAttribute('aria-label',apps[i][1]);
+    link.innerHTML=icons[i]+'<span>'+(compact?short[i]:apps[i][1])+'</span>';
+    if(page===apps[i])link.setAttribute('aria-current','page');
+    return link;
+  }
+  rail.innerHTML='<a class="wk-name" href="/" aria-label="Wakasura">'+glyph('M2 5l5 14 5-10 5 10 5-14')+'<span>Wakasura</span></a>';
+  rail.append(entry(0));
+  for(const [label,ids] of [['Quotidien',[1,2,3]],['Entraînement',[5,4,6]]]){
+    const h=document.createElement('strong');h.textContent=label;rail.append(h);
+    for(const i of ids)rail.append(entry(i));
+  }
+  for(const i of [0,1,5,3])dock.append(entry(i,true));
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.setAttribute('aria-controls','wk-rail');
+  toggle.innerHTML=glyph('M4 5h16M4 12h16M4 19h16')+'<span>Plus</span>';
+  dock.append(toggle);
+  const shade=document.createElement('div');shade.id='wk-shade';document.body.append(shade);
+  let pref=null;
+  try{
+    pref=localStorage.getItem('waka.rail');
+    if(page!==apps[0])localStorage.setItem('waka.last',page[0]);
+  }catch{}
+  function expand(open){
+    root.classList.toggle('wk-open',open);
+    rail.inert=mobile.matches&&!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    if(open)rail.querySelector('[aria-current]').focus();
+  }
+  function layout(){
+    const mini=pref?pref==='mini':narrow.matches||['p-music','p-book'].includes(page[0]);
+    root.classList.toggle('wk-mini',mini);
+    root.classList.add('wk-layout');
+    switcher.setAttribute('aria-expanded',String(!mini));
+    switcher.title=mini?'Développer le menu':'Réduire le menu';
+    switcher.setAttribute('aria-label',switcher.title);
+    expand(false);
+  }
+  switcher.onclick=()=>{
+    pref=root.classList.contains('wk-mini')?'wide':'mini';
+    try{localStorage.setItem('waka.rail',pref)}catch{}
+    layout();window.dispatchEvent(new Event('resize'));
+  };
+  toggle.onclick=()=>expand(!root.classList.contains('wk-open'));
+  shade.onclick=()=>expand(false);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&root.classList.contains('wk-open')){expand(false);toggle.focus()}
   });
-  document.addEventListener('focusin',function (e) {
-    if (!list.hidden && e.target !== toggle && !list.contains(e.target)) expand(false);
+  document.addEventListener('focusin',e=>{
+    if(root.classList.contains('wk-open')&&!rail.contains(e.target)&&!dock.contains(e.target))expand(false);
   });
-  bar.addEventListener('keydown',function (e) {
-    if (e.key === 'Escape' && !list.hidden) {
-      expand(false);
-      toggle.focus();
-      e.stopPropagation();
+  mobile.addEventListener('change',layout);narrow.addEventListener('change',layout);layout();
+  if(page===apps[0]){
+    const grid=document.getElementById('wk-apps');
+    if(grid){
+      const descriptions=['','Tâches et calendrier','Notes et recettes','Épisodes et sorties','Leçons et révisions','Piano et guitare','Matchups et combos'];
+      for(const i of [1,5,3,2,4,6]){
+        const a=entry(i);a.removeAttribute('aria-label');a.dataset.app=apps[i][0];
+        const text=a.querySelector('span'),sub=document.createElement('small');
+        sub.textContent=descriptions[i];text.append(sub);grid.append(a);
+      }
+      let last;
+      try{last=apps.find(x=>x[0]===localStorage.getItem('waka.last'))}catch{}
+      const resume=document.getElementById('wk-resume');
+      if(last&&last!==apps[0]){resume.href=last[2];resume.textContent='Reprendre · '+last[1]}
     }
-  });
+  }
   document.body.prepend(bar);
   var sp = document.createElement('div'); sp.className = 'site-bar-spacer'; bar.after(sp);
 
@@ -94,7 +135,7 @@
   cloud.id='waka-cloud';cloud.type='button';
   cloud.setAttribute('aria-label','Compte et synchronisation Firebase');
   cloud.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13.5 1A4.5 4.5 0 0 1 18 19Z"/></svg>';
-  toggle.before(cloud);
+  btn.before(cloud);
   const panel=document.createElement('dialog');
   panel.id='waka-panel';
   panel.setAttribute('aria-labelledby','waka-heading');

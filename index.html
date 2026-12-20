@@ -8,97 +8,45 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#eceef2">
-<style>
-/* Valeurs de secours si site.css ne se charge pas ; site.css les remplace */
-:root{color-scheme:light;--bg:#eceef2;--fg:#15181d;--muted:#5b6370;--card:#fff;--line:#d3d8e0;--accent:#2d5bb0;--shadow:0 1px 2px rgba(20,24,29,.06),0 6px 20px rgba(20,24,29,.06)}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101216;--fg:#e9ebef;--muted:#9aa2af;--card:#1a1d23;--line:#2b3039;--accent:#86a9ee;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
-</style>
-<link rel="stylesheet" href="site.css">
-<style>
-.p-home{--page-w:1040px;display:block}
-.hub{max-width:var(--page-w);margin:0 auto;padding:0 20px 56px}
-.hero{padding:28px 0 28px}
-.eyebrow{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.hero h1{margin:0;font:700 clamp(2rem,5.5vw,3.2rem)/1.08 "Newsreader",Georgia,serif;letter-spacing:-.02em}
-.hero p{margin:12px 0 0;max-width:52ch;color:var(--muted);font-size:16px}
-
-.tiles{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-auto-rows:1fr}
-.tiles li{display:flex}
-.tiles .tile{width:100%}
-.tile{display:grid;grid-template-columns:52px 1fr 20px;gap:16px;align-items:center;padding:16px 18px;
-  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:inherit;text-decoration:none;
-  transition:transform .15s,border-color .15s,box-shadow .15s}
-.tile:hover{transform:translateY(-2px);border-color:var(--accent)}
-.tile:active{transform:none}
-.tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
-.ic svg{width:28px;height:28px}
-.txt b{display:block;font:700 1.2rem/1.2 "Newsreader",Georgia,serif;letter-spacing:-.01em}
-.txt span{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.4}
-.txt .tags{display:none}
-.go{color:var(--muted);transition:transform .15s,color .15s}
-.go svg{width:20px;height:20px;display:block}
-.tile:hover .go{color:var(--accent);transform:translateX(3px)}
-
-@media(min-width:760px){
-  .hero{padding:56px 0 40px}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-  .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;padding:28px;min-height:230px;position:relative}
-  .ic{width:60px;height:60px;border-radius:16px;margin-bottom:22px}
-  .ic svg{width:32px;height:32px}
-  .txt b{font-size:1.6rem}
-  .txt span{font-size:15px;margin-top:6px;max-width:34ch}
-  .txt .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:0;padding-top:20px}
-  .tags i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
-  .go{position:absolute;top:28px;right:28px}
-}
-@media(min-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:246px;padding:22px}}
-@media(prefers-reduced-motion:reduce){.tile,.go{transition:none}}
-</style>
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/home.css">
+<script src="/site.js" defer></script>
+<script type="module" src="/home.js"></script>
 </head>
 <body>
-<main class="hub">
-  <section class="hero">
-    <h1>Mes applications</h1>
-
-  </section>
-
-  <ul class="tiles">
-    <li><a class="tile" href="series.html">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="44" height="30" rx="5"/><path d="M20 48h16"/><path d="M24 18l12 7-12 7z" fill="currentColor"/></svg></span>
-      <span class="txt"><b>Mes séries</b><span>Épisodes à voir, prochaines sorties et statistiques.</span><span class="tags"><i>Épisodes</i><i>Sorties</i><i>Stats</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-    <li><a class="tile" href="MusicTrainer/">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="44" height="32" rx="4"/><path d="M17 12v32M28 12v32M39 12v32"/><rect x="13" y="12" width="8" height="18" fill="currentColor"/><rect x="24" y="12" width="8" height="18" fill="currentColor"/><rect x="35" y="12" width="8" height="18" fill="currentColor"/></svg></span>
-      <span class="txt"><b>Music Trainer</b><span>Piano et guitare : jeux, exercices et théorie.</span><span class="tags"><i>Piano</i><i>Guitare</i><i>Théorie</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-    <li><a class="tile" href="qiyana-guide/qiyana-guide.html">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 44L40 14"/><path d="M34 12h10v10"/><path d="M8 40l8 8M14 34l8 8"/><path d="M46 44L16 14"/><path d="M22 12H12v10"/></svg></span>
-      <span class="txt"><b>Guide Qiyana</b><span>Matchups en mid, combos et build.</span><span class="tags"><i>Matchups</i><i>Combos</i><i>Build</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-    <li><a class="tile" href="Japanese-Trainer/Japanese-Trainer.html">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="18"/><text x="28" y="36" text-anchor="middle" fill="currentColor" stroke="none" font-size="24" font-family="sans-serif">あ</text></svg></span>
-      <span class="txt"><b>Nihongo Sensei</b><span>Apprendre le japonais avec Nihongo Sensei.</span><span class="tags"><i>Kana</i><i>Kanji</i><i>Vocabulaire</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-    <li><a class="tile" href="agenda.html">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="11" width="42" height="38" rx="5"/><path d="M7 22h42M18 6v10M38 6v10"/><path d="M19 33l6 6 12-12"/></svg></span>
-      <span class="txt"><b>Agenda</b><span>Tâches de la semaine, événements et échéances.</span><span class="tags"><i>Semaine</i><i>Tâches</i><i>Calendrier</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-    <li><a class="tile" href="book.html">
-      <span class="ic"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 14c-4.5-3-10.5-4-16-4v32c5.5 0 11.5 1 16 4 4.5-3 10.5-4 16-4V10c-5.5 0-11.5 1-16 4z"/><path d="M28 14v32"/></svg></span>
-      <span class="txt"><b>Carnet &amp; Cuisine</b><span>Bloc-notes et livre de recettes Markdown synchronisés.</span><span class="tags"><i>Recettes</i><i>Notes</i><i>Markdown</i></span></span>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-    </a></li>
-  </ul>
+<main id="dashboard">
+ <section class="welcome">
+  <svg class="hills" viewBox="0 0 760 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5877b5"/><stop offset=".68" stop-color="#e4aec1"/><stop offset="1" stop-color="#ffd6a8"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#8f99ca"/><stop offset="1" stop-color="#324d8b"/></linearGradient>
+    <path id="pine" d="M0 0l-4 12 2-1-5 12 3-2-6 14 9-3v6h2v-6l9 3-6-14 3 2-5-12 2 1z"/>
+   </defs>
+   <path fill="url(#sky)" d="M0 0h760v240H0z"/>
+   <circle cx="578" cy="93" r="52" fill="#ffdbad" opacity=".19"/><circle cx="578" cy="93" r="41" fill="#fff1cd"/>
+   <path fill="#fff0db" opacity=".52" d="M633 58h95l-46-3-15-5-17 6zM405 79h85l-25-3-12-5-18 6zM518 106h129l-53-4z"/>
+   <path fill="#8589bb" d="M270 158l135-41 54 7 87-10 34 8 103-44 77 17v83H270z"/>
+   <path fill="#586da7" d="M180 169l166-44 77-34 46-33 13-1 48 39 40 22 107 39z"/>
+   <path fill="#ffdfd3" d="M423 91l46-33 13-1 48 39-35-20 1 8-17-13-7 11 1-13-23 20 7-15z"/>
+   <path fill="#384e89" d="M250 114l102-6 122 42 100-10 63-14 123-42v91H250z"/>
+   <path fill="url(#lake)" d="M0 153h760v87H0z"/>
+   <path stroke="#ffd6b2" fill="none" stroke-width="2" opacity=".75" d="M550 155h60m-54 4h41m-24 5h41m-68 5h45m-26 7h30m-44 8h55m-32 10h14m-30 7h43"/>
+   <g fill="#203765"><path d="M760 121l-63 13-47 21-45 8 155 4zM0 130l346 8 76 30 88 16-510 17z"/>
+    <use href="#pine" transform="translate(650 152) scale(0.40) translate(0 -35)"/><use href="#pine" transform="translate(655 150.65) scale(0.81) translate(0 -35)"/><use href="#pine" transform="translate(660 149.3) scale(0.58) translate(0 -35)"/><use href="#pine" transform="translate(665 147.95) scale(0.99) translate(0 -35)"/><use href="#pine" transform="translate(670 146.6) scale(0.75) translate(0 -35)"/><use href="#pine" transform="translate(675 145.25) scale(0.52) translate(0 -35)"/><use href="#pine" transform="translate(680 143.9) scale(0.93) translate(0 -35)"/><use href="#pine" transform="translate(685 142.55) scale(0.69) translate(0 -35)"/><use href="#pine" transform="translate(690 141.2) scale(0.46) translate(0 -35)"/><use href="#pine" transform="translate(695 139.85) scale(0.87) translate(0 -35)"/><use href="#pine" transform="translate(700 138.5) scale(0.64) translate(0 -35)"/><use href="#pine" transform="translate(705 137.15) scale(0.40) translate(0 -35)"/><use href="#pine" transform="translate(710 135.8) scale(0.81) translate(0 -35)"/><use href="#pine" transform="translate(715 134.45) scale(0.58) translate(0 -35)"/><use href="#pine" transform="translate(720 133.1) scale(0.99) translate(0 -35)"/><use href="#pine" transform="translate(725 131.75) scale(0.75) translate(0 -35)"/><use href="#pine" transform="translate(730 130.4) scale(0.52) translate(0 -35)"/><use href="#pine" transform="translate(735 129.05) scale(0.93) translate(0 -35)"/><use href="#pine" transform="translate(740 127.7) scale(0.69) translate(0 -35)"/><use href="#pine" transform="translate(745 126.35) scale(0.46) translate(0 -35)"/><use href="#pine" transform="translate(750 125) scale(0.87) translate(0 -35)"/><use href="#pine" transform="translate(755 123.65) scale(0.64) translate(0 -35)"/><use href="#pine" transform="translate(760 122.3) scale(0.40) translate(0 -35)"/><use href="#pine" transform="translate(765 120.95) scale(0.81) translate(0 -35)"/><use href="#pine" transform="translate(770 119.6) scale(0.58) translate(0 -35)"/>
+   </g>
+   <g fill="#112750"><path d="M760 179l-48 12-61 8-30 13-59 8-59 20h257z"/>
+    <use href="#pine" transform="translate(621 217) scale(0.52) translate(0 -35)"/><use href="#pine" transform="translate(630 215.2) scale(1.30) translate(0 -35)"/><use href="#pine" transform="translate(639 213.4) scale(1.27) translate(0 -35)"/><use href="#pine" transform="translate(648 211.6) scale(1.25) translate(0 -35)"/><use href="#pine" transform="translate(657 209.8) scale(1.23) translate(0 -35)"/><use href="#pine" transform="translate(666 208) scale(1.20) translate(0 -35)"/><use href="#pine" transform="translate(675 206.2) scale(1.18) translate(0 -35)"/><use href="#pine" transform="translate(684 204.4) scale(1.16) translate(0 -35)"/><use href="#pine" transform="translate(693 202.6) scale(1.14) translate(0 -35)"/><use href="#pine" transform="translate(702 200.8) scale(1.91) translate(0 -35)"/><use href="#pine" transform="translate(711 199) scale(1.89) translate(0 -35)"/><use href="#pine" transform="translate(720 197.2) scale(1.87) translate(0 -35)"/><use href="#pine" transform="translate(729 195.4) scale(1.84) translate(0 -35)"/><use href="#pine" transform="translate(738 193.6) scale(1.82) translate(0 -35)"/><use href="#pine" transform="translate(747 191.8) scale(1.80) translate(0 -35)"/><use href="#pine" transform="translate(756 190) scale(1.77) translate(0 -35)"/><use href="#pine" transform="translate(765 188.2) scale(1.75) translate(0 -35)"/>
+    <path d="M627 141h6l-2 72h-8zm42 0h6l5 65h-8zM613 128q38 8 77 0l-6 8q-33 5-65 0zM621 137h60v5h-60zm-4 13h68v4h-68zm31-9h5v10h-5z"/>
+   </g>
+   <path fill="none" stroke="#283d71" stroke-width="1.7" d="M520 46q6 0 8 4 3-6 10-7m-40-14q5 0 7 3 2-4 8-5m130 55q4-1 7 2 3-4 7-4"/>
+  </svg>
+  <div class="intro"><time id="wk-date"></time><h1 id="wk-hello">Bienvenue</h1><a id="wk-resume" href="/agenda.html">Ouvrir mon agenda</a></div>
+ </section>
+ <div class="today-grid">
+  <section><h2><a href="/agenda.html">Aujourd’hui</a></h2><div id="wk-day"><p>Ouvre l’agenda pour consulter tes tâches.</p></div></section>
+  <section><h2><a href="/series.html">Prochains épisodes</a></h2><div id="wk-shows"><p>Retrouve tes séries et leurs sorties.</p></div></section>
+ </div>
+ <h2>Mes applications</h2><div id="wk-apps"></div>
+ <noscript><a href="/agenda.html">Agenda</a> · <a href="/book.html">Carnet</a> · <a href="/series.html">Séries</a> · <a href="/MusicTrainer/">Musique</a> · <a href="/Japanese-Trainer/Japanese-Trainer.html">Japonais</a> · <a href="/qiyana-guide/qiyana-guide.html">Qiyana</a></noscript>
 </main>
-</body>
-</html>
+</body></html>

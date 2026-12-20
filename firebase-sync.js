@@ -1,6 +1,6 @@
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,Bytes,getDocFromServer,runTransaction,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,Bytes,getDocFromServer,runTransaction,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {groups,encode,decode,readLocal,restore,direction,releases} from './sync-core.js';
 const firebaseConfig = {
   apiKey: "AIzaSyCCpCJmu0HuUqEJ31E8I6VNSQMkIzL0xYo",
@@ -185,3 +185,5 @@ document.addEventListener('visibilitychange',()=>{
   else for(const n of Object.keys(timers)){clearTimeout(timers[n]);delete timers[n];request([n])}
 });
 window.addEventListener('online',()=>{if(active())request(all)});
+
+if(document.getElementById('dashboard'))import('./home.js').then(m=>m.attachAgenda(auth,db,onAuthStateChanged,collection,onSnapshot));

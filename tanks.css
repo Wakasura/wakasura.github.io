@@ -57,3 +57,17 @@ body{margin:0}
  #patrol:fullscreen #mine{width:44px;height:44px;opacity:.85}
 }
 @media(max-width:385px){#patrol h1{font-size:17px}#patrol button{padding:7px 5px}#zone{max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+#patrol em{color:#168bd9}
+#frame{background:#985128;border:3px solid #783e24;box-shadow:0 5px #653622,0 12px 25px #582a142e}
+.hud{background:#fff7df;color:#483326;border-radius:12px;margin:6px 0}
+.hud small,#tag,#record{color:#81573b}
+#points{color:#087cc2}
+#armor i{background:#ddc8aa;border-radius:6px;transform:none}
+#armor .live{background:#159fe8;box-shadow:inset 0 -3px #0872bf}
+#overlay{background:#693d1814}
+#brief{background:#fffaf0;color:#433022;border:4px solid white;box-shadow:0 6px #cb9053,0 14px 28px #582a1440}
+#brief p,#patrol #reset{color:#654632}
+#patrol #play{background:#088ce0;color:white;border-color:#075a97;border-radius:24px}
+#patrol #play:hover{background:#0877c1}
+@media(pointer:fine){#patrol canvas{cursor:none}}

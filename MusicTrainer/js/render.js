@@ -4,6 +4,7 @@
 function newCtx(w,h,z=1){                                      // z : zoom (le SVG est agrandi, le contenu mis à l'échelle)
   $('score').innerHTML='';
   const r = new Renderer($('score'), Renderer.Backends.SVG); r.resize(w*z,h*z);
+  $('score').querySelector('svg')?.setAttribute('viewBox','0 0 '+w*z+' '+h*z);
   const c = r.getContext(); if(z!==1) c.scale(z,z); return c;
 }
 function drawChord(){                                         // jeu des accords : le nom, et les notes déjà trouvées
@@ -190,7 +191,7 @@ async function drawOsmd(){
   else if(S.full){ box.style.height = ''; box.style.maxHeight = '85vh'; box.style.overflowY = 'auto'; el?.scrollIntoView?.({block:'nearest', behavior:'smooth'}); }
   else if(el){ box.style.maxHeight = ''; const h = el.getBoundingClientRect().height;      // cadre fixe : une seule ligne
     if(h>20){ O.hmax = Math.max(O.hmax||0,h); box.style.height = Math.min(Math.round(O.hmax+170), Math.round(innerHeight*.85))+'px'; }   // une seule ligne visible, avec marge pour les notes aiguës / graves
-    box.style.overflowY = 'hidden'; box.scrollTo({top:Math.max(0, el.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-90), behavior:'smooth'}); }
+    box.style.overflowY = 'hidden'; box.scrollTo({top:Math.max(0, el.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-(document.body.classList.contains("stand") ? Math.max(0,(box.clientHeight-h)/2) : 90)), behavior:'smooth'}); }
 }
 $('score').addEventListener('click', e=>{                      // clic sur une mesure (OSMD : unités de 10 px × zoom)
   if(!osmdActive() || !S.osmd || S.full) return;
@@ -233,7 +234,8 @@ function buildKeyboard(){
   const kb = $('kb'), wrap = $('kbWrap'); kb.innerHTML=''; let whites = 0;
   const whiteCount = Array.from({length:hi-lo+1},(_,i)=>lo+i).filter(m=>!NAMES[m%12].includes('#')).length;
   const styles = getComputedStyle(wrap), framePadding = parseFloat(styles.paddingLeft)+parseFloat(styles.paddingRight);
-  const availableWidth = Math.max(0, wrap.parentElement.clientWidth-framePadding);
+  const parent = wrap.parentElement, inset = getComputedStyle(parent);
+  const availableWidth = Math.max(0, parent.clientWidth-framePadding-parseFloat(inset.paddingLeft)-parseFloat(inset.paddingRight));
   const MINW = 26, full = 30*whiteCount;                          // touches ≥ 26 px : au-delà, le clavier défile
   const keyboardWidth = full<=availableWidth ? full : Math.max(availableWidth, MINW*whiteCount), ww = keyboardWidth/whiteCount, bw = ww*0.6;
   const scrolls = keyboardWidth>availableWidth+1; S.kbWW = ww; $('kbNav').hidden = !scrolls;

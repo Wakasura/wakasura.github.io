@@ -1,4 +1,4 @@
-const CACHE='waka-static-v12';
+const CACHE='waka-static-v13';
 const assets=[
   "/project.html", "/project.css", "/project.js",
   "/ideas.html", "/ideas.js", "/ideas.css",
@@ -25,6 +25,8 @@ const assets=[
   "/MusicTrainer/",
   "/MusicTrainer/index.html",
   "/MusicTrainer/style.css",
+  "/MusicTrainer/pupitre.css",
+  "/MusicTrainer/js/pupitre.js",
   "/MusicTrainer/js/theory-data.js",
   "/MusicTrainer/js/guitar-theory-data.js",
   "/MusicTrainer/js/core.js",

@@ -12,6 +12,7 @@
     ["p-tanks","Dune Patrol","/tanks.html"],
     ["p-ideas","Boîte à idées","/ideas.html"]
   ];
+  if(P==='/project.html'||P==='/project')P='/ideas.html';
   var page = apps.find(function (item) {
     var path = item[2].toLowerCase();
     return P === path || (path !== '/' && path.endsWith('/') && P === path.slice(0,-1)) || (path.endsWith('/') && P === path + 'index.html') ||

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projet · Wakasura</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/ideas.css">
+<script defer src="/site.js"></script>
+<link rel="stylesheet" href="/project.css">
+<script defer src="/project.js"></script>
+<script defer src="/ideas.js"></script>
+</head>
+<body>
+<main id="ideas" class="reader">
+<header class="projectBar"><a id="back" href="/ideas.html">← Boîte à idées</a><div class="actions"><button id="download" hidden>Exporter .md</button><button id="modify" class="primary" hidden>Modifier</button></div></header>
+<div id="document"></div>
+<div id="notice" role="status" hidden></div>
+</main>
+<dialog id="editor" aria-labelledby="heading">
+<form id="ideaForm">
+<div class="line"><h2 id="heading">Nouvelle idée</h2><button type="button" id="close" aria-label="Fermer">×</button></div>
+<label>Nom du projet<input id="name" required maxlength="120" placeholder="Mon projet"></label>
+<div class="pair"><label>Catégorie<input id="category" list="suggest" maxlength="60" placeholder="Général"></label><datalist id="suggest"></datalist>
+<label>Priorité<select id="priority"><option>Haute</option><option selected>Normale</option><option>Basse</option></select></label></div>
+<label>Objectif<textarea id="goal" rows="2" placeholder="À quoi servira ce projet ?"></textarea></label>
+<label>Prochaine étape<input id="next" placeholder="Une action concrète à réaliser"></label>
+<div class="pair"><label>Statut<select id="stage"><option>Idée</option><option>En cours</option><option>Terminé</option></select></label>
+<label>Avancement <output id="percent"></output><input type="range" min="0" max="100" step="1" id="progress"></label></div>
+<label>Notes techniques · Markdown<textarea id="notes" rows="10" placeholder="Matériel, choix techniques, questions ouvertes…"></textarea></label>
+<label>Liens · un par ligne<textarea rows="2" id="links" placeholder="https://…"></textarea></label><div id="resources"></div>
+<p id="error" role="alert"></p>
+<div class="line bottom"><button id="store" type="button">Archiver</button><button class="primary" type="submit">Enregistrer</button></div>
+</form>
+</dialog>
+</body></html>

@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id),key='waka.ideas',stages=['Idée','En cou
 const fields=['name','category','priority','stage','goal','next','progress','notes','links'];
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node};
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-let projects=[],archived=false,editing,original,dragged,noticeTimer,baseline,invalid=false;
+const detail=!!$('document');
+let projects=[],archived=location.hash==='#archives',editing,original,dragged,noticeTimer,baseline,invalid=false;
 function notice(message){
  $('notice').textContent=message;$('notice').hidden=false;clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>$('notice').hidden=true,5000);
@@ -51,20 +52,32 @@ function change(id,stage){
  try{save(projects.map(x=>x===p?revised:x),'Projet déplacé · '+stage)}catch(e){notice(e.message)}
 }
 function card(p){
- const button=el('button',null,'project'),head=el('span',null,'cardtop'),foot=el('span',null,'cardfoot');
+ const button=el('a',null,'project'),head=el('span',null,'cardtop'),foot=el('span',null,'cardfoot');
  head.append(el('small',p.category),el('span',p.priority,p.priority==='Haute'?'urgent':''));
  button.append(head,el('b',p.name));
  if(p.goal)button.append(el('span',p.goal,'detail'));
  if(p.next&&p.stage!=='Terminé')button.append(el('span','→ '+p.next,'todo'));
  const bar=el('progress');bar.max=100;bar.value=p.progress;
  foot.append(bar,el('span',p.progress+' %'));button.append(foot);
- button.onclick=()=>openEditor(p);
+ button.href='/project.html#'+encodeURIComponent(p.id);
  button.draggable=!archived;
  button.ondragstart=e=>{dragged=p.id;e.dataTransfer.setData('text/plain',p.name)};
  button.ondragend=()=>{dragged=null;document.querySelectorAll('.lane.over').forEach(n=>n.classList.remove('over'))};
  return button;
 }
 function render(){
+ if(detail){
+   let id;
+   try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+   const project=projects.find(p=>p.id===id);
+   $('suggest').replaceChildren(...Array.from(new Set(projects.map(p=>p.category)),v=>new Option(v,v)));
+   window.showProject(project,()=>openEditor(project),notes=>{
+     if(localStorage.getItem(key)!==baseline){read();return notice('Fiche modifiée ailleurs. Réessaie.')}
+     try{save(projects.map(p=>p===project?{...p,notes,updated:Date.now()}:p),'Liste mise à jour')}
+     catch(e){read();notice(e.message)}
+   });
+   return;
+ }
  const active=projects.filter(p=>!p.archived),n=active.length;
  $('summary').textContent=n?n+' projet'+(n>1?'s':'')+' · '+active.filter(p=>p.stage==='En cours').length+' en cours · '+active.filter(p=>p.stage==='Terminé').length+' terminé'+(active.filter(p=>p.stage==='Terminé').length>1?'s':''):'Un espace pour tes projets et tes notes techniques.';
  $('archive').textContent=archived?'Retour aux projets':'Archives ('+(projects.length-n)+')';
@@ -121,7 +134,7 @@ function commit(toggle){
   const prev=projects.find(x=>x.id===editing);
   if(JSON.stringify(prev||null)!==original)throw Error('Cette fiche a été modifiée ailleurs. Copie tes notes puis rouvre-la.');
   const p=clean({...Object.fromEntries(fields.map(k=>[k,$(k).value])),id:editing,archived:toggle?!prev.archived:!!prev?.archived});
-  if(!editing||toggle){archived=p.archived;clearFilters()}
+  if(!detail&&(!editing||toggle)){archived=p.archived;clearFilters()}
   save(editing?projects.map(x=>x===prev?p:x):[p,...projects],toggle?(p.archived?'Projet archivé':'Projet restauré'):'Fiche enregistrée');
   $('editor').close();
  }catch(e){$('error').textContent=e.message}
@@ -129,6 +142,7 @@ function commit(toggle){
 $('ideaForm').onsubmit=e=>{e.preventDefault();commit(false)};
 $('store').onclick=()=>commit(true);
 $('close').onclick=()=>$('editor').close();
+if(!detail){
 $('new').onclick=$('first').onclick=()=>openEditor(null);
 function clearFilters(){for(const id of ['query','cats','prio'])$(id).value=''}
 $('archive').onclick=()=>{archived=!archived;clearFilters();render()};
@@ -156,6 +170,8 @@ $('export').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,projects},null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
+}else window.addEventListener('hashchange',read);
+window.addEventListener('pageshow',e=>{if(e.persisted)read()});
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null)read()});
 window.addEventListener('waka-ideas',read);
 read();

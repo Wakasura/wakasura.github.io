@@ -53,3 +53,5 @@ body{margin:0}
 #editor #error{margin:0;color:var(--bad)}
 #editor :is(#error,#resources):empty{display:none}
 @media(max-width:850px){#board{grid-template-columns:1fr}.lane{min-height:0}#welcome svg{display:none}#welcome{padding:18px}.tools select{flex:auto;font-size:13px}#ideas .actions{gap:5px}#ideas .actions button{padding:9px;font-size:13px}#ideaForm{padding:14px 14px 0}}
+
+#board a.project{color:var(--fg);text-decoration:none;font-size:14px;font-weight:600}

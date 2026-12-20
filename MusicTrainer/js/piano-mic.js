@@ -61,18 +61,37 @@ function scoreListener(){
         tracks.set(m,t);
       }
       if(t.last===tick) continue;
-      if(t.last!==tick-1) t.count=0;
+      if(t.last!==tick-1){t.count=0;t.evidence=0;t.history=[]}
       t.last=tick;
       if(b>=t.high) t.low=t.high=b;
       else t.low=Math.min(t.low,b);
       if(t.fired && t.low<t.high*.42 && b>t.low*2.4 && tick-t.start>=6){
-        t.fired=false;t.count=0;t.high=t.low=b;
+        t.fired=false;t.count=0;t.high=t.low=b;t.history=[];t.evidence=0;
       }
-      if(++t.count<2 || t.fired) continue;
+      t.count++;
+      if(t.fired) continue;
+      const octave=wanted.includes(m-12) && wanted.includes(m);
+      if(t.count<(octave?4:2)) continue;
+      const bass=octave && peaks.find(q=>q.m===m-12);
+      if(bass){
+        // The second partial of a single bass key can be nearly as loud
+        // as its fundamental. Require sustained dominance or a separate
+        // rise in the upper voice while the lower voice stays steady.
+        const rel=b/bass.b;
+        const history=t.history ||= [];
+        const old=history[0];
+        const separate=old && tick-old.tick>=2 && b>old.b*1.25 &&
+          rel>old.rel*1.24 && bass.b>old.bass*.8 && bass.b<old.bass*1.18;
+        t.evidence=((t.count<=7 && rel>1.3) || separate) ? (t.evidence||0)+1 : 0;
+        history.push({b,bass:bass.b,rel,tick});
+        if(history.length>4) history.shift();
+        if(t.evidence<2) continue;
+      }
+      if(octave && !bass && (tracks.has(m-12) || t.history?.length)) continue;
       t.fired=true;t.start=tick;t.low=b;
       if(!wanted.includes(m) || tick-lastHit<4) continue;
       // Weak upper partials from the bass are not separate keystrokes.
-      if(parent && b<parent.b*(wanted.includes(parent.m) ? .65 : 1.3)) continue;
+      if(parent && !bass && b<parent.b*(wanted.includes(parent.m) ? .65 : 1.3)) continue;
       if(ratio<(wanted.length>1 ? .11 : .19)) continue;
       fresh.push(m);
     }

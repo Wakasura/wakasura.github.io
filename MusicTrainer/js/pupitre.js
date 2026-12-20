@@ -37,7 +37,29 @@
   $('standMinus').onclick=()=>changeZoom(-5);
   $('standPlus').onclick=()=>changeZoom(5);
   $('standPercent').onclick=()=>changeZoom(0);
+  const picker=$('standScore');
+  function fillScores(){
+    picker.replaceChildren(new Option('Mes partitions',''));
+    LIB.forEach((score,i)=>picker.add(new Option(score.title||score.fname,String(i))));
+    syncScore();
+  }
+  function syncScore(){
+    picker.hidden=!active || !LIB.length || (S.full && !$('pageNav').hidden);
+    $('standTitle').hidden=!picker.hidden;
+    picker.value=S.ui==='partition' && LIB[S.si] ? String(S.si) : '';
+  }
+  picker.onchange=()=>{
+    if(picker.value===''){syncScore();return}
+    const i=Number(picker.value);
+    if(!LIB[i]){fillScores();return}
+    S.keepFull=!!S.full;
+    openScore(i);
+    layout();
+  };
+  new MutationObserver(fillScores).observe($('lib'),{childList:true});
+  fillScores();
   function refresh(){
+    syncScore();
     zoomUI();
     const measures=!$('tools').hidden && !S.full;
     $('standPrev').hidden=$('standNext').hidden=!measures;
@@ -69,7 +91,7 @@
   $('standNext').onclick=()=>$('next').click();
   const watch=new MutationObserver(refresh);
   watch.observe(mic,{attributes:true,childList:true});
-  for(const id of ['tools','kbWrap','gameBar','exoBar'])watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
+  for(const id of ['tools','kbWrap','gameBar','exoBar','pageNav'])watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
   new MutationObserver(()=>{if(page.hidden)setStand(false)}).observe(page,{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('keydown',e=>{if(active&&e.key==='Escape')setStand(false)});
   function rotate(){

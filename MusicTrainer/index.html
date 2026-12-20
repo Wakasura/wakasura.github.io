@@ -82,7 +82,17 @@
   <select id="variant"></select><label id="showStaffL" hidden><input type="checkbox" id="showStaff"> Afficher la portée</label><select id="tonic"></select><select id="reps" title="Répétitions"><option value="1">1×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option><option value="0">∞ en boucle</option></select><button id="exoGo">Nouvel exercice</button>
 </div>
 <div id="info"></div><div id="fb" aria-live="polite"></div>
-<div id="pageNav" class="bar sub" style="margin:0 0 8px;justify-content:center" hidden><select id="pgScore" title="Choisir la partition"></select><button id="pgPrev" type="button">◀ Page précédente</button><span id="pgInfo"></span><button id="pgNext" type="button">Page suivante ▶</button></div>
+<div id="pageNav" class="bar sub" hidden>
+  <button id="pgClose" type="button" aria-label="Revenir au clavier">← Clavier</button>
+  <label class="pgLibrary"><span>Mes partitions</span><select id="pgScore" aria-label="Choisir la partition"></select></label>
+  <div class="pgMove">
+    <button id="pgPrev" type="button" aria-label="Page précédente">‹</button>
+    <span id="pgInfo" aria-live="polite"></span>
+    <button id="pgNext" type="button" aria-label="Page suivante">›</button>
+  </div>
+  <button id="pgFit" type="button" aria-label="Ajuster à la largeur" aria-pressed="false">Pleine largeur</button>
+  <div id="pgTrack" aria-hidden="true"></div>
+</div>
 <div id="score"></div>
 <div id="ansBar" class="answers" hidden><div id="ansBtns" class="ans-grid"></div><div class="ans-actions"><button id="ansReplay" hidden>Réécouter</button><button id="ansNext" class="btn" hidden>Suivant ▶</button></div></div>
 <div id="kbWrap"><div id="kbNav" hidden><button id="kbLeft" type="button" aria-label="Clavier vers la gauche">◀</button><button id="kbRight" type="button" aria-label="Clavier vers la droite">▶</button></div><div id="kbScroll"><div id="kb"></div></div></div>

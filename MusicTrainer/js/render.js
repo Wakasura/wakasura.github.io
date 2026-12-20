@@ -142,22 +142,41 @@ function osmdPositions(o){                                    // positions du cu
   c.reset(); pos.forEach(p=>{ if(first[p.m]==null) first[p.m] = p.t; p.o = p.t-first[p.m]; }); return pos;
 }
 /* vue « partition complète » : pages A4 portrait (OSMD pageFormat), une page à l'écran, navigation page par page */
+let readerWide=false;
 function updPage(){
-  const O = S.osmdP, box = $('score'); if(!O?.pgs?.length || !S.full) return;
-  const y = box.getBoundingClientRect().top + box.clientHeight/2;
-  let i = O.pgs.findIndex(x=>{ const q = x.getBoundingClientRect(); return y>=q.top && y<q.bottom; }); if(i<0) i = 0;
-  O.cur = i; $('pgInfo').textContent = `Page ${i+1}/${O.pgs.length}`;
+  const O=S.osmdP, box=$('score');
+  if(!O?.pgs?.length || !S.full || O.div.parentNode!==box) return;
+  const y=box.getBoundingClientRect().top+Math.min(box.clientHeight,O.pgs[0].getBoundingClientRect().height)/2;
+  let i=O.pgs.findIndex(x=>x.getBoundingClientRect().bottom>=y);
+  if(i<0)i=O.pgs.length-1;
+  O.cur=i;
+  const label='Page '+(i+1)+' / '+O.pgs.length;
+  if($('pgInfo').textContent!==label)$('pgInfo').textContent=label;
+  $('pgPrev').disabled=i===0;
+  $('pgNext').disabled=i===O.pgs.length-1;
+  $('pgTrack').style.setProperty('--progress',((i+1)/O.pgs.length*100)+'%');
 }
-const pageTop = (O,i) => O.pgs[i].getBoundingClientRect().top - $('score').getBoundingClientRect().top + $('score').scrollTop;
+$('pgClose').onclick=()=>setFull(false);
+$('pgFit').onclick=()=>{
+  readerWide=!readerWide;
+  $('pgFit').setAttribute('aria-pressed',String(readerWide));
+  $('pgFit').textContent=readerWide?'Page entière':'Pleine largeur';
+  draw();
+};
+const pageTop = (O,i) => O.pgs[i].getBoundingClientRect().top - $('score').getBoundingClientRect().top + $('score').scrollTop - 10;
 function gotoPage(d){ const O = S.osmdP; if(!O?.pgs?.length) return; const i = Math.max(0,Math.min(O.pgs.length-1,(O.cur||0)+d)); $('score').scrollTo({top:pageTop(O,i), behavior:'smooth'}); }
 function pagedView(O, el, box){
   O.pgs = [...O.div.querySelectorAll('svg')].filter(x=>x.getBoundingClientRect().height>100);
-  box.style.overflowY = 'auto'; box.style.maxHeight = ''; box.style.scrollSnapType = 'y mandatory';
-  O.pgs.forEach(x=>{ x.style.boxShadow = '0 0 0 1px #b8bcc4'; x.style.scrollSnapAlign = 'start'; });
+  box.style.overflowY = 'auto'; box.style.maxHeight = ''; box.style.scrollSnapType = readerWide ? 'none' : 'y proximity';
+  O.pgs.forEach(x=>{ x.classList.add('readerSheet'); x.style.scrollSnapAlign = 'start'; });
   if(O.pgs.length) box.style.height = Math.round(O.pgs[0].getBoundingClientRect().height+2)+'px';
   if(el){ const r = el.getBoundingClientRect(), cy = r.top+r.height/2;           // la page change toute seule quand le curseur change de page
     const i = O.pgs.findIndex(x=>{ const q = x.getBoundingClientRect(); return cy>=q.top && cy<q.bottom; });
     if(i>=0 && i!==O.page){ O.page = i; box.scrollTo({top:pageTop(O,i), behavior:'smooth'}); } }
+  if(O.restore!=null && O.pgs.length){
+    box.scrollTo({top:pageTop(O,Math.min(O.restore,O.pgs.length-1)),behavior:'instant'});
+    O.restore=null;
+  }
   updPage();
 }
 $('score').addEventListener('scroll', updPage);
@@ -166,11 +185,16 @@ $('pgPrev').onclick = () => gotoPage(-1); $('pgNext').onclick = () => gotoPage(1
 async function drawOsmd(){
   const sc = LIB[S.si], box = $('score'), paged = S.full && !sc.noPaged, slot = paged ? 'osmdP' : 'osmd';
   const stand=document.body.classList.contains('stand');
-  const pw = !paged ? 0 : stand ? Math.round((box.clientWidth-16)*scoreScale())
-    : Math.max(420, Math.min(box.clientWidth-24, Math.floor(innerHeight*.88/1.4142)));
-  const key = sc.fname+'|'+sc.sel+'|'+(paged ? 'P'+pw : box.clientWidth+'z'+(scoreScale()));      // le zoom fait partie de la clé de mise en page
   $('pageNav').hidden = !paged;
+  const fitWidth=Math.max(100,box.clientWidth-24);
+  const fitHeight=Math.max(100,Math.floor((box.clientHeight-24)/1.4142));
+  $('pgFit').hidden=stand || Math.min(794,fitWidth)<=fitHeight;
+  const pw = !paged ? 0 : stand ? Math.round((box.clientWidth-16)*scoreScale())
+    : Math.min(794,fitWidth,readerWide?Infinity:fitHeight);
+  const key = sc.fname+'|'+sc.sel+'|'+(paged ? 'P'+pw : box.clientWidth+'z'+(scoreScale()));      // le zoom fait partie de la clé de mise en page
+  const previousPage=paged && S.osmdP?.source===sc ? S.osmdP.cur : null;
   if(S[slot]?.key!==key){
+    if(paged){$('pgPrev').disabled=$('pgNext').disabled=true;$('pgInfo').textContent='…'}
     if(S.osmdBusy===key) return; S.osmdBusy = key; box.innerHTML = '<p>Mise en page de la partition…</p>'; box.style.height = '';
     try{
       await new Promise(r=>setTimeout(r,50));                     // laisse le message s'afficher avant le calcul
@@ -182,14 +206,14 @@ async function drawOsmd(){
       else o.zoom = scoreScale();                                     // partition courante : zoom choisi par l'utilisateur
       o.Sheet.Instruments.forEach((ins,i)=>{ ins.Visible = sc.sel.includes(i); });
       div.style.opacity = '0'; div.style.transition = 'opacity .4s'; box.innerHTML = ''; box.appendChild(div); await o.render(); o.cursor.show(); requestAnimationFrame(()=>{ div.style.opacity = '1'; });
-      S[slot] = {key, o, div, pos:osmdPositions(o), k:0};
+      S[slot] = {key, o, div, source:sc, restore:previousPage, pos:osmdPositions(o), k:0};
     }catch(err){ console.error('OSMD',err); if(paged) sc.noPaged = true; else sc.noOsmd = true; S[slot] = null; S.osmdBusy = null; S.sig = ''; feedback('Affichage simplifié',false); return draw(); }
     S.osmdBusy = null;
   }
   if(S.osmdBusy && S.osmdBusy!==key) S.osmdBusy=null;
   const O = S[slot]; if(O.div.parentNode!==box){ box.innerHTML = ''; box.appendChild(O.div); }
   const {o,pos} = O, c = o.cursor, cur = S.steps[S.idx];
-  if(!cur){ c.hide(); feedback('Partition terminée !',true); return; }
+  if(!cur){ c.hide(); if(paged) pagedView(O,null,box); feedback('Partition terminée !',true); return; }
   let k = -1, best = 1e9; pos.forEach((p,i)=>{ if(p.m===cur.m && Math.abs(p.o-cur.off/16)<best){ best = Math.abs(p.o-cur.off/16); k = i; } });
   if(k<0) return; c.show();
   if(k!==O.k){ if(k<O.k){ c.reset(); O.k = 0; } while(O.k<k){ c.next(); O.k++; } }
@@ -214,7 +238,7 @@ function draw(){
   const osmd = osmdActive(), q = S.quiz && S.q;                              // la portée ne dépend que de ces valeurs : sinon on ne la redessine pas
   const sig = osmd ? null : JSON.stringify([S.ui,S.mode,S.cur,S.ear,S.idx,S.steps.length,S.measures.length,S.title,S.quiz,S.noStaff,S.hand,S.lap,S.rev,scoreScale(),
     q ? [q.a.midi,q.b.midi,q.done,q.ok] : 0, S.gameType, S.chord?.id, S.mode==='game' && S.gameType==='chord' ? [...S.pressed].length : 0, $('score').clientWidth]);
-  if(!osmd && S.full){ S.full = false; $('kbWrap').hidden = false; buildKeyboard(); }
+  if(!osmd && S.full){ $('pageNav').hidden=true; S.full = false; $('kbWrap').hidden = false; buildKeyboard(); }
   $('full').textContent = S.full ? 'Revenir au clavier' : 'Mes partitions';
   if(osmd) drawOsmd();
   else if(sig!==S.sig){ S.sig = sig; $('pageNav').hidden = true; $('score').style.scrollSnapType = ''; $('score').style.height = ''; $('score').style.maxHeight = ''; $('score').style.overflowY = '';

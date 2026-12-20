@@ -1,0 +1,55 @@
+body{margin:0}
+#ideas,#editor{--soft:color-mix(in srgb,var(--accent) 10%,var(--card));--curve:14px}
+#ideas{max-width:1220px;margin:12px auto;padding:0 clamp(12px,3vw,34px) 36px}
+:is(#ideas,#editor) *{box-sizing:border-box}
+:is(#ideas,#editor) [hidden]{display:none!important}
+:is(#ideas,#editor) :is(button,input,select,textarea){font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-width:0}
+:is(#ideas,#editor) button{font-weight:600;cursor:pointer;font-size:14px}
+:is(#ideas,#editor) button:hover{border-color:var(--accent);color:var(--accent)}
+:is(#ideas,#editor) .primary,#ideas button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+:is(#ideas,#editor) .primary:hover{color:var(--on-accent);filter:brightness(.93)}
+#ideas header,.tools,.actions,#editor .line,.cardtop,.cardfoot,.lane h2{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+#ideas h1,#ideas h2,#editor h2,#ideas p{margin:0}
+#ideas h1{font-size:clamp(30px,4vw,43px);line-height:1.2}
+#ideas p{color:var(--muted)}
+#ideas .tools{margin:22px 0 16px}
+#query{flex:1 1 230px}
+#ideas select{max-width:100%}
+#welcome{margin:22px 0;display:flex;align-items:center;gap:24px;padding:26px;background:var(--soft);border:1px solid var(--line);border-radius:18px}
+#welcome svg{width:150px;flex:none;color:var(--accent)}
+#welcome p{margin:5px 0 12px;max-width:64ch}
+#ideas #first{color:var(--accent);padding:0;background:none;border:none}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.lane{--color:#c58424;border-radius:16px;background:color-mix(in srgb,var(--line) 33%,transparent);padding:10px;min-height:180px;border:1px solid transparent}
+.lane:nth-child(2){--color:var(--accent)}.lane:nth-child(3){--color:var(--ok)}
+.lane.over{border-color:var(--color);background:var(--soft)}
+#ideas .lane h2{font:700 15px system-ui;justify-content:flex-start;padding:5px 5px 14px}
+.lane h2:before{content:"";width:10px;height:10px;background:var(--color);border-radius:50%}
+.lane h2 small{margin-left:auto;background:var(--card);color:var(--muted);padding:2px 9px;border-radius:12px}
+#board .project{width:100%;display:block;text-align:left;background:var(--card);border-radius:var(--curve);padding:16px;margin-bottom:10px;box-shadow:var(--site-elevation);overflow-wrap:anywhere;cursor:pointer}
+#board .project:hover{color:var(--fg)}
+.project b{display:block;font-size:18px;line-height:1.3;margin:13px 0 6px}
+.project .detail,.project .todo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:400;color:var(--muted)}
+.project .todo{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;color:var(--fg);-webkit-line-clamp:2}
+.cardtop small{color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:6px;max-width:100%}
+.cardtop span,.cardfoot{font-size:12px;color:var(--muted)}
+.cardtop .urgent{color:var(--bad)}
+.cardfoot{margin-top:16px;flex-wrap:nowrap}
+.cardfoot progress{accent-color:var(--color);width:100%;height:8px;flex:1}
+#board .add{width:100%;border:1px dashed var(--line);color:var(--muted);background:none}
+#ideas .info{margin:18px 0;font-size:13px}
+#notice{position:fixed;bottom:calc(18px + var(--dock,0px));left:50%;transform:translateX(-50%);padding:12px 20px;z-index:35;border-radius:12px;background:var(--ink);color:var(--on-ink);width:max-content;max-width:90vw}
+#editor{box-sizing:border-box;width:min(580px,95vw);max-height:90dvh;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0}
+#editor::backdrop{background:#07122688}
+#ideaForm{padding:18px 22px 0;display:grid;gap:12px}
+#editor label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:0}
+#editor label :is(input,textarea,select){width:100%;font-size:15px;font-weight:400;background:var(--bg);resize:vertical}
+#editor input[type=range]{accent-color:var(--accent);padding:0;margin:0}
+#editor output{color:var(--accent)}
+#editor .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#editor .bottom{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0}
+#editor .primary{margin-left:auto}
+#resources a{display:block;overflow-wrap:anywhere}
+#editor #error{margin:0;color:var(--bad)}
+#editor :is(#error,#resources):empty{display:none}
+@media(max-width:850px){#board{grid-template-columns:1fr}.lane{min-height:0}#welcome svg{display:none}#welcome{padding:18px}.tools select{flex:auto;font-size:13px}#ideas .actions{gap:5px}#ideas .actions button{padding:9px;font-size:13px}#ideaForm{padding:14px 14px 0}}

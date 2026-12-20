@@ -1,6 +1,7 @@
 // Données personnelles synchronisables. Les secrets, jetons et caches de fournisseurs sont exclus.
 export const groups={
   preferences:['waka.dashboard','theme','agv','carnet_cuisine_active_id_v1'],
+  idees:['waka.ideas'],
   series:['data','cache','country'],
   japonais:['nj'], qiyana:['qfav'], musique:['pt','ptg','ptq','ptqg'],
   partitions:[], tablatures:[]

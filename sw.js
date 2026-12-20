@@ -1,5 +1,6 @@
-const CACHE='waka-static-v4';
+const CACHE='waka-static-v5';
 const assets=[
+  "/ideas.html", "/ideas.js", "/ideas.css",
   "/tanks.html", "/tanks.js", "/tanks.css",
   "/",
   "/index.html",

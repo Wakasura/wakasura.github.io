@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boîte à idées · Wakasura</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/ideas.css">
+<script defer src="/site.js"></script>
+<script defer src="/ideas.js"></script>
+</head>
+<body>
+<main id="ideas">
+<header><div><h1>Boîte à idées</h1><p id="summary"></p></div>
+<div class="actions"><button id="import">Importer</button><input id="file" type="file" hidden accept=".json,.md,.txt"><button id="export">Exporter</button><button class="primary" id="new">＋ Nouvelle idée</button></div></header>
+<div id="welcome" hidden>
+<svg viewBox="0 0 170 114" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+<g transform="rotate(-12 76 60)"><rect x="28" y="21" width="86" height="74" rx="8" fill="var(--card)"/><path d="M41 39h49M41 51h44M41 63h35"/></g>
+<rect x="65" y="28" width="77" height="72" rx="9" fill="var(--card)" transform="rotate(8 103 64)"/>
+<path d="M96 75c0-7-10-10-10-21a17 17 0 0 1 34 0c0 11-10 14-10 21z" fill="#ffcc68"/><path d="M98 81h10m-8 6h6M103 25v-9m24 20 7-7m-54 7-7-7m76 30h8"/>
+</svg><div><h2>Une idée à garder pour plus tard ?</h2><p>Note ton objectif et la prochaine chose à essayer. Tu peux aussi importer une fiche Markdown ou une sauvegarde JSON.</p><button id="first">Créer ma première fiche →</button></div></div>
+<div class="tools"><input type="search" id="query" placeholder="Rechercher un projet, une note…" aria-label="Rechercher">
+<select id="cats" aria-label="Filtrer par catégorie"></select>
+<select id="prio" aria-label="Filtrer par priorité"><option value="">Toutes les priorités</option><option>Haute</option><option>Normale</option><option>Basse</option></select>
+<button id="archive" aria-pressed="false">Archives</button></div>
+<div id="board"></div>
+<p class="info">Enregistrement sur cet appareil · Synchronisation facultative via le nuage. L’export JSON inclut les archives.</p>
+<div id="notice" role="status" hidden></div>
+</main>
+<dialog id="editor" aria-labelledby="heading">
+<form id="ideaForm">
+<div class="line"><h2 id="heading">Nouvelle idée</h2><button type="button" id="close" aria-label="Fermer">×</button></div>
+<label>Nom du projet<input id="name" required maxlength="120" placeholder="Mon projet"></label>
+<div class="pair"><label>Catégorie<input id="category" list="suggest" maxlength="60" placeholder="Général"></label><datalist id="suggest"></datalist>
+<label>Priorité<select id="priority"><option>Haute</option><option selected>Normale</option><option>Basse</option></select></label></div>
+<label>Objectif<textarea id="goal" rows="2" placeholder="À quoi servira ce projet ?"></textarea></label>
+<label>Prochaine étape<input id="next" placeholder="Une action concrète à réaliser"></label>
+<div class="pair"><label>Statut<select id="stage"><option>Idée</option><option>En cours</option><option>Terminé</option></select></label>
+<label>Avancement <output id="percent"></output><input type="range" min="0" max="100" step="1" id="progress"></label></div>
+<label>Notes techniques<textarea id="notes" rows="5" placeholder="Matériel, choix techniques, questions ouvertes…"></textarea></label>
+<label>Liens · un par ligne<textarea rows="2" id="links" placeholder="https://…"></textarea></label><div id="resources"></div>
+<p id="error" role="alert"></p>
+<div class="line bottom"><button id="store" type="button">Archiver</button><button class="primary" type="submit">Enregistrer</button></div>
+</form>
+</dialog>
+</body></html>

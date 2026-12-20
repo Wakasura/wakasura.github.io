@@ -58,6 +58,9 @@ function refresh(){
   rows('wk-music',stats,'Commence un exercice de piano ou de guitare.', '/MusicTrainer/');
   const correct=Object.values(read('nj').ok||{}).reduce((a,b)=>a+(Number(b)||0),0);
   rows('wk-study',done||correct?[['Parcours',done+' étape'+(done===1?' terminée':'s terminées')],['Quiz',correct+' bonne'+(correct===1?' réponse':'s réponses')]]:[],'Commence une leçon de japonais.', '/Japanese-Trainer/Japanese-Trainer.html');
+  const ideas=read('waka.ideas');
+  const ongoing=Array.isArray(ideas)?ideas.filter(p=>!p.archived&&p.stage==='En cours').length:0;
+  metric('ideas',ongoing?ongoing+' projet'+(ongoing>1?'s':'')+' en cours':'');
   const record=Number(read('dune.best'));metric('tanks',record?'Record · '+record+' pts':'');
   const fav=read('qfav').length;
   metric('qiyana',fav?fav+' favori'+(fav>1?'s':''):'');

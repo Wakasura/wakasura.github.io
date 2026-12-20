@@ -51,7 +51,7 @@
     if(page===apps[i])link.setAttribute('aria-current','page');
     return link;
   }
-  rail.innerHTML='<a class="wk-name" href="/" aria-label="Wakasura">'+glyph('M2 5l5 14 5-10 5 10 5-14')+'<span>Wakasura</span></a>';
+  rail.innerHTML='<a class="wk-name" href="/" aria-label="Wakasura"><img src="/wakasura-192.png" width="32" height="32" alt="" style="border-radius:9px;flex:none"><span>Wakasura</span></a>';
   rail.append(entry(0));
   for(const [label,ids] of [['Quotidien',[1,2,3]],['Entraînement',[5,4,6]]]){
     const h=document.createElement('strong');h.textContent=label;rail.append(h);

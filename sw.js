@@ -1,4 +1,4 @@
-const CACHE='waka-static-v1';
+const CACHE='waka-static-v2';
 const assets=[
   "/",
   "/index.html",
@@ -8,8 +8,8 @@ const assets=[
   "/site.css",
   "/sync-core.js",
   "/firebase-sync.js",
-  "/wk-192.png",
-  "/wk-512.png",
+  "/wakasura-192.png",
+  "/wakasura-512.png",
   "/waka.webmanifest",
   "/manifest.webmanifest",
   "/icon.svg",

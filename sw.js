@@ -1,4 +1,4 @@
-const CACHE='waka-static-v10';
+const CACHE='waka-static-v11';
 const assets=[
   "/project.html", "/project.css", "/project.js",
   "/ideas.html", "/ideas.js", "/ideas.css",
@@ -41,7 +41,7 @@ const assets=[
   "/MusicTrainer/js/guitar-songs-ui.js",
   "/MusicTrainer/js/guitar-mic.js?v=2",
   "/MusicTrainer/js/app.js",
-  "/MusicTrainer/js/piano-mic.js?v=4"
+  "/MusicTrainer/js/piano-mic.js?v=5"
 ];
 const known=new Set(assets);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

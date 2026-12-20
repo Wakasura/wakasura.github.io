@@ -21,10 +21,78 @@ function pianoPeaks(buf,sr){
   return peaks.sort((a,b)=>b.b-a.b).slice(0,8);
 }
 
+// Keep independent attack histories, including pitches outside the current step.
+// Changing the score alone must never turn a ringing key into a new attack.
+function scoreListener(){
+  const tracks=new Map();
+  let tick=0, lastHit=-100, shown=[], showUntil=0;
+  const listen=(buf,sr,level,gate,wanted)=>{
+    tick++;
+    const peaks=[], df=sr/buf.length;
+    if(level>gate*.55){
+      const mag=gFFTmag(buf);
+      let power=0, top=0;
+      for(let i=2;i*df<4300 && i<mag.length-1;i++){
+        power+=mag[i]**2;
+        top=Math.max(top,mag[i]);
+      }
+      const limit=Math.max(top*.095,gate*buf.length*.0625);
+      if(top*top>power*.042){
+        for(let i=2;i*df<4300 && i<mag.length-1;i++){
+          const a=mag[i-1],b=mag[i],c=mag[i+1];
+          if(b<limit || b<=a || b<c) continue;
+          const hz=(i+.5*(a-c)/(a-2*b+c))*df;
+          const pitch=gHzMidi(hz),m=Math.round(pitch);
+          if(m<21 || m>108 || Math.abs(pitch-m)>.42) continue;
+          const parent=peaks.find(p=>{
+            const k=Math.round(hz/p.hz);
+            return k>=2 && k<=10 && Math.abs(hz-k*p.hz)<Math.max(df*1.1,hz*.011);
+          });
+          peaks.push({m,hz,b,parent,ratio:b/top});
+        }
+      }
+    }
+    const fresh=[];
+    for(const p of peaks){
+      const {m,b,parent,ratio}=p;
+      let t=tracks.get(m);
+      if(!t){
+        t={last:tick-1,count:0,low:b,high:b,fired:false};
+        tracks.set(m,t);
+      }
+      if(t.last===tick) continue;
+      if(t.last!==tick-1) t.count=0;
+      t.last=tick;
+      if(b>=t.high) t.low=t.high=b;
+      else t.low=Math.min(t.low,b);
+      if(t.fired && t.low<t.high*.42 && b>t.low*2.4 && tick-t.start>=6){
+        t.fired=false;t.count=0;t.high=t.low=b;
+      }
+      if(++t.count<2 || t.fired) continue;
+      t.fired=true;t.start=tick;t.low=b;
+      if(!wanted.includes(m) || tick-lastHit<4) continue;
+      // Weak upper partials from the bass are not separate keystrokes.
+      if(parent && b<parent.b*(wanted.includes(parent.m) ? .65 : 1.3)) continue;
+      if(ratio<(wanted.length>1 ? .11 : .19)) continue;
+      fresh.push(m);
+    }
+    for(const [m,t] of tracks) if(tick-t.last>=4) tracks.delete(m);
+    if(fresh.length){
+      shown=tick<showUntil && wanted.length>1 ?
+        [...new Set([...shown.filter(m=>wanted.includes(m)),...fresh])] : fresh;
+      showUntil=tick+16;
+    }
+    return {level,notes:tick<showUntil?shown:[],fresh};
+  };
+  listen.advanced=()=>{lastHit=tick};
+  return listen;
+}
+
 function pianoDetector(){
+  const score=scoreListener();
   const ambient=[];
   let floor=0, baseline=0, armed=true, quiet=0, age=0, frames=[], display=[], ttl=0;
-  return (buf,sr,minimum)=>{
+  const detect=(buf,sr,minimum,wanted=null)=>{
     const level=gRms(buf.subarray(-Math.round(sr*.04)));
     const empty={level,notes:[],fresh:[]};
     if(ambient.length<44){
@@ -35,6 +103,7 @@ function pianoDetector(){
       }
       return {...empty,calibrating:true};
     }
+    if(wanted) return score(buf,sr,level,Math.max(minimum*.45,floor*2.4),wanted);
     const gate=Math.max(minimum,floor*3.5);
     const rise=level>baseline*1.55 && level-baseline>gate*.32;
     baseline=.68*baseline+.32*level;
@@ -62,6 +131,8 @@ function pianoDetector(){
     if(ttl>0) ttl--;
     return {level,notes:ttl?display:[],fresh:[]};
   };
+  detect.advanced=score.advanced;
+  return detect;
 }
 
 // A single audio frame must never advance two successive score events.
@@ -70,10 +141,10 @@ function pianoValidate(notes,fresh){
   const chord=S.mode==='game' && S.gameType==='chord';
   const wanted=chord ? S.chord.pcs : expected();
   const id=m=>chord ? m%12 : m;
-  if(S.mode!=='game' && wanted.length===1 && notes[0]!==wanted[0]) return;
+  if(S.mode==='drill' && wanted.length===1 && notes[0]!==wanted[0]) return;
   const hits=fresh.filter(m=>wanted.includes(id(m)));
   // A sustained common tone may belong to two adjacent chords.
-  if(hits.length && wanted.length>1){
+  if(S.mode!=='partition' && hits.length && wanted.length>1){
     for(const m of notes) if(wanted.includes(id(m)) && !hits.includes(m)) hits.push(m);
   }
   if(!hits.length){
@@ -170,12 +241,18 @@ function pianoValidate(notes,fresh){
         }
         s.paused=false;
         a.getFloatTimeDomainData(buf);
-        const {level,notes,fresh,calibrating}=s.detect(buf,s.ctx.sampleRate,Number(sensitivity.value));
+        const {level,notes,fresh,calibrating}=s.detect(buf,s.ctx.sampleRate,Number(sensitivity.value),S.mode==='partition'?expected():null);
         meter.value=Math.min(1,Math.sqrt(level*12));
-        const msg=calibrating ? 'Calibrage… Attends avant de jouer.' : notes.length ? 'Entendu : '+notes.map(m=>midiName(m)).join(' + ') :
+        const remaining=S.mode==='partition' && S.pressed.size ?
+          expected().filter(m=>!S.pressed.has(m)) : [];
+        const msg=calibrating ? 'Calibrage… Attends avant de jouer.' :
+          remaining.length ? 'Accord · il manque '+remaining.map(m=>midiName(m)).join(' + ') :
+          notes.length ? 'Entendu : '+notes.map(m=>midiName(m)).join(' + ') :
           'En attente du piano';
         if(status.textContent!==msg) status.textContent=msg;
+        const step=S.idx;
         pianoValidate(notes,fresh);
+        if(S.mode==='partition' && S.idx!==step) s.detect.advanced?.();
       },25);
     }catch(e){
       if(session===s) stop(e.name==='NotAllowedError'?'Accès refusé. Autorise le micro dans les réglages du site.':'Micro indisponible · '+e.name);

@@ -56,3 +56,13 @@
   body.stand #trainerPage:has(.standStatus[style*="display: block"]) #fb{display:none}
   body.stand #trainerPage #standTools button{min-width:40px}
 }
+body.stand #standZoom{display:flex;align-items:center;gap:2px}
+body.stand #trainerPage #standZoom button{padding:0;min-width:36px;font-size:19px}
+body.stand #trainerPage #standZoom #standPercent{min-width:52px;font:600 12px system-ui;font-variant-numeric:tabular-nums}
+body.stand #trainerPage.hasZoom #score>svg:only-child{width:auto;height:auto;max-width:100%;margin:auto}
+@media(max-width:540px){
+ body.stand #trainerPage.hasZoom #standTools{flex-wrap:wrap;justify-content:space-between}
+ body.stand #trainerPage.hasZoom #standTitle{display:none}
+ body.stand #trainerPage #standZoom{order:10;width:100%;justify-content:center}
+ body.stand #trainerPage #standZoom button{min-width:48px;min-height:36px}
+}

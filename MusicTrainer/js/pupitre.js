@@ -6,7 +6,39 @@
   const status=page.querySelector(':scope > [role="status"]');
   status?.classList.add('standStatus');
   let active=false,showKeys=true,scroll=0;
+  let lastProfile='', percent=55;
+  const profile=()=>[S.full?'page':'line',wide.matches?'wide':'tall'].join('.');
+  const defaultZoom=()=>S.full?85:wide.matches?55:50;
+  function zoomUI(){
+    const group=$('standZoom');
+    group.hidden=!active || S.mode!=='partition' || S.quiz || S.noStaff;
+    page.classList.toggle('hasZoom',!group.hidden);
+    if(group.hidden)return;
+    const key='waka.pupitre.zoom.'+profile();
+    if(key!==lastProfile){
+      lastProfile=key;
+      percent=defaultZoom();
+      try{
+        const saved=Number(localStorage.getItem(key));
+        if(saved>=30 && saved<=120)percent=saved;
+      }catch{}
+    }
+    page.dataset.scale=String(percent/100);
+    $('standMinus').disabled=percent<=30;
+    $('standPlus').disabled=percent>=120;
+    $('standPercent').textContent=percent+' %';
+  }
+  function changeZoom(delta){
+    percent=delta?Math.max(30,Math.min(120,percent+delta)):defaultZoom();
+    try{localStorage.setItem(lastProfile,String(percent))}catch{}
+    zoomUI();
+    draw();
+  }
+  $('standMinus').onclick=()=>changeZoom(-5);
+  $('standPlus').onclick=()=>changeZoom(5);
+  $('standPercent').onclick=()=>changeZoom(0);
   function refresh(){
+    zoomUI();
     const measures=!$('tools').hidden && !S.full;
     $('standPrev').hidden=$('standNext').hidden=!measures;
     $('standTitle').textContent=({game:'Jeu',partition:'Partition',drill:'Exercices'})[S.ui]||'Piano';

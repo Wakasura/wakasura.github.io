@@ -47,15 +47,6 @@ body{margin:0}
  #patrol #mine{border-radius:50%;width:62px;height:62px;background:#ffbf55;color:#15232c}
  #brief{padding:12px}#brief p{font-size:12px;margin:6px 0}#record{margin-top:4px;font-size:11px}#patrol #play{padding:7px;font-size:14px}
 }
-@media(max-height:540px) and (orientation:landscape){
- #patrol:fullscreen{padding:0 max(0px,calc((100vw - (100dvh - 38px)*1.7778)/2))}
- #patrol:fullscreen header{position:absolute;top:2px;right:4px;z-index:5;margin:0}
- #patrol:fullscreen .wordmark,#patrol:fullscreen #sound{display:none}
- #patrol:fullscreen .hud{padding:2px 108px 2px 12px}
- #patrol:fullscreen .mobile{position:absolute;bottom:6px;left:8px;right:8px;pointer-events:none;margin:0}
- #patrol:fullscreen .mobile>*{pointer-events:auto;background-color:#17283280;color:white}
- #patrol:fullscreen #mine{width:44px;height:44px;opacity:.85}
-}
 @media(max-width:385px){#patrol h1{font-size:17px}#patrol button{padding:7px 5px}#zone{max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 #patrol em{color:#168bd9}
@@ -71,3 +62,56 @@ body{margin:0}
 #patrol #play{background:#088ce0;color:white;border-color:#075a97;border-radius:24px}
 #patrol #play:hover{background:#0877c1}
 @media(pointer:fine){#patrol canvas{cursor:none}}
+
+#patrol .leave{display:none}
+@media (orientation:landscape) and (max-height:560px) and (any-pointer:coarse),
+       (orientation:landscape) and (max-height:480px) and (max-width:760px){
+ html,body{overflow:hidden;overscroll-behavior:none}
+ .site-bar,#wk-rail,#wk-dock,#wk-shade{display:none!important}
+ #patrol,#patrol:fullscreen{
+  --left:max(5px,env(safe-area-inset-left));
+  --right:max(5px,env(safe-area-inset-right));
+  --top:env(safe-area-inset-top);
+  --bottom:max(5px,env(safe-area-inset-bottom));
+  --pad:clamp(72px,min(12vw,29dvh),112px);
+  --bar:44px;
+  --arena:min(calc(100vw - var(--left) - var(--right) - 2 * var(--pad) - 10px),calc((100dvh - var(--top) - var(--bottom) - var(--bar)) * 1.77777));
+  position:fixed;inset:0;z-index:50;display:grid;grid-template:40px 1fr / minmax(0,1fr) auto;
+  gap:4px;box-sizing:border-box;margin:0;padding:var(--top) var(--right) var(--bottom) var(--left);
+  width:100%;min-width:0;height:100dvh;overflow:hidden;background:#38271f;color:#fff;
+  touch-action:none;-webkit-touch-callout:none;font:600 13px system-ui
+ }
+ #frame,.mobile{display:contents}
+ #patrol footer,#patrol .wordmark{display:none}
+ #patrol header{grid-area:1/2;margin:0;gap:3px}
+ #patrol .buttons{gap:3px}
+ #patrol header button,#patrol .leave{box-sizing:border-box;min-width:38px;height:38px;padding:0 6px;border:0;border-radius:10px;background:#604737;color:#fff;font-size:12px}
+ #patrol .leave{display:grid;place-items:center;text-decoration:none;font-size:24px}
+ #patrol #full{font-size:20px}
+ #patrol #sound{font-size:0}
+ #sound:after{content:'♪';font-size:19px}
+ #sound[aria-pressed=false]:after{content:'♪̸';opacity:.65}
+ .hud{grid-area:1/1;gap:3px;padding:0 9px;margin:2px 0;border-radius:9px}
+ .hud small{font-size:9px;line-height:1.2}
+ .hud b{font-size:13px;line-height:1.2}
+ .hud>div:first-child{min-width:0}
+ #zone,#round{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .field{grid-area:2/1/3/3;width:var(--arena);place-self:center;box-shadow:0 0 0 3px #ab6839}
+ #patrol .pad,#patrol #mine{position:absolute;box-sizing:border-box;color:white;touch-action:none}
+ #patrol .pad{width:var(--pad);height:var(--pad);bottom:calc(var(--bottom) + 6dvh);background:#ffffff12;border:2px solid #ffffff50}
+ #drive{left:var(--left)}
+ #fire{right:var(--right)}
+ #patrol .pad i{width:48%;height:48%;background:#148ddc;box-shadow:inset 0 3px #ffffff42,0 3px 6px #0005}
+ #patrol #fire i{background:#d65528}
+ .pad span{text-shadow:0 1px 3px #20150e}
+ #patrol #mine{right:calc(var(--right) + var(--pad) / 2 - 24px);bottom:calc(var(--bottom) + var(--pad) + 10dvh);width:48px;height:48px;padding:0;background:#ffca66;color:#412819}
+ #overlay{place-items:safe center;touch-action:pan-y}
+ #brief{padding:9px;width:min(94%,365px);margin:5px 0}
+ #brief h2{font-size:21px;margin-top:3px}
+ #brief p{line-height:1.25}
+ #patrol #reset{margin-top:0}
+}
+@media (orientation:landscape) and (max-height:320px){
+ #brief #record,#brief #tag{display:none}
+ #brief p{font-size:11px}
+}

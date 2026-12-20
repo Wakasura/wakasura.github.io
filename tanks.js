@@ -39,7 +39,9 @@ function hud(){
  $('points').textContent=String(score).padStart(5,'0');$('stock').textContent=ammo;
  $('foes').textContent=bots.filter(b=>b.hp>0).length;
 }
+const releasePads=[];
 function clear(){
+ for(const release of releasePads)release();
  keys.clear();shoot=false;drive=[0,0];aim=[0,0];pointer=null;
  document.querySelectorAll('.pad i').forEach(i=>i.style.transform='');
 }
@@ -314,16 +316,17 @@ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=()=>shoot=
 canvas.oncontextmenu=e=>e.preventDefault();
 for(const id of ['drive','fire']){
  const pad=$(id);let active=null;
+ releasePads.push(()=>{active=null});
  function update(e){
   if(e.pointerId!==active)return;
   const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  const len=Math.hypot(x,y),k=Math.max(24,len),v=len<6?[0,0]:[x/k,y/k];
-  pad.firstElementChild.style.transform='translate('+v[0]*22+'px,'+v[1]*22+'px)';
+  const len=Math.hypot(x,y),travel=r.width*.25,k=Math.max(travel,len),v=len<r.width*.08?[0,0]:[x/k,y/k];
+  pad.firstElementChild.style.transform='translate('+v[0]*travel+'px,'+v[1]*travel+'px)';
   if(id==='drive')drive=v;else{aim=v;pointer=null}
  }
  pad.onpointerdown=e=>{if(mode!=='playing'||active!==null)return;active=e.pointerId;pad.setPointerCapture(active);update(e)};
  pad.onpointermove=update;
- pad.onlostpointercapture=pad.onpointercancel=e=>{
+ pad.onpointerup=pad.onlostpointercapture=pad.onpointercancel=e=>{
   if(e.pointerId!==active)return;
   active=null;pad.firstElementChild.style.transform='';
   if(id==='drive')drive=[0,0];else aim=[0,0];
@@ -339,6 +342,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code));
 function suspend(){if(mode==='playing')pause()}
 window.addEventListener('blur',suspend);
+matchMedia('(orientation: landscape)').addEventListener('change',suspend);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
 document.querySelector('.site-bar')?.addEventListener('pointerdown',suspend);
 document.getElementById('wk-dock')?.addEventListener('pointerdown',suspend);

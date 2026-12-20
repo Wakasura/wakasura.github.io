@@ -6,7 +6,7 @@ function pianoPeaks(buf,sr){
   if(!max) return [];
   for(let i=2;i*df<4300 && i<mag.length-1;i++){
     const a=mag[i-1], b=mag[i], c=mag[i+1];
-    if(b<max*.145 || b<=a || b<c) continue;
+    if(b<max*.21 || b<=a || b<c) continue;
     const hz=(i+.5*(a-c)/(a-2*b+c))*df;
     const v=gHzMidi(hz), m=Math.round(v);
     if(m<21 || m>108 || Math.abs(v-m)>.46) continue;
@@ -20,9 +20,13 @@ function pianoPeaks(buf,sr){
 }
 
 function pianoDetector(){
-  let previous=new Set(), held=new Set(), lastLevel=0, age=0;
+  let previous=new Set(), held=new Set(), lastLevel=0, age=0, dips=0;
   return (buf,sr,gate)=>{
     const level=gRms(buf.subarray(-Math.round(sr*.015)));
+    // A brief dip near the threshold should not re-trigger a sustained key.
+    if(level<gate && level>=gate*.6 && held.size && ++dips<3)
+      return {level,notes:[],fresh:[]};
+    dips=0;
     const attack=level>Math.max(gate,lastLevel*2.2);
     lastLevel=level;
     if(level<gate || attack){
@@ -77,9 +81,18 @@ function pianoValidate(notes,fresh){
   const meter=document.createElement('meter'), sensitivity=document.createElement('select');
   meter.max=1; meter.style.width='65px'; meter.title='Niveau du micro';
   sensitivity.setAttribute('aria-label','Sensibilité du micro');
-  for(const [name,value] of [['Sensibilité normale',.0012],['Micro faible',.00025],['Pièce bruyante',.006]]){
+  for(const [name,value] of [['Sensibilité réduite',.008],['Pièce bruyante',.02],['Très peu sensible',.04],['Piano doux',.003],['Micro faible',.0012]]){
     sensitivity.add(new Option(name,value));
   }
+  const pref='waka.piano.micThreshold';
+  try{
+    const saved=localStorage.getItem(pref);
+    if([...sensitivity.options].some(o=>o.value===saved)) sensitivity.value=saved;
+  }catch{}
+  sensitivity.onchange=()=>{
+    try{localStorage.setItem(pref,sensitivity.value)}catch{}
+    if(session) session.detect=pianoDetector();
+  };
   $('modeSeg').after(button,meter,sensitivity,status);
   let session=null;
   function stop(message=''){
@@ -122,7 +135,7 @@ function pianoValidate(notes,fresh){
       a.connect(silent).connect(s.ctx.destination);
       meter.hidden=sensitivity.hidden=false;
       const buf=new Float32Array(a.fftSize);
-      const detect=pianoDetector();
+      s.detect=pianoDetector();
       button.textContent='Couper le micro';
       button.setAttribute('aria-pressed','true');
       status.textContent='En écoute · notes et accords';
@@ -134,10 +147,10 @@ function pianoValidate(notes,fresh){
         }
         if(status.textContent.startsWith('Micro en pause')) status.textContent='En écoute';
         a.getFloatTimeDomainData(buf);
-        const {level,notes,fresh}=detect(buf,s.ctx.sampleRate,Number(sensitivity.value));
+        const {level,notes,fresh}=s.detect(buf,s.ctx.sampleRate,Number(sensitivity.value));
         meter.value=Math.min(1,Math.sqrt(level*12));
         const msg=notes.length ? 'Entendu : '+notes.map(m=>midiName(m)).join(' + ') :
-          level<Number(sensitivity.value) ? 'Signal faible · joue ou ajuste la sensibilité' : 'En écoute…';
+          level<Number(sensitivity.value) ? 'En attente du piano' : 'En écoute…';
         if(status.textContent!==msg) status.textContent=msg;
         pianoValidate(notes,fresh);
       },25);

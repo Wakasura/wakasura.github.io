@@ -142,6 +142,17 @@
   panel.innerHTML='<form method="dialog"><button aria-label="Fermer">×</button></form><h2 id="waka-heading">Synchronisation</h2><strong></strong><p>Agenda et Carnet utilisent déjà Firebase. Active aussi la copie de tes autres applications sur ce navigateur.</p><output role="status">Chargement de Firebase…</output><div><button hidden data-sync-now>Connexion Google</button><button hidden data-pause>Mettre en pause</button><button hidden data-signout>Se déconnecter</button></div><small>La déconnexion conserve les données locales. Sur un appareil partagé, utilise un profil de navigateur personnel.</small>';
   document.body.append(panel);
   cloud.onclick=()=>{expand(false);panel.showModal()};
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    window.wakaReady=true;window.dispatchEvent(new Event('waka-ready'));
+  }).catch(()=>window.dispatchEvent(new Event('waka-cache-error')));
+  if(page[0]==='p-agenda'||page[0]==='p-book'){
+    const login=document.getElementById('login');
+    if(login){
+      const warning=document.createElement('p');login.append(warning);
+      const connection=()=>{warning.hidden=navigator.onLine;warning.textContent='Hors connexion. Reconnecte-toi puis recharge la page pour accéder à ton compte.'};
+      window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
+    }
+  }
   const start=()=>import('/firebase-sync.js').then(()=>{panel.querySelector('[data-sync-now]').hidden=false}).catch(()=>{
     panel.querySelector('output').textContent='Firebase indisponible. Vérifie ta connexion et recharge la page.';
     cloud.dataset.error='true';

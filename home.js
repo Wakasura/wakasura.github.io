@@ -40,7 +40,7 @@ function refresh(){
   const agenda=[...events.filter(e=>occ(e,today)).map(e=>[e.start||'Journée',e.title]),
     ...tasks.filter(t=>!t.done&&t.date===today).map(t=>[t.time||'À faire',t.title])];
   rows('wk-day',agenda.sort((a,b)=>a[0].localeCompare(b[0])).slice(0,3),
-    problem?'Agenda indisponible pour le moment.':ready?'Aucune tâche ni événement personnel prévu aujourd’hui.':'Connecte-toi via le nuage pour voir tes tâches et événements.', '/agenda.html');
+    !navigator.onLine?'Hors connexion · reconnecte-toi pour actualiser l’agenda.':problem?'Agenda indisponible pour le moment.':ready?'Aucune tâche ni événement personnel prévu aujourd’hui.':'Connecte-toi via le nuage pour voir tes tâches et événements.', '/agenda.html');
   const shows=read('data').shows;
   const next=upcoming(shows,read('cache'),today);
   rows('wk-shows',next.map(e=>[e.date===today?'Ce jour':new Date(e.date+'T12:00').toLocaleDateString('fr-BE',{day:'numeric',month:'short'}),e.label,e.code]),
@@ -52,6 +52,12 @@ function refresh(){
   metric('music',typeof last==='string'&&last?last:music.best?'Meilleure série · '+music.best:'');
   const done=Object.values(read('nj').done||{}).filter(Boolean).length;
   metric('japanese',done?done+' étape'+(done>1?'s terminées':' terminée'):'');
+  const stats=[];
+  if(typeof last==='string'&&last)stats.push(['Partition',last]);
+  if(music.best)stats.push(['Record',music.best+' bonnes réponses de suite']);
+  rows('wk-music',stats,'Commence un exercice de piano ou de guitare.', '/MusicTrainer/');
+  const correct=Object.values(read('nj').ok||{}).reduce((a,b)=>a+(Number(b)||0),0);
+  rows('wk-study',done||correct?[['Parcours',done+' étape'+(done===1?' terminée':'s terminées')],['Quiz',correct+' bonne'+(correct===1?' réponse':'s réponses')]]:[],'Commence une leçon de japonais.', '/Japanese-Trainer/Japanese-Trainer.html');
   const fav=read('qfav').length;
   metric('qiyana',fav?fav+' favori'+(fav>1?'s':''):'');
 }
@@ -80,3 +86,82 @@ window.addEventListener('storage',refresh);
 window.addEventListener('pageshow',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(()=>{if(!document.hidden)refresh()},60000);
+
+const cards=[...document.querySelectorAll('[data-widget]')];
+const defaults=()=>cards.map((el,i)=>({id:el.dataset.widget,visible:i<2,wide:false}));
+const grid=document.querySelector('.today-grid'),settings=byId('wk-settings'),choices=byId('wk-choices');
+function savedLayout(){
+  const raw=read('waka.dashboard'),base=defaults();
+  if(!Array.isArray(raw))return base;
+  const out=[];
+  for(const item of raw){
+    const i=base.findIndex(x=>x.id===item?.id);
+    if(i<0)continue;
+    out.push({...base.splice(i,1)[0],visible:item.visible!==false,wide:!!item.wide});
+  }
+  return out.concat(base);
+}
+let layout=savedLayout(),drag;
+function saveLayout(){
+  try{
+    localStorage.setItem('waka.dashboard',JSON.stringify(layout));
+    window.dispatchEvent(new CustomEvent('waka-change',{detail:'preferences'}));
+  }catch{byId('wk-network').textContent='Impossible de conserver la disposition.'}
+  arrange();
+}
+function move(from,to){
+  if(from===to||to<0||to>=layout.length)return;
+  layout.splice(to,0,layout.splice(from,1)[0]);saveLayout();
+}
+function arrange(){
+  choices.replaceChildren();
+  const shown=layout.filter(x=>x.visible).length;
+  grid.hidden=!shown;
+  layout.forEach((item,i)=>{
+    const card=cards.find(el=>el.dataset.widget===item.id),title=card.querySelector('h2').textContent;
+    grid.append(card);card.hidden=!item.visible;card.classList.toggle('wk-wide',item.wide||shown===1);
+    const row=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input');
+    row.draggable=true;row.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',title)};
+    row.ondragover=e=>e.preventDefault();row.ondragend=()=>drag=null;
+    row.ondrop=e=>{e.preventDefault();if(Number.isInteger(drag))move(drag,i);drag=null};
+    check.type='checkbox';check.checked=item.visible;
+    check.onchange=()=>{item.visible=check.checked;saveLayout();choices.children[i].querySelector('input').focus()};
+    label.append(check,' '+title);row.append(label);
+    function control(text,name,fn,disabled){
+      const b=document.createElement('button');b.textContent=text;b.title=name+' · '+title;b.setAttribute('aria-label',b.title);
+      b.disabled=disabled;b.onclick=fn;row.append(b);return b;
+    }
+    const size=control(item.wide?'Large':'Standard','Changer la largeur',()=>{item.wide=!item.wide;saveLayout();choices.children[i].querySelector('button').focus()},!item.visible);
+    size.setAttribute('aria-pressed',String(item.wide));
+    for(const delta of [-1,1])control(delta<0?'↑':'↓',delta<0?'Monter':'Descendre',()=>{
+      move(i,i+delta);choices.children[i+delta].querySelector('input').focus();
+    },!layout[i+delta]);
+    choices.append(row);
+  });
+}
+function edit(open){
+  settings.hidden=!open;byId('wk-edit').setAttribute('aria-expanded',String(open));
+  if(!open)byId('wk-edit').focus();
+}
+byId('wk-edit').onclick=()=>edit(settings.hidden);
+byId('wk-done').onclick=()=>edit(false);
+byId('wk-reset').onclick=()=>{layout=defaults();saveLayout()};
+function applyLayout(){layout=savedLayout();arrange()}
+window.addEventListener('waka-layout',applyLayout);
+window.addEventListener('storage',e=>{if(e.key==='waka.dashboard')applyLayout()});
+arrange();
+const install=byId('wk-install'),standalone=matchMedia('(display-mode: standalone)');
+function network(){
+  byId('wk-network').textContent=!navigator.onLine?'Hors connexion':window.wakaReady?'Accès hors ligne prêt':'';
+  install.hidden=standalone.matches||!!navigator.standalone;
+}
+for(const type of ['online','offline','waka-ready'])window.addEventListener(type,()=>{network();refresh()});
+window.addEventListener('waka-cache-error',()=>byId('wk-network').textContent='Cache indisponible');
+window.addEventListener('appinstalled',()=>{install.hidden=true;window.wakaInstall=null});
+install.onclick=async()=>{
+  if(window.wakaInstall){
+    const prompt=window.wakaInstall;window.wakaInstall=null;
+    await prompt.prompt();await prompt.userChoice;
+  }else alert('Si Wakasura est déjà installée, ouvre-la depuis tes applications. Sinon, utilise le menu du navigateur et choisis Installer ou Ajouter à l’écran d’accueil. Sur iPhone, ouvre Partager dans Safari.');
+};
+network();

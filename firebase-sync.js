@@ -88,6 +88,7 @@ async function syncOne(u,n,manual){
     const page=document.body.classList;
     const target={series:'p-series',musique:'p-music',partitions:'p-music',tablatures:'p-music',japonais:'p-japanese',qiyana:'p-qiyana'};
     if(n==='preferences'){
+      window.dispatchEvent(new Event('waka-layout'));
       const theme=JSON.parse(v.theme||'"auto"');
       if(theme==='auto')delete document.documentElement.dataset.theme;
       else document.documentElement.dataset.theme=theme;

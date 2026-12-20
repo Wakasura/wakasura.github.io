@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{const t=JSON.parse(localStorage.getItem('theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="manifest" href="/waka.webmanifest">
+<script>window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.wakaInstall=e})</script>
 <title>Wakasura</title>
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="/wk-192.png">
+<link rel="icon" href="/wk-192.png">
 <meta name="theme-color" content="#eceef2">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
@@ -42,9 +44,13 @@
   </svg>
   <div class="intro"><time id="wk-date"></time><h1 id="wk-hello">Bienvenue</h1><a id="wk-resume" href="/agenda.html">Ouvrir mon agenda</a></div>
  </section>
+ <div id="wk-tools"><span id="wk-network" role="status"></span><button id="wk-install" hidden>Installer Wakasura</button><button id="wk-edit" aria-expanded="false" aria-controls="wk-settings">Personnaliser</button></div>
+ <div id="wk-settings" hidden><div id="wk-choices"></div><button id="wk-reset">Réinitialiser la disposition</button><button id="wk-done">Terminer</button></div>
  <div class="today-grid">
-  <section><h2><a href="/agenda.html">Aujourd’hui</a></h2><div id="wk-day"><p>Ouvre l’agenda pour consulter tes tâches.</p></div></section>
-  <section><h2><a href="/series.html">Prochains épisodes</a></h2><div id="wk-shows"><p>Retrouve tes séries et leurs sorties.</p></div></section>
+  <section data-widget="agenda"><h2><a href="/agenda.html">Aujourd’hui</a></h2><div id="wk-day"><p>Ouvre l’agenda pour consulter tes tâches.</p></div></section>
+  <section data-widget="shows"><h2><a href="/series.html">Prochains épisodes</a></h2><div id="wk-shows"><p>Retrouve tes séries et leurs sorties.</p></div></section>
+  <section data-widget="music"><h2><a href="/MusicTrainer/">Musique</a></h2><div id="wk-music"></div></section>
+  <section data-widget="study"><h2><a href="/Japanese-Trainer/Japanese-Trainer.html">Japonais</a></h2><div id="wk-study"></div></section>
  </div>
  <h2>Mes applications</h2><div id="wk-apps"></div>
  <noscript><a href="/agenda.html">Agenda</a> · <a href="/book.html">Carnet</a> · <a href="/series.html">Séries</a> · <a href="/MusicTrainer/">Musique</a> · <a href="/Japanese-Trainer/Japanese-Trainer.html">Japonais</a> · <a href="/qiyana-guide/qiyana-guide.html">Qiyana</a></noscript>

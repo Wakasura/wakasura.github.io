@@ -8,7 +8,8 @@
     ["p-series","Mes séries","/series.html"],
     ["p-japanese","Nihongo Sensei","/Japanese-Trainer/Japanese-Trainer.html"],
     ["p-music","Music Trainer","/MusicTrainer/"],
-    ["p-qiyana","Guide Qiyana","/qiyana-guide/qiyana-guide.html"]
+    ["p-qiyana","Guide Qiyana","/qiyana-guide/qiyana-guide.html"],
+    ["p-tanks","Dune Patrol","/tanks.html"]
   ];
   var page = apps.find(function (item) {
     var path = item[2].toLowerCase();
@@ -29,7 +30,8 @@
   var bar = document.createElement('div'); bar.className = 'site-bar'; bar.setAttribute('role', 'banner');
   const glyph=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
   const icons=[glyph('M3 10 12 3l9 7v11h-6v-8H9v8H3Z'),...["<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"11\" width=\"42\" height=\"38\" rx=\"5\"/><path d=\"M7 22h42M18 6v10M38 6v10\"/><path d=\"M19 33l6 6 12-12\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M28 14c-4.5-3-10.5-4-16-4v32c5.5 0 11.5 1 16 4 4.5-3 10.5-4 16-4V10c-5.5 0-11.5 1-16 4z\"/><path d=\"M28 14v32\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"10\" width=\"44\" height=\"30\" rx=\"5\"/><path d=\"M20 48h16\"/><path d=\"M24 18l12 7-12 7z\" fill=\"currentColor\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"28\" cy=\"28\" r=\"18\"/><text x=\"28\" y=\"36\" text-anchor=\"middle\" fill=\"currentColor\" stroke=\"none\" font-size=\"24\" font-family=\"sans-serif\">あ</text></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"12\" width=\"44\" height=\"32\" rx=\"4\"/><path d=\"M17 12v32M28 12v32M39 12v32\"/><rect x=\"13\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/><rect x=\"24\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/><rect x=\"35\" y=\"12\" width=\"8\" height=\"18\" fill=\"currentColor\"/></svg>","<svg viewBox=\"0 0 56 56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 44L40 14\"/><path d=\"M34 12h10v10\"/><path d=\"M8 40l8 8M14 34l8 8\"/><path d=\"M46 44L16 14\"/><path d=\"M22 12H12v10\"/></svg>"]];
-  const short=['Accueil','Agenda','Carnet','Séries','Japonais','Musique','Qiyana'];
+  icons.push(glyph('M5 12h14a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8z M6 12V8h3V5h6v3h3v4 M15 6h7 M6 16h.1 M12 16h.1 M18 16h.1'));
+  const short=['Accueil','Agenda','Carnet','Séries','Japonais','Musique','Qiyana','Tanks'];
   if(page[0]==='p-series')document.getElementById('app').before(document.getElementById('nav'));
   const mobile=matchMedia('(max-width: 899px)');
   const narrow=matchMedia('(max-width: 1199px)');
@@ -53,7 +55,7 @@
   }
   rail.innerHTML='<a class="wk-name" href="/" aria-label="Wakasura"><img src="/wakasura-192.png" width="32" height="32" alt="" style="border-radius:9px;flex:none"><span>Wakasura</span></a>';
   rail.append(entry(0));
-  for(const [label,ids] of [['Quotidien',[1,2,3]],['Entraînement',[5,4,6]]]){
+  for(const [label,ids] of [['Quotidien',[1,2,3]],['Entraînement',[5,4]],['Jeux',[7,6]]]){
     const h=document.createElement('strong');h.textContent=label;rail.append(h);
     for(const i of ids)rail.append(entry(i));
   }
@@ -75,7 +77,7 @@
     if(open)rail.querySelector('[aria-current]').focus();
   }
   function layout(){
-    const mini=pref?pref==='mini':narrow.matches||['p-music','p-book'].includes(page[0]);
+    const mini=pref?pref==='mini':narrow.matches||['p-music','p-book','p-tanks'].includes(page[0]);
     root.classList.toggle('wk-mini',mini);
     root.classList.add('wk-layout');
     switcher.setAttribute('aria-expanded',String(!mini));
@@ -100,8 +102,8 @@
   if(page===apps[0]){
     const grid=document.getElementById('wk-apps');
     if(grid){
-      const descriptions=['','Tâches et calendrier','Notes et recettes','Épisodes et sorties','Leçons et révisions','Piano et guitare','Matchups et combos'];
-      for(const i of [1,5,3,2,4,6]){
+      const descriptions=['','Tâches et calendrier','Notes et recettes','Épisodes et sorties','Leçons et révisions','Piano et guitare','Matchups et combos','Chars et ricochets'];
+      for(const i of [1,5,3,2,4,7,6]){
         const a=entry(i);a.removeAttribute('aria-label');a.dataset.app=apps[i][0];
         const text=a.querySelector('span'),sub=document.createElement('small');
         sub.textContent=descriptions[i];text.append(sub);grid.append(a);

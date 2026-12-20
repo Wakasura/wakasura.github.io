@@ -71,3 +71,5 @@ body{margin:0}
 #wk-tools+.today-grid,#wk-settings+.today-grid{margin-top:14px}
 #wk-settings+div[hidden]+h2{margin-top:20px}
 @media(max-width:710px){#wk-choices button[aria-pressed]{display:none}#wk-network:not(:empty){width:100%}#dashboard button{padding:9px;font-size:13px}}
+
+#wk-apps [data-app=p-tanks]{--tone:#d17729}

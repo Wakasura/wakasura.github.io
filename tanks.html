@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dune Patrol · Wakasura</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/tanks.css">
+<script defer src="/site.js"></script>
+<script defer src="/tanks.js"></script>
+</head>
+<body>
+<main id="patrol">
+<header>
+ <div class="wordmark"><svg width="48" height="42" viewBox="0 0 48 42" aria-hidden="true"><path fill="#f3ad45" d="M0 5h33l-7 8H0zm0 12h24l-7 8H0zm0 12h15l-7 8H0z"/><path fill="currentColor" d="M13 37 40 5h8L21 37zm14 0 21-25v12L37 37z"/></svg><h1>Dune <em>Patrol</em></h1></div>
+ <div class="buttons"><button id="sound" aria-pressed="true">Son activé</button><button id="pause" disabled>Pause</button><button id="full" aria-label="Plein écran" title="Plein écran">⛶</button></div>
+</header>
+<div id="frame">
+ <div class="hud">
+ <div><small id="round"></small><b id="zone"></b></div>
+ <div><small>Blindage</small><span id="armor"></span></div>
+ <div><small>Ennemis</small><b id="foes"></b></div>
+ <div><small>Mines</small><b id="stock"></b></div>
+ <div><small>Score</small><b id="points"></b></div>
+ </div>
+ <div class="field">
+  <canvas width="1920" height="1080" aria-label="Arène de combat. Ton char est turquoise."></canvas>
+  <div id="overlay">
+   <div id="brief">
+    <strong id="tag"></strong><h2 id="title"></h2><p id="desc"></p>
+    <button id="play"></button><button id="reset" hidden>Recommencer</button>
+    <div id="record"></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="mobile"><div class="pad" id="drive"><i></i><span>Déplacer</span></div><button id="mine">Mine</button><div class="pad" id="fire"><i></i><span>Viser / tirer</span></div></div>
+<footer><span><kbd>ZQSD</kbd> ou <kbd>↑↓←→</kbd> Déplacer</span><span><kbd>Souris</kbd> Viser</span><span><kbd>Clic</kbd> Tirer</span><span><kbd>Espace</kbd> Mine</span><span><kbd>P</kbd> Pause</span></footer>
+</main>
+</body></html>

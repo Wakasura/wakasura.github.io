@@ -17,7 +17,7 @@ const info=panel.querySelector('output'),account=panel.querySelector('strong'),a
 const ownerKey='waka.sync.uid',activeKey='waka.sync.active';
 const all=Object.keys(groups);
 function visibleGroups(){
-  const pages={'p-ideas':['idees'],'p-series':['series'],'p-music':['musique','partitions','tablatures'],'p-japanese':['japonais'],'p-qiyana':['qiyana'],'p-agenda':['series']};
+  const pages={'p-ideas':['idees'],'p-series':['series'],'p-piano':['musique','partitions'],'p-guitar':['musique','tablatures'],'p-music':['musique','partitions','tablatures'],'p-japanese':['japonais'],'p-qiyana':['qiyana'],'p-agenda':['series']};
   const page=Object.keys(pages).find(p=>document.body.classList.contains(p));
   return document.body.classList.contains('p-home')?all:['preferences',...(pages[page]||[])];
 }
@@ -86,7 +86,7 @@ async function syncOne(u,n,manual){
     guard(u);
     await restore(n,v);
     const page=document.body.classList;
-    const target={series:'p-series',musique:'p-music',partitions:'p-music',tablatures:'p-music',japonais:'p-japanese',qiyana:'p-qiyana'};
+    const target={series:'p-series',musique:'p-music',partitions:'p-piano',tablatures:'p-guitar',japonais:'p-japanese',qiyana:'p-qiyana'};
     if(n==='idees')window.dispatchEvent(new Event('waka-ideas'));
     if(n==='preferences'){
       window.dispatchEvent(new Event('waka-layout'));

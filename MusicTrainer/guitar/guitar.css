@@ -1,0 +1,60 @@
+#guitarPage>.bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+#gInfo{font-size:13px;color:var(--muted);margin:4px 2px;min-height:20px}
+#gfb{min-height:26px;font-size:15px;font-weight:700;margin:0 2px 6px}
+#gQuestion{font:700 28px/1.3 "Newsreader",Georgia,serif;text-align:center;margin:6px 0 12px}
+#gQuestion small{font:500 15px "Figtree",system-ui,sans-serif;color:var(--muted)}
+#gDiagram{display:flex;justify-content:center;margin:0 0 12px}
+#gDiagram .cd{width:190px;height:auto;background:#fff;color:#15181d;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow)}
+.gboardwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px}
+.gb{display:block;margin-inline:auto;max-width:none;user-select:none;-webkit-user-select:none}
+.gb-bg{fill:#d8b87c}.gb-nut{stroke:#222;stroke-width:6}.gb-fret{stroke:#8d8d8d;stroke-width:2.5}.gb-str{stroke:#5b4630}.gb-dot{fill:rgba(60,40,10,.28)}
+.gb-num{fill:var(--muted);font:12px "Figtree",system-ui,sans-serif}.gb-sl{fill:var(--muted);font:600 13px "Figtree",system-ui,sans-serif}
+.gb-mk{fill:#fff;stroke:#333;stroke-width:2;pointer-events:none}
+.gb-mk.tg,.gb-mk.sel,.gb-mk.root{fill:var(--accent);stroke:var(--accent)}
+.gb-mk.ok{fill:var(--ok);stroke:var(--ok)}.gb-mk.ko{fill:var(--bad);stroke:var(--bad)}
+.gb-mk.ghost{fill:rgba(22,121,74,.3);stroke:var(--ok);stroke-dasharray:4 3}
+.gb-mt{fill:#15181d;font:700 11px "Figtree",system-ui,sans-serif;pointer-events:none}
+.gb-mk.tg+.gb-mt,.gb-mk.sel+.gb-mt,.gb-mk.root+.gb-mt,.gb-mk.ok+.gb-mt,.gb-mk.ko+.gb-mt{fill:#fff}
+.gb-hit{fill:transparent;cursor:pointer}
+.theory .gboardwrap{margin:12px 0;box-shadow:none}
+.chord-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0}
+.chord-fig{display:grid;justify-items:center;gap:4px;margin:0;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+.chord-fig .cd,.chord-fig svg{color:var(--fg);max-width:100%;height:auto}
+.chord-fig figcaption{font:600 13px/1.3 "Figtree",system-ui,sans-serif;text-align:center}
+.theory pre.tab{font:14px/1.25 ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--accent) 6%,var(--card));border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto}
+
+/* ===== V4.25 : tablatures ===== */
+#gTab{background:#fff;color:#15181d;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px;overflow-x:auto;margin-bottom:12px}
+#gTab p{padding:24px;text-align:center;color:#4a505b;margin:0}
+.gtab{display:block;margin-bottom:4px}.gtab *{pointer-events:none}.gtab .gtab-bar{pointer-events:all;fill:transparent;cursor:pointer}
+.gtab-line{stroke:#555;stroke-width:1}.gtab-bl{stroke:#333;stroke-width:1.5}
+.gtab-num{fill:#15181d;font:600 13px "Figtree",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.gtab-bg{fill:#fff}.gtab-act{fill:#2d5bb0}.gtab-num.gtab-actnum{fill:#fff}.gtab-num.gtab-done{fill:#9aa1ac}
+.gtab-stem{stroke:#333;stroke-width:1.4;fill:none}.gtab-stem.act{stroke:#2d5bb0}.gtab-dot{fill:#333}.gtab-dot.act{fill:#2d5bb0}
+.gtab-mn{fill:#7a8190;font:11px "Figtree",system-ui,sans-serif}.gtab-ch{fill:#2d5bb0;font:700 12px "Figtree",system-ui,sans-serif}.gtab-lbl{fill:#333;font:700 12px "Figtree",system-ui,sans-serif}
+.gtab-loop{fill:rgba(45,91,176,.12)}
+
+/* ===== V4.26 : micro, accordeur ===== */
+#gHeard{font-size:13px;font-weight:600;color:var(--muted)}
+#gMic[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
+#gTuner{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px;text-align:center}
+.gt-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.gt-note{font:700 72px/1.1 "Newsreader",Georgia,serif}.gt-note sub{font:600 22px "Figtree",system-ui,sans-serif;color:var(--muted);vertical-align:baseline;margin-left:4px}
+.gt-gauge{display:block;width:min(100%,360px);margin:0 auto;color:var(--fg)}
+.gt-needle{stroke:var(--accent)}.gt-needle.good{stroke:var(--ok)}.gt-needle.idle{stroke:var(--muted);opacity:.5}
+.gt-needle{transition:transform .18s ease-out}
+#gTunerCents{font:700 26px "Figtree",system-ui,sans-serif;min-height:34px;font-variant-numeric:tabular-nums}
+#gTunerInfo{color:var(--muted);min-height:22px}
+#gTunerStrings button.near{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.gt-help{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+
+/* Réglages d'affichage spécifiques à la guitare sur les petits écrans. */
+@media(max-width:700px){
+  #guitarPage>.bar{gap:6px;min-width:0}
+  #guitarPage .bar :is(select,button,.btn){max-width:100%;min-height:38px;font-size:13px}
+  #guitarPage .sub{min-width:0;max-width:100%;gap:5px}
+  #guitarPage .seg{flex-wrap:wrap;width:100%}
+  #guitarPage .seg button{flex:1;padding-inline:5px}
+  #guitarPage .stats{margin:auto;justify-content:center}
+}

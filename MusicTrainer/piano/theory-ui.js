@@ -35,7 +35,6 @@ function openTheorySection(index){
 let TQ = {}; try{ TQ = JSON.parse(localStorage.getItem('ptq')||'{}'); }catch(e){}
 const badges = [];
 function badge(i){ if(badges[i]) badges[i].textContent = TQ[i]!=null ? `✓ Quiz : ${TQ[i]}/${QN}` : ''; }
-const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const drawQuiz = i => shuffle(TQUIZ[i]).slice(0,QN).map(([q,opts,why])=>{          // tirage + mélange des réponses
   const o = shuffle(opts.map((t,k)=>({t, ok:k===0}))); return [q, o.map(x=>x.t), o.findIndex(x=>x.ok), why]; });
 function theoryQuiz(sec,i){                                    // mini-quiz en fin de leçon
@@ -62,14 +61,6 @@ function theoryQuiz(sec,i){                                    // mini-quiz en f
   };
   show();
 }
-document.addEventListener('click', e=>{                        // boutons « écouter » des leçons : data-play, data-vel, data-gap, data-dur, data-chord
-  const b = e.target.closest('[data-play],[data-seq]'); if(!b) return;
-  const play = b.closest('#gTheoryPage') && typeof gSound==='function' ? gSound : playNote;        // leçons de guitare : son de guitare
-  if(b.dataset.seq){ const gap = +b.dataset.gap||900, dur = +b.dataset.dur||gap*.95;               // data-seq : accords séparés par |, notes par ,
-    b.dataset.seq.split('|').forEach((g,i)=>g.split(',').forEach(m=>setTimeout(()=>play(+m,.7,dur), i*gap))); return; }
-  const ms = b.dataset.play.split(',').map(Number), vs = (b.dataset.vel||'.7').split(',').map(Number), gap = +b.dataset.gap||450, dur = +b.dataset.dur||gap*1.6;
-  ms.forEach((m,i)=>setTimeout(()=>play(m, vs[i]??vs[0], dur), b.dataset.chord ? 0 : i*gap));
-});
 theorySections.forEach((section,index)=>{
   const heading = section.querySelector('h2').textContent;
   const summary = section.dataset.summary || section.querySelector('p')?.textContent.trim() || '';

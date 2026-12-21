@@ -2,7 +2,7 @@
    GUITARE — morceaux : collection de base, lecteurs de tablatures (fonctions pures sauf les deux lecteurs de fichiers)
    Modèle commun : piste = {name, tuning:[6 hauteurs MIDI, grave→aigu], ts:[n,d], bars:[{len, ts, beats:[{off, dur, pos:[[corde,case],…], label?}]}]}
    (off et dur en doubles-croches ; corde 0 = 6ᵉ corde, la plus grave)
-   Dépend de guitar-core.js (GS, GLIBM, gShapePos, gs) et de core.js (STEP, r3, toPartwise, bufToXml).
+   Dépend de guitar-core.js (GS, GLIBM, gShapePos, gs) et de shared/music.js et shared/musicxml.js (STEP, r3, toPartwise, bufToXml).
    ===================================================================== */
 const gEsc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 

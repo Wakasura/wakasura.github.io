@@ -1,0 +1,73 @@
+// Optional browser integration test (npm install playwright; npx playwright install chromium).
+// Local files are served through test routes; external Firebase is deliberately blocked.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const xml='<?xml version="1.0"?><score-partwise version="3.1"><work><work-title>Test musical</work-title></work><part-list><score-part id="P1"><part-name>Test</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>';
+(async()=>{
+const browser=await chromium.launch({...(process.env.MUSIC_BROWSER ? {executablePath:process.env.MUSIC_BROWSER} : {}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+const ctx=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'});
+await ctx.route('**/*',async r=>{
+  const u=r.request().url();
+  if(u.startsWith('http://127.0.0.1:8765')){
+    const path=require('node:path');
+    let f=path.join(__dirname,'../..',new URL(u).pathname);
+    if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
+    if(!fs.existsSync(f))return r.fulfill({status:404,body:'Not found'});
+    const ct={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png'}[path.extname(f)]||'application/octet-stream';
+    return r.fulfill({path:f,contentType:ct});
+  }
+  let file=u.includes('opensheetmusicdisplay')?'osmd':u.includes('vexflow')?'vex':u.includes('jszip')?'zip':u.includes('/tone/')?'tone':null;
+  if(file && process.env.MUSIC_CDN_DIR)return r.fulfill({path:require('node:path').join(process.env.MUSIC_CDN_DIR,file+'.js'),contentType:'application/javascript'});
+  if(file)return r.continue();
+  return r.abort();
+});
+const page=await ctx.newPage(),errors=[];
+page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});
+const go=async path=>{await page.goto('http://127.0.0.1:8765'+path,{waitUntil:'load'});await page.waitForTimeout(300)};
+const click=async selector=>{await page.locator(selector).click({timeout:3000});await page.waitForTimeout(180)};
+await go('/');
+assert.equal(await page.locator('#wk-apps a[data-app=p-piano]').count(),1);
+assert.equal(await page.locator('#wk-apps a[data-app=p-guitar]').count(),1);
+await click('#wk-apps a[data-app=p-piano]');
+assert.equal(await page.title(),'Piano Trainer');
+assert.equal(await page.locator('#guitarPage').count(),0);
+console.log('Piano initial', await page.locator('#score').innerText(),await page.locator('#kb .w').count());
+assert.ok(await page.locator('#kb .w').count()>0);
+assert.ok(await page.locator('#score svg').count()>0);
+await click('#gameSeg [data-game=chord]');assert.ok(await page.locator('#chordKey').isVisible());
+await click('#theoryTab');assert.ok(await page.locator('#theoryIndex .theory-topic').count()>0);
+await click('#theoryIndex .theory-topic:first-child');assert.ok(await page.locator('#theoryPage section:visible').count()===1);
+await click('#trainerTab'); await click('#modeSeg [data-mode=drill]');
+await click('#modeSeg [data-mode=partition]');
+await page.locator('#file').setInputFiles({name:'test.musicxml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+await page.waitForTimeout(1000);
+console.log('Piano import',await page.locator('#lib').innerText());
+assert.ok(await page.locator('#lib').innerText().then(s=>s.includes('Test musical')));
+await click('#menuBtn');await click('#full');assert.ok(await page.locator('#pageNav').isVisible());
+await click('#pgClose');
+await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+await click('#standToggle');assert.ok(await page.locator('body.stand').count());assert.ok(await page.locator('#standScore').isVisible());await click('#standToggle');
+await go('/MusicTrainer/guitar/');
+assert.equal(await page.title(),'Guitar Trainer');assert.equal(await page.locator('#trainerPage').count(),0);
+assert.equal(await page.evaluate(()=>typeof Vex), 'undefined');
+assert.ok(await page.locator('#gBoard svg').count());
+await click('#gModeSeg [data-gm=drill]');assert.ok(await page.locator('#gxType').isVisible());
+await click('#gModeSeg [data-gm=song]');await page.waitForTimeout(300);assert.ok(await page.locator('#gTab svg').count());
+await page.locator('#gFile').setInputFiles({name:'test-guitar.musicxml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+await page.waitForTimeout(400);assert.ok(await page.locator('#gLib').innerText().then(s=>s.includes('test-guitar')));
+await click('#gTheoryTab');assert.ok(await page.locator('#gtIndex .theory-topic').count()>0);await click('#gtIndex .theory-topic:first-child');await click('#guitarTab');
+await click('#gModeSeg [data-gm=tuner]');assert.ok(await page.locator('#gTuner').isVisible());
+await click('#menuBtn');await click('#solf');await click('#drawerClose');
+const guitarPref=await page.evaluate(()=>JSON.parse(localStorage.ptg).solfege);
+assert.equal(guitarPref,true);
+await go('/MusicTrainer/piano/');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pt).solfege),false);
+assert.ok(await page.locator('#lib').innerText().then(s=>s.includes('Test musical')));
+await go('/MusicTrainer/guitar/');await click('#gModeSeg [data-gm=song]');await page.waitForTimeout(400);
+assert.ok(await page.locator('#gLib').innerText().then(s=>s.includes('test-guitar')));
+assert.equal(await page.locator('#gLib').inputValue(),'f:test-guitar.musicxml');
+await page.setViewportSize({width:844,height:390});await page.waitForTimeout(250);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'guitar landscape does not overflow');
+await go('/MusicTrainer/'); assert.equal(await page.locator('#wk-apps a').count(),2);
+assert.deepEqual(errors,[]);
+await browser.close();console.log('SMOKE PASS');
+})().catch(e=>{console.error(e);process.exit(1)});

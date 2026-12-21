@@ -188,7 +188,7 @@ html.wk-mini{--rail:72px}
  html.wk-layout{--rail:0px;--dock:calc(64px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--dock)}
  .wk-layout body{padding-bottom:calc(var(--dock) + 22px)}
  .wk-layout .site-bar .rail-switch{display:none}
- #wk-dock{display:grid;grid-template-columns:repeat(5,1fr);inset:auto 0 0;height:var(--dock);padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:11px}
+ #wk-dock{display:grid;grid-template-columns:repeat(6,1fr);inset:auto 0 0;height:var(--dock);padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:11px}
  #wk-dock a,#wk-dock button{flex-direction:column;justify-content:center;gap:3px;padding:0;min-width:0}
  #wk-rail{display:none;width:min(280px,83vw);bottom:var(--dock);padding-bottom:24px}
  .wk-open #wk-rail{display:block}

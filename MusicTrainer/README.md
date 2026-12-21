@@ -1,22 +1,21 @@
-# Piano Trainer V4.27
+# Music Trainer — Piano & Guitare
 
-Ouvrir `index.html` dans le navigateur (Chrome/Edge recommandé pour le MIDI ; internet requis pour les bibliothèques et les sons de piano).
+Deux pages autonomes, accessibles directement depuis le tableau de bord Wakasura :
 
-- `index.html` : structure de la page
-- `style.css` : styles
-- `js/` : code, chargé dans l'ordre indiqué en tête de `js/core.js`
-- `js/theory-data.js` : leçons et questions de quiz (le plus simple à modifier)
+- `/MusicTrainer/piano/` : lecture, accords, exercices, partitions MusicXML, MIDI, micro et pupitre.
+- `/MusicTrainer/guitar/` : manche, accords, exercices, tablatures MusicXML/Guitar Pro, micro et accordeur.
+- `/MusicTrainer/` : ancien lien, conservé comme choix d'instrument.
 
-- `js/guitar-core.js` : données et fonctions pures de la guitare (accords, gammes, dessins)
-- `js/guitar.js` : interface guitare (jeu, exercices, leçons)
-- `js/guitar-theory-data.js` : leçons et quiz de théorie guitare
-- `js/guitar-songs.js` : collection de base (11 morceaux), lecteurs MusicXML et Guitar Pro
-- `js/guitar-tab.js` : dessin de la tablature
-- `js/guitar-songs-ui.js` : mode « Morceaux » (bibliothèque, import, jeu, écoute, métronome)
+## Organisation
 
-Import de tablatures : MusicXML (.mxl, .musicxml, .xml) lu directement ; Guitar Pro (.gp3 à .gpx, .gp) lu par alphaTab,
-chargé depuis un CDN au premier fichier Guitar Pro (connexion internet nécessaire).
-- `js/guitar-audio.js` : son de guitare (corde pincée), détection de hauteur (YIN) et d'accords (chromagramme)
-- `js/guitar-mic.js` : accordeur et validation au micro
+- `piano/` : code, interface, détection et styles spécifiques au piano. VexFlow et OSMD ne se chargent que sur cette page.
+- `guitar/` : code, interface, détection et styles spécifiques à la guitare. alphaTab se charge à la demande lors d'un import Guitar Pro.
+- `shared/` : utilitaires musicaux, FFT/RMS, décompression et normalisation MusicXML, lecture audio, réglages communs, styles de base.
+- `tests/micro.cjs guitar` et `tests/micro.cjs piano` : tests synthétiques séparés (node). Le test piano expose encore la limite préexistante sur l’accord MIDI 48, 55, 60, 64 ; l’algorithme de détection n’est pas modifié dans cette réorganisation.
+- `tests/smoke.cjs` : test navigateur des deux pages, de la navigation, du stockage et du pupitre (Playwright facultatif : `npm install --no-save playwright`, `npx playwright install chromium`, puis `node MusicTrainer/tests/smoke.cjs`). Firebase et le matériel audio physique ne font pas partie de ce test.
 
-Le micro demande une page en https ou localhost (ou un fichier ouvert localement selon le navigateur) et ton autorisation.
+Les fichiers JavaScript sont des scripts classiques ; l'ordre de chargement est défini dans chaque index.html.
+Les deux pages gardent les clés de stockage existantes (pt, ptg, ptq, ptqg) et les bases IndexedDB piano-trainer / guitar-trainer. Les préférences son, solfège et correction de la guitare héritent de celles du piano tant qu'elles n'ont pas été enregistrées dans ptg, puis deviennent indépendantes. Le thème du site reste commun et la synchronisation Firebase garde les mêmes groupes et formats.
+
+Pour lancer localement depuis la racine du dépôt : `python -m http.server 8000`, puis ouvrir http://localhost:8000/.
+Chrome/Edge recommandé pour le MIDI ; connexion Internet nécessaire pour les bibliothèques et les sons externes. Micro : HTTPS ou localhost et autorisation du navigateur.

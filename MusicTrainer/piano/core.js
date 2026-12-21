@@ -1,24 +1,7 @@
-/* =====================================================================
-   PIANO TRAINER — organisation des fichiers (scripts classiques, chargés dans cet ordre,
-   ils partagent le même espace global : S, $, etc.)
-     js/theory-data.js  texte HTML des leçons + banque de questions des quiz
-     js/core.js         constantes, utilitaires, import MusicXML (zip -> modèle)
-     js/game.js         état global S, logique de jeu, son, écoute, métronome
-     js/render.js       affichage VexFlow / OSMD, clavier à l'écran
-     js/ui.js           bibliothèque (IndexedDB), réglages, modes, navigation
-     js/theory-ui.js    pages de théorie : sommaire, leçons, mini-quiz, boutons d'écoute
-     js/exercises.js    exercices générés (gammes, accords, cadences, intervalles, armures)
-     js/app.js          entraînement lié à la théorie, clavier PC, MIDI, démarrage
-   Le rendu est isolé dans drawGame / drawPartition / drawQ : c'est là
-   qu'on brancherait un autre moteur (ex. Verovio) sans toucher au reste.
-   ===================================================================== */
 const {Renderer, Stave, StaveNote, Voice, Formatter, Accidental, StaveConnector, Beam, StaveTie, Fraction} = Vex.Flow;
-const $ = id => document.getElementById(id);
-
 /* ---------- constantes ---------- */
 const NAMES = ['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'];
 const SOL = ['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
-const STEP = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const KEYS = ['Cb','Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#','C#'];
 const ACC = {'-2':'bb','-1':'b','0':'','1':'#','2':'##'};
 const DURS = [[0.5,'32'],[1,'16'],[2,'8'],[3,'8d'],[4,'q'],[6,'qd'],[8,'h'],[12,'hd'],[16,'w']]; // unités = doubles-croches
@@ -26,36 +9,15 @@ const MUSICXML_DURS = {whole:'w',half:'h',quarter:'q',eighth:'8','16th':'16','32
 const snap = d => DURS.reduce((a,b)=>Math.abs(b[0]-d)<Math.abs(a[0]-d)?b:a)[1];
 const midiKey = m => `${NAMES[m%12]}/${Math.floor(m/12)-1}`;
 const midiName = m => (S.solfege ? SOL[m%12] : NAMES[m%12].toUpperCase()) + (Math.floor(m/12)-1);
-const r3 = x => Math.round(x*1000)/1000;
 
 /* =====================================================
    IMPORT MXL (zip -> MusicXML -> structure), parties, voix, reprises
    ===================================================== */
-async function bufToXml(name, buf){
-  if(!/\.mxl$/i.test(name)) return new TextDecoder().decode(buf);
-  const zip = await JSZip.loadAsync(buf); let path = null; const c = zip.file('META-INF/container.xml');
-  if(c){ const d = new DOMParser().parseFromString(await c.async('string'),'text/xml'); path = d.querySelector('rootfile')?.getAttribute('full-path'); }
-  if(!path) path = Object.keys(zip.files).find(n=>/\.(xml|musicxml)$/i.test(n) && !n.startsWith('META-INF'));
-  if(!path) throw new Error('aucun MusicXML dans le .mxl');
-  return zip.file(path).async('string');
-}
 async function scoreFrom(name, buf){
   const sc = parseMusicXML(await bufToXml(name,buf), name.replace(/\.\w+$/,''));
   return Object.assign(sc,{fname:name, buf});
 }
 
-function toPartwise(doc){                                   // score-timewise -> score-partwise
-  const tw = doc.querySelector('score-timewise'); if(!tw) return doc;
-  const out = new DOMParser().parseFromString('<score-partwise/>','text/xml'), root = out.documentElement, parts = {};
-  [...tw.children].filter(e=>e.tagName!=='measure').forEach(e=>root.appendChild(out.importNode(e,true)));
-  tw.querySelectorAll(':scope > measure').forEach(m=>m.querySelectorAll(':scope > part').forEach(p=>{
-    const id = p.getAttribute('id'); let P = parts[id];
-    if(!P){ P = parts[id] = out.createElement('part'); P.setAttribute('id',id); root.appendChild(P); }
-    const me = out.createElement('measure'); [...m.attributes].forEach(a=>me.setAttribute(a.name,a.value));
-    [...p.childNodes].forEach(c=>me.appendChild(out.importNode(c,true))); P.appendChild(me);
-  }));
-  return out;
-}
 function parseMusicXML(xml, fb, sel){
   let doc = new DOMParser().parseFromString(xml,'text/xml');
   if(doc.querySelector('parsererror')) throw new Error('XML invalide');

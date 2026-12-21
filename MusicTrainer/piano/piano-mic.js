@@ -1,6 +1,6 @@
 // Local spectral peaks, interpolated between FFT bins. Ignore weak harmonics.
 function pianoPeaks(buf,sr){
-  const mag=gFFTmag(buf), df=sr/buf.length, peaks=[];
+  const mag=fftMagnitude(buf), df=sr/buf.length, peaks=[];
   let max=0;
   for(let i=2;i*df<4300 && i<mag.length-1;i++) max=Math.max(max,mag[i]);
   let power=0;
@@ -10,7 +10,7 @@ function pianoPeaks(buf,sr){
     const a=mag[i-1], b=mag[i], c=mag[i+1];
     if(b<max*.31 || b<=a || b<c) continue;
     const hz=(i+.5*(a-c)/(a-2*b+c))*df;
-    const v=gHzMidi(hz), m=Math.round(v);
+    const v=hzToMidi(hz), m=Math.round(v);
     if(m<21 || m>108 || Math.abs(v-m)>.38) continue;
     if(peaks.some(p=>{
       const k=Math.round(hz/p.hz);
@@ -30,7 +30,7 @@ function scoreListener(){
     tick++;
     const peaks=[], df=sr/buf.length;
     if(level>gate*.55){
-      const mag=gFFTmag(buf);
+      const mag=fftMagnitude(buf);
       let power=0, top=0;
       for(let i=2;i*df<4300 && i<mag.length-1;i++){
         power+=mag[i]**2;
@@ -42,7 +42,7 @@ function scoreListener(){
           const a=mag[i-1],b=mag[i],c=mag[i+1];
           if(b<limit || b<=a || b<c) continue;
           const hz=(i+.5*(a-c)/(a-2*b+c))*df;
-          const pitch=gHzMidi(hz),m=Math.round(pitch);
+          const pitch=hzToMidi(hz),m=Math.round(pitch);
           if(m<21 || m>108 || Math.abs(pitch-m)>.42) continue;
           const parent=peaks.find(p=>{
             const k=Math.round(hz/p.hz);
@@ -112,7 +112,7 @@ function pianoDetector(){
   const ambient=[];
   let floor=0, baseline=0, armed=true, quiet=0, age=0, frames=[], display=[], ttl=0;
   const detect=(buf,sr,minimum,wanted=null)=>{
-    const level=gRms(buf.subarray(-Math.round(sr*.04)));
+    const level=audioRms(buf.subarray(-Math.round(sr*.04)));
     const empty={level,notes:[],fresh:[]};
     if(ambient.length<44){
       ambient.push(level);

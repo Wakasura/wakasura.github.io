@@ -48,14 +48,6 @@ function setMode(m){ S.rev = (S.rev||0)+1; S.full = !!S.keepFull; S.keepFull = f
 }
 const tog = (id,key,after) => $(id).onclick = e => { S[key] = !S[key]; e.currentTarget.setAttribute('aria-pressed',S[key]); persist(); after&&after(); };
 
-function toggleMenu(open){
-  open = open ?? !$('drawer').classList.contains('open');
-  $('drawer').classList.toggle('open',open); $('drawerOv').classList.toggle('open',open);
-  $('drawer').setAttribute('aria-hidden',!open); $('menuBtn').setAttribute('aria-expanded',open);
-}
-$('menuBtn').onclick = () => toggleMenu();
-$('drawerOv').onclick = $('drawerClose').onclick = () => toggleMenu(false);
-addEventListener('keydown', e => { if(e.key==='Escape') toggleMenu(false); });
 $('file').onchange = e => { importFiles([...e.target.files]); e.target.value=''; };
 $('lib').onchange = e => { if(e.target.value!=='') openScore(+e.target.value); };
 $('partSel').onchange = e => {
@@ -141,16 +133,12 @@ function applyFold(){ $('trainerPage').classList.toggle('folded', !!S.fold); $('
 $('fold').onclick = () => { S.fold = !S.fold; persist(); applyFold(); };
 zoomLabels(); applyFold();
 
-const PAGES = {trainer:['trainerPage','trainerTab'], theory:['theoryPage','theoryTab'], guitar:['guitarPage','guitarTab'], gtheory:['gTheoryPage','gTheoryTab']};
+const PAGES = {trainer:['trainerPage','trainerTab'], theory:['theoryPage','theoryTab']};
 function showPage(page){
-  toggleMenu(false); $('fold').hidden = page!=='trainer'; if(page!=='guitar' && typeof gxStop==='function'){ gxStop(); if(typeof gMicStop==='function') gMicStop(); }
+  toggleMenu(false); $('fold').hidden = page!=='trainer';
+  if(page!=='trainer'){ stopListen(); if(mt) metro(); }
   for(const [k,[p,t]] of Object.entries(PAGES)){ $(p).hidden = k!==page; $(t).setAttribute('aria-current', k===page ? 'page' : 'false'); }
-  if(page==='trainer'){ buildKeyboard(); draw(); }
-  else if(page==='theory') showTheoryIndex();
-  else if(page==='guitar') gShow();
-  else gtShowIndex();
+  if(page==='trainer'){ buildKeyboard(); draw(); } else showTheoryIndex();
 }
 $('trainerTab').onclick = () => showPage('trainer');
 $('theoryTab').onclick = () => showPage('theory');
-$('guitarTab').onclick = () => showPage('guitar');
-$('gTheoryTab').onclick = () => showPage('gtheory');

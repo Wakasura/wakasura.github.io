@@ -4,17 +4,32 @@
    ===================================================================== */
 const GM = {validate:false, tuner:false, on:false, stream:null, ctx:null, an:null, buf:null, timer:null, hist:[], lastKey:'', prevRms:0, freqs:[], lastSig:0};
 
+let micGeneration=0, pendingMic=null;
 async function gMicStart(){
-  if(GM.on) return;
+  if(GM.on) return true;
+  if(pendingMic) return pendingMic;
+  const generation=micGeneration;
+  pendingMic = startGuitarMicrophone(generation);
+  try {return await pendingMic;} finally {if(generation===micGeneration)pendingMic=null;}
+}
+async function startGuitarMicrophone(generation){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('micro indisponible (navigateur ou page non sécurisée : utilise https ou localhost)');
-  try{ GM.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ throw new Error(e && e.name==='NotAllowedError' ? 'accès au micro refusé (autorise-le dans le navigateur)' : 'micro introuvable'); }
-  GM.ctx = new (window.AudioContext||window.webkitAudioContext)(); await GM.ctx.resume();
+  if(generation!==micGeneration){stream.getTracks().forEach(t=>t.stop());return false;}
+  GM.stream=stream;
+  try{
+    GM.ctx = new (window.AudioContext||window.webkitAudioContext)(); await GM.ctx.resume();
+  }catch(e){if(generation===micGeneration)gMicStop();throw e;}
+  if(generation!==micGeneration)return false;
   GM.an = GM.ctx.createAnalyser(); GM.an.fftSize = 8192; GM.ctx.createMediaStreamSource(GM.stream).connect(GM.an);
   GM.buf = new Float32Array(GM.an.fftSize); GM.hist = []; GM.lastKey = ''; GM.prevRms = 0; GM.on = true;
   GM.timer = setInterval(() => { GM.an.getFloatTimeDomainData(GM.buf); gMicProcess(GM.buf, GM.ctx.sampleRate); }, 20);
+  return true;
 }
 function gMicStop(){
+  micGeneration++;pendingMic=null;
   clearInterval(GM.timer); GM.timer = null;
   if(GM.stream) GM.stream.getTracks().forEach(t=>t.stop());
   if(GM.ctx) GM.ctx.close().catch(()=>{});
@@ -61,7 +76,7 @@ function gMicProcess(buf,sr){
     return;
   }
   const exp=gMicExpect(), n=Math.round(sr*.042);
-  const recent=buf.subarray(-n), level=gRms(buf.subarray(-Math.round(sr*.012)));
+  const recent=buf.subarray(-n), level=audioRms(buf.subarray(-Math.round(sr*.012)));
   const attack=level>Math.max(.001,GM.prevRms*2.6);
   GM.prevRms=level;
   if(level<.0008 || attack){
@@ -76,7 +91,7 @@ function gMicProcess(buf,sr){
     if(GM.validate){ $('gHeard').hidden=false; $('gHeard').textContent=key?'Accord reconnu':'Écoute de l’accord…'; }
   }else{
     const p=gYin(recent,sr,65,1500);
-    const v=p && gHzMidi(p.freq,a4), m=Math.round(v);
+    const v=p && hzToMidi(p.freq,a4), m=Math.round(v);
     if(p && p.clarity>.74 && Math.abs(v-m)<.47){
       key=String(m);
       gMicShow({midi:m,freq:p.freq});
@@ -88,7 +103,7 @@ function gMicProcess(buf,sr){
       function spectrum(samples){
         const x=new Float32Array(4096);
         x.set(samples,(4096-len)>>1);
-        return gFFTmag(x);
+        return fftMagnitude(x);
       }
       const now=spectrum(buf.subarray(-len)), old=spectrum(buf.subarray(-2*len,-len));
       let best=0, note=null, max=0;
@@ -97,7 +112,7 @@ function gMicProcess(buf,sr){
         const a=now[i-1], b=now[i], c=now[i+1];
         if(b<max*.28 || b<=a || b<c) continue;
         const f=(i+.5*(a-c)/(a-2*b+c))*df;
-        const v=gHzMidi(f,a4), m=Math.round(v);
+        const v=hzToMidi(f,a4), m=Math.round(v);
         if(Math.abs(m-v)>.48) continue;
         const score=b-.8*old[i];
         if(score>best){ best=score; note=m; }
@@ -134,18 +149,18 @@ function gTunerUpdate(freq){
   GM.lastSig = Date.now(); GM.freqs.push(freq); GM.freqs = GM.freqs.slice(-5);
   const f = GM.freqs.slice().sort((x,y)=>x-y)[GM.freqs.length>>1], a4 = GC.a4 || 440, sel = GC.tstr==null || GC.tstr==='auto' ? -1 : +GC.tstr;
   let mid, cents, str = -1, best = 1e9;
-  GS.forEach((m,i)=>{ const c = Math.abs(gCents(f, gMidiHz(m,a4))); if(c<best){ best = c; if(c<50) str = i; } });
-  if(sel>=0){ mid = GS[sel]; cents = gCents(f, gMidiHz(mid,a4)); str = sel; }
-  else{ const mf = gHzMidi(f, a4); mid = Math.round(mf); cents = (mf-mid)*100; }
+  GS.forEach((m,i)=>{ const c = Math.abs(gCents(f, midiToHz(m,a4))); if(c<best){ best = c; if(c<50) str = i; } });
+  if(sel>=0){ mid = GS[sel]; cents = gCents(f, midiToHz(mid,a4)); str = sel; }
+  else{ const mf = hzToMidi(f, a4); mid = Math.round(mf); cents = (mf-mid)*100; }
   gTunerRender({name:gs(mid), oct:Math.floor(mid/12)-1, cents, freq:f, str});
 }
-async function gTunerEnter(){ GM.tuner = true; GM.freqs = []; try{ await gMicStart(); }catch(e){ gfb('Erreur : '+e.message, false); } gTunerRender(); }
+async function gTunerEnter(){ GM.tuner = true; GM.freqs = []; try{ if(!await gMicStart())return; }catch(e){ GM.tuner=false;gfb('Erreur : '+e.message, false); } gTunerRender(); }
 function gTunerLeave(){ if(GM.tuner){ GM.tuner = false; gMicWanted(); } }
 
 /* ---------- événements ---------- */
 $('gMic').onclick = async () => {
   if(GM.validate){ GM.validate = false; gMicWanted(); return; }
-  try{ await gMicStart(); GM.validate = true; GM.lastKey = ''; GM.hist = []; gMicShow(null); gMicUI(); }catch(e){ gfb('Erreur : '+e.message, false); }
+  try{ if(!await gMicStart())return; GM.validate = true; GM.lastKey = ''; GM.hist = []; gMicShow(null); gMicUI(); }catch(e){ gfb('Erreur : '+e.message, false); }
 };
 $('gTunerMic').onclick = async () => { if(GM.on && GM.tuner){ GM.tuner = false; gMicWanted(); gTunerRender(); } else await gTunerEnter(); };
 $('gTunerStrings').onclick = e => { const b = e.target.closest('button'); if(!b) return;

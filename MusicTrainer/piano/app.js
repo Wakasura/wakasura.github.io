@@ -36,20 +36,17 @@ $('midiBtn').onclick = async () => {
 let rt; window.addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ buildKeyboard(); draw(); },120); });
 $('snd').checked = S.snd; $('solf').setAttribute('aria-pressed', S.solfege);
 $('labels').setAttribute('aria-pressed', S.labels); $('acc').checked = S.acc; $('clef').value = S.clef; $('range').value = S.lo+','+S.hi;
-const THEMES = ['auto','light','dark'], THL = {auto:'automatique', light:'clair', dark:'sombre'};
-function applyTheme(){ const t = THEMES.includes(S.theme) ? S.theme : 'auto';
-  t==='auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme',t);
-  $('theme').textContent = 'Thème : '+THL[t]; }
-$('theme').onclick = () => { S.theme = THEMES[(THEMES.indexOf(S.theme||'auto')+1)%3]; applyTheme(); persist(); };
 $('resetStats').onclick = () => { if(!confirm('Remettre à zéro le meilleur score et les notes ratées ?')) return;
   S.best = 0; S.streak = 0; S.err = {}; persist(); toggleMenu(false); draw(); feedback('Statistiques réinitialisées', true); };
-applyTheme();
+setupTheme(S.theme);
+audioFeedback = feedback;
+const theorySound = playNote;
 const SAVED = {m:S.lastMode, f:S.lastScore};                    // dernier mode / dernière partition
 $('hand').value = S.hand||0; $('corr').setAttribute('aria-pressed', !!S.corr); $('countBtn').setAttribute('aria-pressed', !!S.count);
 KX.forEach((k,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = k[0]+' majeur'; $('chordKey').appendChild(o); });
 $('chordKey').value = S.chordKey || 'any'; $('chordDeg').value = S.chordDeg || 'all'; $('chordShow').value = S.chordShow || 'name';
 $('chordSet').value = S.chordSet || 'mm'; $('chordInv').value = S.chordInv || 'free'; syncGameUI();
-newNote(); setMode(SAVED.m==='drill' ? 'drill' : 'game');
+S.gameType==='chord' ? newChord() : newNote(); setMode(SAVED.m==='drill' ? 'drill' : 'game');
 dbOp('readonly',s=>s.getAll()).then(async rows=>{
   for(const r of rows||[]){ try{ LIB.push(await scoreFrom(r.name,r.buf)); }catch(e){} }
   refreshLib();

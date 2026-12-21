@@ -2,14 +2,14 @@
    GUITARE — données et fonctions pures (aucun accès au DOM)
    Cordes numérotées de 0 (6ᵉ corde, Mi grave) à 5 (1ʳᵉ corde, Mi aigu).
    Une « position » est une paire [corde, case] ; case 0 = corde à vide.
-   Dépend de game.js (R_MAJ, R_MIN, cfr, csy) et exercises.js (FR, LET) au moment de l'appel.
+   Dépend de shared/music.js (R_MAJ, R_MIN, cfr, csy, FR, LET) au moment de l'appel.
    ===================================================================== */
 const GS = [40,45,50,55,59,64];                               // Mi2 La2 Ré3 Sol3 Si3 Mi4 (numéros MIDI)
 const GSN = ['Mi grave','La','Ré','Sol','Si','Mi aigu'], GSO = ['6ᵉ','5ᵉ','4ᵉ','3ᵉ','2ᵉ','1ʳᵉ'];
 const GLET = ['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'];
 const GFR = ['Do','Do♯/Ré♭','Ré','Ré♯/Mi♭','Mi','Fa','Fa♯/Sol♭','Sol','Sol♯/La♭','La','La♯/Si♭','Si'];
 const FRS = ['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
-const gn = pc => (S.solfege ? GFR : GLET)[((pc%12)+12)%12];     // « C♯/D♭ » ou « Do♯/Ré♭ » selon le réglage
+const gn = pc => (GC.solfege ? GFR : GLET)[((pc%12)+12)%12];     // « C♯/D♭ » ou « Do♯/Ré♭ » selon le réglage
 const gs = pc => gn(pc).split('/')[0];                         // nom court : « C♯ »
 const BLK = new Set([1,3,6,8,10]);
 

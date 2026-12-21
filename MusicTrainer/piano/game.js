@@ -17,13 +17,9 @@ let LIB = [];
 /* ---------- jeu des accords ---------- */
 /* orthographe musicale : chaque note de l'accord garde sa lettre (tierce = lettre +2, quinte = +4, septième = +6)
    -> C♯m = Do♯ – Mi – Sol♯ ; E♭dim = Mi♭ – Sol♭ – Si♭♭ ; B♭7 = Si♭ – Ré – Fa – La♭ */
-const CACC = {'-2':'♭♭','-1':'♭','0':'','1':'♯','2':'♯♯'};
-const cfr = n => FR[LET.indexOf(n.step)] + CACC[n.alter], csy = n => n.step + CACC[n.alter];     // « Mi♭ » / « E♭ »
 const pcName = (pc,fl) => (fl ? ['Do','Ré♭','Ré','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si'] : ['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'])[pc];
 /* fondamentales usuelles (indice = classe de hauteur) : D♭ E♭ F♯ A♭ B♭ pour les accords majeurs, augmentés et de septième ;
    C♯ E♭ F♯ G♯ B♭ pour les accords mineurs et diminués */
-const R_MAJ = [['C',0],['D',-1],['D',0],['E',-1],['E',0],['F',0],['F',1],['G',0],['A',-1],['A',0],['B',-1],['B',0]];
-const R_MIN = [['C',0],['C',1],['D',0],['E',-1],['E',0],['F',0],['F',1],['G',0],['G',1],['A',0],['B',-1],['B',0]];
 const CT = {maj:{o:[0,4,7], n:'majeur', s:'', R:R_MAJ}, min:{o:[0,3,7], n:'mineur', s:'m', R:R_MIN}, dim:{o:[0,3,6], n:'diminué', s:'dim', R:R_MIN},
   aug:{o:[0,4,8], n:'augmenté', s:'aug', R:R_MAJ}, dom7:{o:[0,4,7,10], n:'septième', s:'7', R:R_MAJ}};
 const INV = ['position fondamentale','1er renversement','2ᵉ renversement','3ᵉ renversement'];
@@ -115,31 +111,6 @@ function press(m, vel=.8, dur=1000, acoustic=false){
   draw();
 }
 
-/* ---------- son : piano échantillonné (Tone.js) avec repli oscillateur ---------- */
-let actx, samp;
-let pianoMuteUntil=0;
-function playNote(m, vel=.8, dur=1000, when){
-  pianoMuteUntil=Math.max(pianoMuteUntil, performance.now()+(Number.isFinite(dur)?dur:900)+350);
-  if(dur===Infinity) sustained.delete(m);                                  // touche rejouée pendant la pédale
-  if(window.Tone){
-    Tone.start();
-    if(!samp) samp = new Tone.Sampler({urls:{A1:'A1.mp3',C2:'C2.mp3',A2:'A2.mp3',C3:'C3.mp3',A3:'A3.mp3',C4:'C4.mp3',A4:'A4.mp3',C5:'C5.mp3',A5:'A5.mp3',C6:'C6.mp3',A6:'A6.mp3',C7:'C7.mp3'},
-      baseUrl:'https://tonejs.github.io/audio/salamander/', release:1, onload:()=>feedback('Sons de piano chargés',true), onerror:()=>feedback('Échantillons indisponibles : son simplifié',false)}).toDestination();
-    if(samp.loaded){ const n = Tone.Frequency(m,'midi').toNote();
-      dur===Infinity ? samp.triggerAttack(n,undefined,vel) : samp.triggerAttackRelease(n,dur/1000,when,vel); return; }
-  }
-  actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime, L = Math.min(dur,1500)/1000;
-  o.type='triangle'; o.frequency.value = 440*Math.pow(2,(m-69)/12);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.4*vel,t+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+L);
-  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+L+.05);
-}
-/* pédale de sustain (MIDI CC64) : les notes relâchées pendant la pédale sont retenues jusqu'à son relâchement */
-const sustained = new Set(); let pedal = false;
-function offNote(m){ if(samp?.loaded) try{ samp.triggerRelease(Tone.Frequency(m,'midi').toNote()); }catch(e){} }
-function releaseNote(m){ if(pedal) sustained.add(m); else offNote(m); }
-function setPedal(on){ pedal = on; if(!on){ sustained.forEach(offNote); sustained.clear(); } }
 let clkSynth; const clickSynth = () => clkSynth ||= new Tone.Synth({oscillator:{type:'square'}, envelope:{attack:.001, decay:.05, sustain:0, release:.01}, volume:-14}).toDestination();
 
 /* ---------- écouter + métronome ---------- */

@@ -187,6 +187,18 @@ E|-----------|</pre>
   </ol>
   <div class="example"><b>À retenir</b><br>Régularité, lenteur, précision. Le métronome est ton meilleur allié ; le plaisir de jouer aussi.<br><i>À essayer :</i> enchaîne les exercices du mode « Guitare » dans l’ordre de la séance ci-dessus.</div>
 </section>
+<section data-summary="Médiator alterné, sauts de cordes, fingerpicking et précision.">
+  <h2>Dextérité et fingerpicking</h2>
+  <h3>Main gauche : quatre doigts</h3>
+  <p>Les doigts 1 à 4 sont l'index, le majeur, l'annulaire et l'auriculaire. À la cinquième case, joue 5–6–7–8 sur une corde, puis sur la suivante. Place les doigts juste derrière les frettes, avec une pression modérée. Ensuite essaie 5–7–6–8 et les sauts de cordes.</p>
+  <h3>Main droite : jeu alterné</h3>
+  <p>Au médiator, alterne les coups vers le bas (↓) et vers le haut (↑), même lors d'un changement de corde. À 60 BPM, commence par une note sur chaque temps, puis deux croches. Cherche un son net avant la vitesse.</p>
+  <h3>Fingerpicking : p, i, m, a</h3>
+  <figure data-chord="C"></figure>
+  <p>Sur Do majeur, le pouce (p) joue la basse sur la cinquième corde. L'index (i), le majeur (m) et l'annulaire (a) jouent habituellement les trois cordes aiguës (Sol, Si, Mi).</p>
+  <div class="example"><b>Motif de huit croches, accord de Do</b><div class="theory-table-wrap"><table class="theory-table"><thead><tr><th>Temps</th><th>1</th><th>&amp;</th><th>2</th><th>&amp;</th><th>3</th><th>&amp;</th><th>4</th><th>&amp;</th></tr></thead><tbody><tr><th>Doigt</th><td>p</td><td>i</td><td>p</td><td>m</td><td>p</td><td>i</td><td>p</td><td>a</td></tr><tr><th>Corde</th><td>5</td><td>3</td><td>4</td><td>2</td><td>5</td><td>3</td><td>4</td><td>1</td></tr></tbody></table></div></div>
+  <p>Garde l'accord posé ; seul le doigt qui pince change. L'exercice vérifie les notes ou les cases sélectionnées, mais le doigté et le geste restent à observer. Au micro, deux positions produisant la même hauteur ne sont pas distinguées.</p>
+</section>
 `;
 
 /* banque de questions : [question, [bonne réponse, mauvaise, mauvaise], explication] — 3 tirées au hasard à chaque quiz, réponses mélangées */
@@ -244,5 +256,11 @@ const GT_QUIZ = [
   ['Pourquoi jouer lentement ?',['Pour installer la précision avant la vitesse','Pour économiser les cordes','Parce que c’est obligatoire'],'La vitesse vient avec la précision.'],
   ['Quelle pratique est la plus efficace ?',['15 minutes chaque jour','3 heures une fois par semaine','Aucune routine'],'La régularité compte plus que la durée.'],
   ['Où place-t-on le pouce de la main gauche ?',['Derrière le manche, vers le milieu','Au-dessus du manche','Sur les cordes'],'Pour garder une main souple.'],
-  ['Que faire en cas de douleur ?',['S’arrêter et se reposer','Continuer plus fort','Serrer plus les cordes'],'Une douleur est un signal d’arrêt.']]
+  ['Que faire en cas de douleur ?',['S’arrêter et se reposer','Continuer plus fort','Serrer plus les cordes'],'Une douleur est un signal d’arrêt.']],
+ [['Quel doigt de la main gauche correspond au numéro 4 ?',['Auriculaire','Pouce','Index'],'Les doigts 1 à 4 vont de l’index à l’auriculaire.'],
+ ['Que signifie p en fingerpicking ?',['Pouce','Médiator','Annulaire'],'Le pouce joue généralement les basses.'],
+ ['Sur les trois cordes aiguës, quels doigts utilisent-on généralement ?',['i, m, a','p, p, p','1, 2, 4'],'Index, majeur et annulaire.'],
+ ['Quel est le but de l’exercice 5–7–6–8 ?',['Travailler l’indépendance des doigts','Changer l’accordage','Accorder la guitare'],'Une permutation travaille le contrôle des doigts.'],
+ ['Quelle est la première priorité lors d’un saut de corde ?',['Précision et son net','Jouer le plus fort possible','Accélérer immédiatement'],'La vitesse se construit ensuite.']]
+
 ];

@@ -126,3 +126,24 @@ input[type=number]{height:36px;box-sizing:border-box;border-radius:10px}
 /* ===== V4.24 : guitare ===== */
 .page-nav{flex-wrap:wrap}
 @media(max-width:640px){.page-nav button{padding:7px 11px}}
+
+/* Parcours et atelier rythmique, communs aux deux instruments. */
+#learningPage{max-width:1120px;margin:0 auto;padding:16px;box-sizing:border-box}
+.learn-summary,.learn-recommend,.learn-card,#rhythmPanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.learn-summary,.learn-recommend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.learn-summary>div{flex:1;min-width:min(100%,260px)}
+.learn-summary h2,#rhythmPanel h2{margin:0 0 8px;font-size:1.55rem}
+.learn-summary progress{width:100%;height:12px;accent-color:var(--accent)}
+.learn-muted{color:var(--muted);font-size:.875rem;line-height:1.5;margin:6px 0}
+.learn-level{margin:24px 0}.learn-level h3{margin:0;font-size:1.25rem}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin-top:12px}
+.learn-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.learn-card-title{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.learn-card h4{margin:0;font-size:1.06rem}
+.learn-card p{margin:0;line-height:1.5}.learn-status{font-size:.75rem;color:var(--muted);white-space:nowrap}.learn-status.done{color:var(--ok);font-weight:700}
+.learn-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:.83rem}
+.learn-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.learn-card .learn-actions{margin-top:auto}
+#learningPage button.learn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#rhythmPanel{margin:26px 0;scroll-margin-top:12px}#rhythmPanel label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rh-grid{display:grid;gap:4px;margin:18px 0}.rh-cell{text-align:center;border:1px solid var(--line);padding:8px 0;border-radius:8px;color:var(--muted);min-width:0;font-size:.8rem}.rh-cell b{display:block;font-size:1.2rem}.rh-cell.attack{color:var(--accent)}.rh-cell.active{background:var(--accent);color:var(--on-accent)}
+.rh-status{min-height:1.5em;margin:8px 0;font-weight:600}.rh-result{line-height:1.5;color:var(--fg);font-weight:600}.rh-tap{width:100%;min-height:76px;margin-top:12px;touch-action:manipulation;font-size:1.25rem}.rh-tap.tapped{background:var(--accent);color:var(--on-accent)}
+@media(max-width:480px){#learningPage{padding:10px}.learn-card,#rhythmPanel,.learn-summary{padding:14px}.rh-grid{gap:2px}.rh-cell{font-size:.68rem;padding:6px 0}}

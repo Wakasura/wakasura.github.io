@@ -1,6 +1,6 @@
 /* =====================================================================
    GUITARE — dessin de la tablature (SVG, fonctions pures)
-   Dépend de guitar-songs.js (gEsc). Les couleurs sont définies dans style.css (classes gtab-*).
+   Dépend de guitar-songs.js (gEsc). Les couleurs sont définies dans guitar.css (classes gtab-*).
    ===================================================================== */
 const GTAB = {pps:14, minBar:120, left:38, LS:14, Y0:42, H:140};
 

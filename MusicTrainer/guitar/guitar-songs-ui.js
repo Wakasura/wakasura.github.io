@@ -40,7 +40,7 @@ async function gSongOpen(id, track){
     let parsed;
     if(id.startsWith('b:')){ const d = GSONGS.find(x=>'b:'+x.id===id); if(!d) throw new Error('morceau introuvable'); parsed = gParsedFromDef(d); GSG.info = d.info; }
     else{ const e = GLIBS.find(x=>'f:'+x.name===id); if(!e) throw new Error('fichier introuvable'); gfb('Lecture de '+e.name+'…', true); parsed = e.parsed || (e.parsed = await gParseEntry(e)); GSG.info = ''; }
-    GSG.parsed = parsed; GSG.id = id; GC.song = id; gSave();
+    GSG.parsed = parsed; GSG.id = id; GC.song = id;
     const tr = $('gTrack'); tr.innerHTML = parsed.tracks.map((t,i)=>`<option value="${i}">${gEsc(t.name)}</option>`).join(''); tr.hidden = parsed.tracks.length<2;
     $('gLib').value = id; $('gDel').hidden = !id.startsWith('f:');
     gSongUse(Math.max(0, Math.min(track||0, parsed.tracks.length-1)));
@@ -49,10 +49,10 @@ async function gSongOpen(id, track){
 }
 function gSongUse(i){
   const P = GSG.parsed; GC.track = i; $('gTrack').value = i;
-  GSG.song = gMakeSong(P.tracks[i], {title:P.title || 'Sans titre'}); GSG.sidx = 0; GSG.loop = {a:null,b:null}; GSG.sys = []; GT.got = new Set();
+  GSG.song = gMakeSong(P.tracks[i], {title:P.title || 'Sans titre'}); GSG.sidx = 0; GSG.loop = {a:null,b:null}; GSG.sys = []; GT.got = new Set(); gSave();
   $('gLoop').textContent = 'Boucle'; $('gSongBpm').value = (GC.sbpm||{})[GSG.id] || P.tempo || 80; gRender();
 }
-function gSongEnter(){ gLibFill(); $('gSongHints').checked = GC.shints!==false; if(GSG.song) gRender(); else gSongOpen(GC.song || 'b:'+GSONGS[0].id, GC.track); }
+async function gSongEnter(){ await guitarLibraryReady; if(GC.mode!=='song' || $('guitarPage').hidden) return; gLibFill(); $('gSongHints').checked = GC.shints!==false; if(GSG.song) gRender(); else gSongOpen(GC.song || 'b:'+GSONGS[0].id, GC.track); }
 async function gImport(files){
   let last = null;
   for(const f of files){
@@ -141,5 +141,5 @@ $('gSongHints').onchange = e => { GC.shints = e.target.checked; gSave(); gRender
 $('gTab').onclick = e => { const r = e.target.closest('[data-bar]'); if(r) gGoBar(+r.dataset.bar); };
 $('gQuestion').onclick = e => { if(e.target.id==='gAgain') gGoBar(0); };
 addEventListener('resize', () => { if(GC.mode==='song' && !$('guitarPage').hidden) gRender(); });
-gdbOp('readonly', s=>s.getAll()).then(rows=>{ GLIBS = (rows||[]).filter(r=>gKind(r.name)).map(r=>({name:r.name, buf:r.buf, kind:gKind(r.name)})); gLibFill(); }).catch(()=>{});
+const guitarLibraryReady = gdbOp('readonly', s=>s.getAll()).then(rows=>{ GLIBS = (rows||[]).filter(r=>gKind(r.name)).map(r=>({name:r.name, buf:r.buf, kind:gKind(r.name)})); gLibFill(); }).catch(()=>{});
 gLibFill();

@@ -4,12 +4,15 @@
    ===================================================================== */
 const GT = {streak:0, q:null, chord:null, sel:[null,null,null,null,null,null], cheat:false, lock:false, flash:null,
   correct:-1, ex:null, idx:0, got:new Set(), timers:[], listening:false};
-const GC = {mode:'game', game:'find', frets:12, acc:true, labels:false, set:'open', exo:'scale', variant:'pmin', tonic:'9', pos:'0', hints:true, bpm:80, best:0, song:'', track:0, sbpm:{}, shints:true, a4:440, tstr:'auto', gsound:'pluck'};
-try{ Object.assign(GC, JSON.parse(localStorage.getItem('ptg')||'{}')); }catch(e){}
+const GC = {mode:'game', game:'find', frets:12, acc:true, labels:false, set:'open', exo:'scale', variant:'pmin', tonic:'9', pos:'0', hints:true, bpm:80, best:0, song:'', track:0, sbpm:{}, shints:true, a4:440, tstr:'auto', gsound:'pluck', snd:true, solfege:false, corr:false};
+try{
+  const legacy=JSON.parse(localStorage.getItem('pt')||'{}');
+  Object.assign(GC,{snd:legacy.snd!==false,solfege:!!legacy.solfege,corr:!!legacy.corr},JSON.parse(localStorage.getItem('ptg')||'{}'));
+}catch(e){}
 const gSave = () => { try{ localStorage.setItem('ptg', JSON.stringify(GC));window.dispatchEvent(new CustomEvent('waka-change',{detail:'musique'})); }catch(e){} };
 let gfbT; function gfb(t,ok){ const f = $('gfb'); f.textContent = t; f.style.color = ok ? 'var(--ok)' : 'var(--bad)'; clearTimeout(gfbT); gfbT = setTimeout(()=>f.textContent='', 2800); }
 const gScore = ok => { if(ok){ GT.streak++; GC.best = Math.max(GC.best, GT.streak); } else GT.streak = 0; gSave(); };
-const gSound = (m, vel=.8, dur=1400) => { if(!S.snd) return; if(GC.gsound==='piano' || !gGuitarNote(m, vel)) playNote(m, vel, dur); };   // corde pincée, ou piano en repli
+const gSound = (m, vel=.8, dur=1400) => { if(!GC.snd) return; if(GC.gsound==='piano' || !gGuitarNote(m, vel)) playNote(m, vel, dur); };   // corde pincée, ou piano en repli
 const gPlay = (s,f) => gSound(GS[s]+f);
 const gStrum = pos => pos.slice().sort((a,b)=>a[0]-b[0]).forEach(([s,f],i)=>setTimeout(()=>gPlay(s,f), i*45));
 const gRand = n => Math.floor(Math.random()*n);
@@ -137,10 +140,10 @@ function gMarks(){
     if(st) st.pos.forEach(([s,f])=>{ const k = `${s}:${f}`, name = gs(sg.tuning[s]+f); if(GT.got.has(k)) put(s, f, 'ok', name); else if(GC.shints!==false) put(s, f, 'tg', GC.labels ? name : ''); });
   } else if(GC.mode==='game'){
     const g = GC.game;
-    if(g==='find' && S.corr && GT.q) for(let f=0;f<=GC.frets;f++) if((GS[GT.q.s]+f)%12===GT.q.pc) put(GT.q.s, f, 'ghost', GC.labels ? nm(GT.q.s,f) : '');
+    if(g==='find' && GC.corr && GT.q) for(let f=0;f<=GC.frets;f++) if((GS[GT.q.s]+f)%12===GT.q.pc) put(GT.q.s, f, 'ghost', GC.labels ? nm(GT.q.s,f) : '');
     if(g==='name' && GT.q) put(GT.q.s, GT.q.f, 'tg', GT.q.done ? gs(GT.q.pc) : '?');
     if(g==='chord'){
-      if(S.corr && GT.chord) gShapePos(GT.chord.shape).forEach(([s,f])=>put(s, f, 'ghost', GC.labels ? nm(s,f) : ''));
+      if(GC.corr && GT.chord) gShapePos(GT.chord.shape).forEach(([s,f])=>put(s, f, 'ghost', GC.labels ? nm(s,f) : ''));
       GT.sel.forEach((f,s)=>{ if(f!=null) put(s, f, 'sel', nm(s,f)); });
     }
   } else if(GT.ex){
@@ -213,10 +216,10 @@ $('gxPos').onchange = e => { GC.pos = e.target.value; gSave(); gxGo(); };
 $('gxHints').onchange = e => { GC.hints = e.target.checked; gSave(); gRender(); };
 $('gxBpm').onchange = e => { GC.bpm = Math.max(30, Math.min(240, +e.target.value||80)); gSave(); };
 $('gxGo').onclick = gxGo; $('gxListen').onclick = gxListen;
-['solf','corr'].forEach(id=>$(id).addEventListener('click', ()=>{                // réglages partagés (noms Do Ré Mi, mode correction)
+function gRefreshSettings(){
   if($('guitarPage').hidden) return;
   if(GC.game==='name') [...$('gAnsBtns').children].forEach((b,i)=>{ b.textContent = gn(i); });
-  gxUI(); gRender(); }));
+  gxUI(); gRender(); }
 
 /* ---------- théorie guitare ---------- */
 let gtSecs = [], gtCur = 0, gtBest = {};

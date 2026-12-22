@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guitar Trainer</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="guitar.css">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+<p style="margin:0 0 12px"><a href="/" style="display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;text-decoration:none">🏠 Accueil</a></p>
+<header class="top">
+<div class="brand">
+<h1>Guitar Trainer</h1>
+<button id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Ouvrir les réglages">⚙ Réglages</button>
+</div>
+<nav class="page-nav" aria-label="Navigation guitare">
+  <button id="guitarTab" type="button" aria-current="page">Guitare</button>
+  <button id="gTheoryTab" type="button">Théorie guitare</button>
+</nav>
+</header>
+<main id="guitarPage" class="page">
+<div class="bar">
+  <div id="gModeSeg" class="seg" role="group" aria-label="Mode guitare"><button type="button" data-gm="game">Jeu</button><button type="button" data-gm="drill">Exercices</button><button type="button" data-gm="song">Morceaux</button><button type="button" data-gm="tuner">Accordeur</button></div>
+  <button id="gMic" type="button" aria-pressed="false" title="Valider ce que tu joues avec le micro" hidden>🎤 Micro</button><span id="gHeard" hidden></span>
+  <div class="stats"><span>Streak : <span id="gSt">0</span></span><span>Best : <span id="gBt">0</span></span></div>
+</div>
+<div class="bar" id="gGameBar">
+  <div id="gGameSeg" class="seg" role="group" aria-label="Type de jeu"><button type="button" data-gg="find">Trouver</button><button type="button" data-gg="name">Nommer</button><button type="button" data-gg="chord">Accords</button><button type="button" data-gg="chordName">Diagrammes</button></div>
+  <span class="bar sub">
+    <select id="gFrets" title="Zone du manche"><option value="4">Cases 0–4</option><option value="7">Cases 0–7</option><option value="12">Cases 0–12</option></select>
+    <select id="gChordSet" title="Accords proposés" hidden><option value="open">Accords ouverts</option><option value="sev">Ouverts + septièmes</option><option value="barre">Barrés (tous les noms)</option></select>
+    <label><input type="checkbox" id="gAcc" checked> Altérations</label>
+    <label><input type="checkbox" id="gLab"> Afficher les notes</label>
+  </span>
+</div>
+<div class="bar" id="gExoBar" hidden>
+  <select id="gxType" title="Exercice"></select><select id="gxVariant"></select><select id="gxTonic"></select>
+  <select id="gxPos" hidden title="Position"><option value="0">Racine sur la corde de Mi grave</option><option value="1">Racine sur la corde de La</option></select>
+  <label><input type="checkbox" id="gxHints" checked> Afficher les cibles</label>
+  <button id="gxGo" type="button">Nouvel exercice</button><button id="gxListen" type="button">▶ Écouter</button>
+  <label>♩= <input type="number" id="gxBpm" value="80" min="30" max="240"></label>
+</div>
+<div class="bar" id="gSongBar" hidden>
+  <select id="gLib" title="Morceau"></select><select id="gTrack" hidden title="Piste"></select>
+  <label class="btn">Importer<input id="gFile" type="file" multiple accept=".gp,.gp3,.gp4,.gp5,.gpx,.mxl,.musicxml,.xml" hidden></label>
+  <button id="gDel" type="button" hidden>Supprimer</button>
+</div>
+<div class="bar" id="gSongTools" hidden>
+  <button id="gPrevM" type="button">◀ Mesure</button><button id="gNextM" type="button">Mesure ▶</button><button id="gRestart" type="button">⟲ Début</button>
+  <button id="gLoop" type="button">Boucle</button><button id="gSongListen" type="button">▶ Écouter</button><button id="gMetro" type="button" aria-pressed="false">Métronome</button>
+  <label>♩= <input type="number" id="gSongBpm" value="80" min="30" max="240"></label>
+  <label><input type="checkbox" id="gSongHints" checked> Afficher les cibles</label>
+</div>
+<div id="gInfo"></div><div id="gfb" aria-live="polite"></div>
+<div id="gQuestion"></div>
+<div id="gTuner" hidden>
+  <div class="gt-row"><select id="gA4" title="Diapason (La4)"><option value="432">La = 432 Hz</option><option value="438">La = 438 Hz</option><option value="440" selected>La = 440 Hz</option><option value="442">La = 442 Hz</option><option value="444">La = 444 Hz</option></select><button id="gTunerMic" type="button">Activer le micro</button></div>
+  <div class="gt-note"><span id="gTunerNote">–</span><sub id="gTunerOct"></sub></div>
+  <svg class="gt-gauge" viewBox="0 0 300 165" role="img" aria-label="Aiguille de l’accordeur">
+    <path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="10"/>
+    <path d="M141 22 A120 120 0 0 1 159 22" fill="none" stroke="var(--ok)" stroke-width="14"/>
+    <line id="gNeedle" class="gt-needle idle" x1="150" y1="140" x2="150" y2="34" stroke-width="4" stroke-linecap="round" transform="rotate(0 150 140)"/>
+    <circle cx="150" cy="140" r="7" fill="currentColor"/>
+    <text x="30" y="160" font-size="12" fill="currentColor" text-anchor="middle">♭</text><text x="270" y="160" font-size="12" fill="currentColor" text-anchor="middle">♯</text>
+  </svg>
+  <div id="gTunerCents"></div><div id="gTunerInfo">Micro éteint : appuie sur « Activer le micro ».</div>
+  <div id="gTunerStrings" class="gt-row"><button type="button" data-s="auto" aria-pressed="true">Auto</button><button type="button" data-s="0">6ᵉ Mi</button><button type="button" data-s="1">5ᵉ La</button><button type="button" data-s="2">4ᵉ Ré</button><button type="button" data-s="3">3ᵉ Sol</button><button type="button" data-s="4">2ᵉ Si</button><button type="button" data-s="5">1ʳᵉ Mi</button></div>
+  <p class="gt-help">Choisis une corde : un son de référence est joué, et l’accordeur compare ta corde à cette note. En « Auto », il reconnaît la note la plus proche.</p>
+</div>
+<div id="gTab" hidden></div>
+<div id="gDiagram" hidden></div>
+<div id="gBoardWrap" class="gboardwrap"><div id="gBoard"></div></div>
+<div id="gAns" class="answers" hidden><div id="gAnsBtns" class="ans-grid"></div><div class="ans-actions"><button id="gNext" class="btn" hidden>Suivant ▶</button></div></div>
+<div id="gChordActions" class="ans-actions" hidden><button id="gValidate" class="btn" type="button">Valider</button><button id="gClear" type="button">Effacer</button><button id="gShow" type="button">Montrer une forme</button><button id="gHear" type="button">Écouter l’accord</button></div>
+</main>
+
+<main id="gTheoryPage" class="page" hidden>
+  <div id="gtIndex" class="theory-index" aria-label="Sommaire des leçons de guitare"></div>
+  <nav id="gtNav" class="theory-lesson-nav" aria-label="Navigation des leçons de guitare" hidden>
+    <button id="gtBack" type="button">← Toutes les rubriques</button>
+    <div><button id="gtPrev" type="button">← Précédente</button><button id="gtNext" type="button">Suivante →</button></div>
+  </nav>
+  <div class="theory"></div>
+</main>
+
+<div id="drawerOv" class="drawer-overlay"></div>
+<aside id="drawer" class="drawer" aria-label="Réglages" aria-hidden="true">
+  <div class="drawer-head"><span>Réglages</span><button id="drawerClose" type="button" aria-label="Fermer">✕</button></div>
+  <button id="solf" aria-pressed="false">Do Ré Mi</button>
+  <button id="corr" aria-pressed="false">Mode correction</button>
+  <button id="theme">Thème : automatique</button>
+  <button id="resetStats">Réinitialiser les stats</button>
+  <button id="gSoundBtn" type="button">Son guitare : corde pincée</button>
+  <label><input type="checkbox" id="snd" checked> Son</label>
+</aside>
+
+<script src="../shared/music.js"></script>
+<script src="../shared/musicxml.js"></script>
+<script src="../shared/dsp.js"></script>
+<script src="../shared/sound.js"></script>
+<script src="../shared/drawer.js"></script>
+<script src="guitar-theory-data.js"></script>
+<script src="guitar-audio.js"></script>
+<script src="guitar-core.js"></script>
+<script src="guitar-songs.js"></script>
+<script src="guitar-tab.js"></script>
+<script src="guitar.js"></script>
+<script src="guitar-songs-ui.js"></script>
+<script src="guitar-mic.js?v=2"></script>
+<script src="app.js"></script>
+<script src="../shared/theory-sound.js"></script>
+
+</body>
+</html>

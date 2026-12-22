@@ -28,7 +28,7 @@ body{margin:0}
 #wk-apps{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #wk-apps a{--tone:#3471cc;display:flex;align-items:center;padding:20px 16px;gap:14px;color:var(--fg);font-size:16px;font-weight:700;transition:border-color .15s,transform .15s}
 #wk-apps a:hover{transform:translateY(-2px);border-color:var(--tone)}
-#wk-apps [data-app=p-music]{--tone:#8855d4}
+#wk-apps [data-app=p-piano]{--tone:#8855d4}
 #wk-apps [data-app=p-book]{--tone:#bf7620}
 #wk-apps [data-app=p-series]{--tone:#078775}
 #wk-apps [data-app=p-japanese]{--tone:#dc4f62}
@@ -75,3 +75,6 @@ body{margin:0}
 #wk-apps [data-app=p-tanks]{--tone:#d17729}
 
 #wk-apps [data-app=p-ideas]{--tone:#b88012}
+
+#wk-apps [data-app=p-guitar]{--tone:#b46b30}
+#wk-guitar{border-top:1px solid var(--line)}

@@ -2,7 +2,6 @@
    EXERCICES : gammes, 5 doigts, arpèges, accords, cadences, intervalles, armures
    (ils génèrent une "partition" et réutilisent mains / boucle / écoute / métronome)
    ===================================================== */
-const LET = ['C','D','E','F','G','A','B'], LPC = [0,2,4,5,7,9,11], FR = ['Do','Ré','Mi','Fa','Sol','La','Si'];
 const KX = [['Do',60,0,0],['Sol',67,1,4],['Ré',62,2,1],['La',69,3,5],['Mi',64,4,2],['Si',71,5,6],['Fa♯',66,6,3],['Ré♭',61,-5,1],['La♭',68,-4,5],['Mi♭',63,-3,2],['Si♭',70,-2,6],['Fa',65,-1,3]];
 const L = n => LET.indexOf(n.step);
 const spell = (midi, li) => { li = ((li%7)+7)%7; const oct = Math.round((midi-LPC[li])/12)-1; return {step:LET[li], alter:midi-((oct+1)*12+LPC[li]), oct, midi}; };

@@ -3,7 +3,8 @@ const fs=require('fs'),assert=require('assert');
 const code=p=>fs.readFileSync(require('path').join(__dirname,'..',p+'.js'),'utf8');
 const dsp=code('shared/dsp')+'\n';
 const runGuitar=new Function(dsp+code('guitar/guitar-audio')+'\n'+code('guitar/guitar-mic').split('/* ---------- accordeur')[0]+`
-const GC={mode:'drill'},GT={idx:0,got:new Set()},GS=[0];
+const GC={mode:'drill'},GT={idx:0,got:new Set()},GS=[0],Learning={step(){}};
+${code('guitar/guitar').split('function gDrillAdvance(){')[1].split('function gxStop(){')[0].replace(/^/,'function gDrillAdvance(){')}
 function gScore(){} function gfb(){} function gRender(){}
 return {GT,gMicProcess}`);
 const runPiano=new Function(dsp+code('piano/piano-mic').split('(()=>{')[0]+`

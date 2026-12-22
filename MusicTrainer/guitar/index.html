@@ -25,6 +25,7 @@
 <nav class="page-nav" aria-label="Navigation guitare">
   <button id="guitarTab" type="button" aria-current="page">Guitare</button>
   <button id="gTheoryTab" type="button">Théorie guitare</button>
+  <button id="learningTab" type="button">Parcours</button>
 </nav>
 </header>
 <main id="guitarPage" class="page">
@@ -92,6 +93,8 @@
   <div class="theory"></div>
 </main>
 
+<main id="learningPage" class="page" hidden><div id="learningPath"></div><section id="rhythmPanel"></section></main>
+
 <div id="drawerOv" class="drawer-overlay"></div>
 <aside id="drawer" class="drawer" aria-label="Réglages" aria-hidden="true">
   <div class="drawer-head"><span>Réglages</span><button id="drawerClose" type="button" aria-label="Fermer">✕</button></div>
@@ -103,6 +106,7 @@
   <label><input type="checkbox" id="snd" checked> Son</label>
 </aside>
 
+<script src="../shared/learning.js"></script>
 <script src="../shared/music.js"></script>
 <script src="../shared/musicxml.js"></script>
 <script src="../shared/dsp.js"></script>

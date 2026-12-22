@@ -29,6 +29,7 @@
 <nav class="page-nav" aria-label="Navigation piano">
   <button id="trainerTab" type="button" aria-current="page">Piano</button>
   <button id="theoryTab" type="button">Théorie piano</button>
+  <button id="learningTab" type="button">Parcours</button>
 </nav>
 </header>
 <main id="trainerPage" class="page">
@@ -77,7 +78,7 @@
   <span class="zoomctl"><button type="button" class="zout" aria-label="Réduire la partition">A−</button><span class="zval"></span><button type="button" class="zin" aria-label="Agrandir la partition">A+</button></span>
 </div>
 <div class="bar" id="exoBar" hidden>
-  <select id="exo"><option value="scale">Gammes</option><option value="five">5 doigts</option><option value="arp">Arpèges</option><option value="chords">Accords &amp; renversements</option><option value="cad">Cadences</option><option value="int">Intervalles</option><option value="key">Armures</option></select>
+  <select id="exo"><option value="scale">Gammes</option><option value="five">5 doigts</option><option value="coord">Indépendance des mains</option><option value="arp">Arpèges</option><option value="chords">Accords &amp; renversements</option><option value="cad">Cadences</option><option value="int">Intervalles</option><option value="key">Armures</option></select>
   <select id="variant"></select><label id="showStaffL" hidden><input type="checkbox" id="showStaff"> Afficher la portée</label><select id="tonic"></select><select id="reps" title="Répétitions"><option value="1">1×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option><option value="0">∞ en boucle</option></select><button id="exoGo">Nouvel exercice</button>
 </div>
 <div id="info"></div><div id="fb" aria-live="polite"></div>
@@ -110,6 +111,8 @@
   </div>
 </main>
 
+<main id="learningPage" class="page" hidden><div id="learningPath"></div><section id="rhythmPanel"></section></main>
+
 <div id="drawerOv" class="drawer-overlay"></div>
 <aside id="drawer" class="drawer" aria-label="Réglages" aria-hidden="true">
   <div class="drawer-head"><span>Réglages</span><button id="drawerClose" type="button" aria-label="Fermer">✕</button></div>
@@ -124,6 +127,7 @@
   <label><input type="checkbox" id="snd" checked> Son</label>
 </aside>
 
+<script src="../shared/learning.js"></script>
 <script src="../shared/music.js"></script>
 <script src="../shared/musicxml.js"></script>
 <script src="../shared/dsp.js"></script>

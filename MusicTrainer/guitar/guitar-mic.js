@@ -56,7 +56,7 @@ function gMicAccept(){                                         // le micro a ent
   const m = GC.mode;
   if(m==='game' && GC.game==='find'){ GT.lock = true; gScore(true); gfb('Correct ! (micro : seule la note est vérifiée, pas la corde)', true); setTimeout(gNext, 600); }
   else if(m==='game' && GC.game==='chord'){ GT.lock = true; if(!GT.cheat) gScore(true); gfb(`Correct ! ${GT.chord.sym}`, true); setTimeout(gNext, 1300); }
-  else if(m==='drill'){ const ex = GT.ex; gScore(true); GT.idx++; GT.got = new Set(); gfb(GT.idx>=ex.steps.length ? 'Exercice terminé !' : 'Correct !', true); }
+  else if(m==='drill') gDrillAdvance();
   else if(m==='song'){ gScore(true); GSG.sidx++; GT.got = new Set(); gAfterAdvance(); }
   gRender();
 }

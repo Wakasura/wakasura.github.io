@@ -90,10 +90,13 @@ function gValidate(){
 
 /* ---------- exercices ---------- */
 const GEXO = {
-  scale:{v:[['pmin','Pentatonique mineure'],['pmaj','Pentatonique majeure'],['blues','Gamme blues'],['min','Mineure naturelle'],['maj','Majeure']], t:'pc', pos:true, n:'Gammes'},
+  scale:{v:[['pmin','Pentatonique mineure'],['pmaj','Pentatonique majeure'],['blues','Gamme blues'],['min','Mineure naturelle'],['maj','Majeure']], t:'pc', pos:true, n:'Positions de gammes'},
+  octave:{v:[['pmin','Pentatonique mineure'],['pmaj','Pentatonique majeure'],['blues','Blues'],['min','Mineure naturelle'],['maj','Majeure']],t:'pc',pos:true,n:'Gammes (une octave)'},
+  dex:{v:[['basic','1-2-3-4'],['perm','1-3-2-4'],['skip','Sauts de cordes']],t:null,n:'Dextérité et sauts de cordes'},
+  picking:{v:[['basic','Pouce et doigts'],['alternating','Pouce alterné']],t:'chord',n:'Fingerpicking'},
   chromo:{v:GSN.map((n,i)=>[String(i), `${GSO[i]} corde (${n})`]), t:null, n:'Chromatique sur une corde'},
   arp:{v:[['up','Montée et descente']], t:'chord', n:'Arpèges d’accords ouverts'},
-  prog:{v:[['IVV','I – IV – V – I'],['pop','I – V – vi – IV'],['fif','I – vi – IV – V']], t:'key', n:'Enchaînements d’accords'}
+  prog:{v:[['IVV','I – IV – V – I'],['pop','I – V – vi – IV'],['fif','I – vi – IV – V'],['minor','Relative mineure : i – iv – V – i']], t:'key', n:'Enchaînements d’accords'}
 };
 function gxUI(){
   const e = GEXO[GC.exo] || GEXO.scale, vs = $('gxVariant'), tn = $('gxTonic');
@@ -109,24 +112,26 @@ function gxUI(){
 }
 function gxBuild(){
   const v = GC.variant;
-  return GC.exo==='scale' ? gxScale(+GC.tonic, v, +GC.pos) : GC.exo==='chromo' ? gxChromo(+v) : GC.exo==='arp' ? gxArp(GC.tonic) : gxProg(GC.tonic, v);
+  return ({scale:()=>gxScale(+GC.tonic,v,+GC.pos),octave:()=>gxOctave(+GC.tonic,v,+GC.pos),dex:()=>gxDex(v),picking:()=>gxPicking(GC.tonic,v),chromo:()=>gxChromo(+v),arp:()=>gxArp(GC.tonic),prog:()=>gxProg(GC.tonic,v)})[GC.exo]();
 }
-function gxGo(){ gxStop(); GT.ex = gxBuild(); GT.idx = 0; GT.got = new Set(); GT.flash = null; gRender(); }
+function guitarPracticeId(){const e=GEXO[GC.exo];return [GC.exo,GC.variant,e.t?GC.tonic:'',e.pos?GC.pos:''].join(':');}
+function gxGo(){ gxStop(); GT.ex = gxBuild(); Learning.begin(guitarPracticeId(),GT.ex.steps.length); GT.idx = 0; GT.got = new Set(); GT.flash = null; gRender(); }
 function gDrillClick(s,f){
   const ex = GT.ex, st = ex && ex.steps[GT.idx]; if(!st) return;
   const key = `${s}:${f}`, want = st.pos.map(p=>p.join(':'));
   if(want.includes(key)){
     GT.got.add(key);
-    if(want.every(k=>GT.got.has(k))){ gScore(true); GT.idx++; GT.got = new Set(); gfb(GT.idx>=ex.steps.length ? 'Exercice terminé !' : 'Correct !', true); }
+    if(want.every(k=>GT.got.has(k))) gDrillAdvance();
   } else{
-    GT.got = new Set(); gScore(false); gFlash(s,f,'ko'); gfb(`Joué : ${gn(GS[s]+f)} — attendu : ${st.label}`, false);
+    GT.got = new Set(); Learning.wrong(GT.idx); gScore(false); gFlash(s,f,'ko'); gfb(`Joué : ${gn(GS[s]+f)} — attendu : ${st.label}`, false);
   }
   gRender();
 }
+function gDrillAdvance(){const ex=GT.ex;if(!ex?.steps[GT.idx])return; if(!GT.listening)Learning.step(GT.idx,ex.steps.length); gScore(true);GT.idx++;GT.got=new Set();gfb(GT.idx>=ex.steps.length?'Exercice terminé !':'Correct !',true);}
 function gxStop(){ GT.timers.forEach(clearTimeout); GT.timers = []; GT.listening = false; $('gxListen').textContent = '▶ Écouter'; if(typeof gSongLeave==='function') gSongLeave(); }
 function gxListen(){
   if(GT.listening) return gxStop();
-  const ex = GT.ex; if(!ex) return; GT.listening = true; $('gxListen').textContent = '⏹ Stop';
+  const ex = GT.ex; if(!ex) return; Learning.invalid(); GT.listening = true; $('gxListen').textContent = '⏹ Stop';
   const beat = 60000/Math.max(30, Math.min(240, +$('gxBpm').value||80)); let t = 0;
   ex.steps.forEach(st=>{ const p = st.pos; GT.timers.push(setTimeout(()=>p.length>1 ? gStrum(p) : gPlay(p[0][0], p[0][1]), t)); t += p.length>1 ? beat*2 : beat; });
   GT.timers.push(setTimeout(gxStop, t+300));
@@ -254,8 +259,8 @@ function gtOpen(i){
   gtCur = i; $('gtIndex').hidden = true; $('gtNav').hidden = false; gtSecs.forEach((s,n)=>s.hidden = n!==i);
   $('gtPrev').disabled = i===0; $('gtNext').disabled = i===gtSecs.length-1; window.scrollTo(0,0);
 }
-const GT_PRESETS = [{m:'game', g:'find'}, {m:'game', g:'chordName'}, {m:'game', g:'chord', set:'open'}, {m:'game', g:'chord', set:'barre'},
-  {m:'drill', x:'scale'}, {m:'drill', x:'chromo'}, {m:'game', g:'name'}];
+const GT_PRESETS = [{m:'drill',x:'chromo',v:'0'}, {m:'game', g:'chordName'}, {m:'drill',x:'prog',v:'IVV',t:'G'}, {m:'game', g:'chord', set:'barre'},
+  {m:'drill', x:'octave',v:'pmin',t:'9',pos:'0'}, {rhythm:'strum'}, {m:'drill',x:'dex',v:'basic'}, {m:'drill',x:'picking',v:'basic',t:'C'}];
 function gtBuild(){
   const root = document.querySelector('#gTheoryPage .theory'); root.innerHTML = GT_HTML;
   root.querySelectorAll('[data-chord]').forEach(el=>{                       // figures d'accords : diagramme + nom + écoute
@@ -266,7 +271,7 @@ function gtBuild(){
   });
   root.querySelectorAll('[data-gtboard]').forEach(el=>{                      // manches illustrés
     const kind = el.dataset.gtboard, marks = new Map(); let nf = +el.dataset.nf || 12;
-    if(kind==='naturals') for(let s=0;s<6;s++) for(let f=0;f<=nf;f++){ const pc = (GS[s]+f)%12; if(!BLK.has(pc)) marks.set(`${s}:${f}`, {c:pc===0 ? 'root' : 'nat', t:FRS[pc]}); }
+    if(kind==='naturals'){ for(let s=0;s<6;s++) for(let f=0;f<=nf;f++){ const pc = (GS[s]+f)%12; if(!BLK.has(pc)) marks.set(`${s}:${f}`, {c:pc===0 ? 'root' : 'nat', t:FRS[pc]}); } }
     else if(kind==='scale'){ const t = +el.dataset.t, ex = gxScale(t, el.dataset.v, +el.dataset.p||0); nf = ex.nf;
       ex.steps.forEach(st=>{ const [s,f] = st.pos[0], pc = (GS[s]+f)%12; marks.set(`${s}:${f}`, {c:pc===t ? 'root' : 'nat', t:FRS[pc]}); }); }
     el.innerHTML = '<div class="gboardwrap">'+gBoardSVG(nf, marks, false)+'</div>';
@@ -279,8 +284,7 @@ function gtBuild(){
     gtBadge(i, em); b.append(t, d, em); b.onclick = () => gtOpen(i); $('gtIndex').appendChild(b);
     gtQuiz(sec, i, em);
     const tr = document.createElement('button'); tr.className = 'btn'; tr.style.marginTop = '14px'; tr.textContent = "S'entraîner";
-    tr.onclick = () => { const p = GT_PRESETS[i] || GT_PRESETS[0]; GC.mode = p.m; if(p.g) GC.game = p.g; if(p.set) GC.set = p.set; if(p.x){ GC.exo = p.x; } gSave();
-      GT.q = null; GT.chord = null; GT.ex = null; $('gAnsBtns').innerHTML = ''; gxUI(); showPage('guitar'); };
+    tr.onclick=()=>{const p=GT_PRESETS[i]||GT_PRESETS[0];if(p.rhythm)Learning.openRhythm(p.rhythm);else guitarPractice(p);};
     sec.appendChild(tr);
   });
   $('gtBack').onclick = gtShowIndex;

@@ -23,7 +23,7 @@ function pack(beats, key){                                   // 4 temps par mesu
 function mkScore(title, ms, o={}){
   const steps = []; let base = 0;
   const measures = ms.map((m,mi)=>{
-    const M = {events:m.ev, clefs:{1:'treble',2:'bass'}, ts:[4,4], key:m.key||0, tsChg:false, keyChg:false, clefChg:{1:false,2:false}, len:16, real:16, end1:false, slots:{}};
+    const M = {events:m.ev, clefs:{1:'treble',2:'bass'}, ts:[4,4], key:m.key||0, tsChg:false, keyChg:mi>0 && m.key!==ms[mi-1].key, clefChg:{1:false,2:false}, len:16, real:16, end1:false, slots:{}};
     for(const s of [1,2]){ const vs = [...new Set(M.events.filter(e=>e.staff===s).map(e=>e.voice))]; M.slots[s] = (vs.length?vs:['1']).map(v=>buildSlots(M,s,v)); }
     M.n = Math.max(...[1,2].flatMap(s=>M.slots[s].map(a=>a.length)));
     const ns = M.events.filter(e=>e.type==='note' && !e.tie);
@@ -53,17 +53,19 @@ function exScale(K,v){
   return mkScore(`Gamme de ${frn(seq[0])} ${SL[v]}${MODES[v]!=null?` (armure de ${K[0]} majeur)`:''} — monte puis redescend`, pack(both(seq), key));
 }
 function exFive(K,v){
-  const pat = {up:[0,1,2,3,4,3,2,1,0], third:[0,2,1,3,2,4,3,2,1,0]}[v];
-  return mkScore(`5 doigts en ${K[0]} majeur`, pack(both(pat.map(i=>deg(K,i))), K[2]));
+  const pat = {up:[0,1,2,3,4,3,2,1,0], third:[0,2,1,3,2,4,3,2,1,0], return:[0,1,0,2,0,3,0,4,3,2,1,0], contrary:[0,1,2,3,4,3,2,1,0]}[v];
+  const beats=v==='contrary' ? pat.map(i=>({n:[deg(K,i)],b:[deg(K,-i-7)]})) : both(pat.map(i=>deg(K,i)));
+  return mkScore(`5 doigts en ${K[0]} majeur${v==='contrary'?' — mouvement contraire':''}`, pack(beats, K[2]));
 }
 function exChord(K,v,arp){
   const offs = {maj:[0,4,7], min:[0,3,7], dim:[0,3,6], aug:[0,4,8], dom7:[0,4,7,10]}[v], root = K[1];
   const c = offs.map((o,i)=>spell(root+o, K[3]+[0,2,4,6][i]));
   if(arp){ const up = c.concat([spell(root+12,K[3])]); return mkScore(`Arpège de ${frn(c[0])} ${VL[v]}`, pack(both(up.concat(up.slice(0,-1).reverse())), 0)); }
-  const bass = spell(root-lowHand(c[0]), K[3]), beats = [];
+  const beats = [];
   for(let k=0;k<=c.length;k++){
     const n = c.map((x,i)=>i<k ? spell(x.midi+12,L(x)) : x).sort((a,b)=>a.midi-b.midi);
-    beats.push({n, b:[bass], label:['état fondamental','1er renversement','2e renversement','3e renversement','à l’octave'][k]});
+    const bass = spell(n[0].midi-(n[0].midi>=72?24:12),L(n[0]));
+    beats.push({n, b:[bass], label:k===c.length?'à l’octave':['état fondamental','1er renversement','2e renversement','3e renversement'][k]});
   }
   return mkScore(`Accord de ${frn(c[0])} ${VL[v]} et ses renversements`, pack(beats, 0));
 }
@@ -71,6 +73,19 @@ function exCad(K,v){
   const P = {a:[[0,2,4],[0,3,5],[-1,1,4],[0,2,4]], b:[[0,2,4],[-1,1,4],[0,2,5],[0,3,5]]}[v];
   const B = {a:[0,3,4,0], b:[0,4,5,3]}[v], N = {a:['I','IV','V','I'], b:['I','V','vi','IV']}[v];
   return mkScore(`Cadence ${N.join(' – ')} en ${K[0]} majeur`, pack(P.map((p,i)=>({n:p.map(d=>deg(K,d)), b:[deg(K,B[i]-7)], label:N[i]})), K[2]), {tempo:60});
+}
+function exCoord(K,v){
+  const measures=[];
+  const prog=[0,3,4,0];
+  for(let m=0;m<prog.length;m++){
+    const d=prog[m],ev=[],mel=[d,d+1,d+2,d+1,d+2,d+4,d+2,d];
+    mel.forEach((j,i)=>ev.push(NE(deg(K,j),1,i*2,2)));
+    if(v==='hold')ev.push(NE(deg(K,d-7),2,0,16));
+    else if(v==='alternate') [0,4,0,4].forEach((j,i)=>ev.push(NE(deg(K,d+j-7),2,i*4,4)));
+    else [0,2,4,2].forEach((j,i)=>ev.push(NE(deg(K,d+j-7),2,i*4,4)));
+    measures.push({ev,key:K[2]});
+  }
+  return mkScore('Indépendance — '+({hold:'basse tenue, mélodie en croches',alternate:'basse alternée et mélodie',broken:'accord brisé et mélodie'}[v]),measures,{tempo:55});
 }
 const IVL = [['seconde mineure',2,1,'une'],['seconde majeure',2,2,'une'],['tierce mineure',3,3,'une'],['tierce majeure',3,4,'une'],['quarte juste',4,5,'une'],['triton',4,6,'un'],['quinte juste',5,7,'une'],['sixte mineure',6,8,'une'],['sixte majeure',6,9,'une'],['septième mineure',7,10,'une'],['septième majeure',7,11,'une'],['octave',8,12,'une']];
 function pickInt(){                                           // intervalle au hasard, montant ou descendant, départ sur une touche blanche
@@ -128,7 +143,8 @@ function exKey(v){
 }
 const EXO = {
   scale:{v:[['maj','Majeure'],['min','Mineure naturelle'],['harm','Mineure harmonique'],['pmaj','Pentatonique majeure'],['pmin','Pentatonique mineure'],['dor','Mode dorien'],['phr','Mode phrygien'],['lyd','Mode lydien'],['mix','Mode mixolydien'],['loc','Mode locrien'],['chro','Chromatique']], t:1},
-  five:{v:[['up','1-2-3-4-5-4-3-2-1'],['third','Par tierces']], t:1},
+  five:{v:[['up','1-2-3-4-5-4-3-2-1'],['third','Par tierces'],['return','Allers-retours'],['contrary','Mouvement contraire']], t:1},
+  coord:{v:[['hold','Basse tenue + mélodie'],['alternate','Basse alternée + mélodie'],['broken','Accord brisé + mélodie']], t:1},
   arp:{v:Object.entries(VL), t:1}, chords:{v:Object.entries(VL), t:1},
   cad:{v:[['a','I – IV – V – I'],['b','I – V – vi – IV']], t:1},
   int:{v:[['name','Par le nom : jouer la note'],['read','À la portée : nommer l’intervalle'],['ear','À l’oreille : nommer l’intervalle']], t:0}, key:{v:[['maj','Majeures'],['min','Mineures']], t:0}
@@ -140,12 +156,14 @@ function exoUI(){
   $('variant').innerHTML = e.v.map(([a,b])=>`<option value="${a}">${b}</option>`).join(''); $('variant').hidden = e.v.length<2; $('tonic').hidden = !e.t; $('reps').hidden = !e.t; showStaffUI();
 }
 const showStaffUI = () => { $('showStaffL').hidden = !($('exo').value==='int' && $('variant').value==='name'); };
+const pianoPracticeId=()=>[$('exo').value,$('variant').value,EXO[$('exo').value].t?$('tonic').value:0,S.hand||0].join(':');
 function genExo(){
+  Learning.invalid();
   const x = $('exo').value, v = $('variant').value, K = KX[+$('tonic').value||0];
   S.reps = +$('reps').value; S.lap = 0; S.quiz = x==='int' && v!=='name'; S.quizT = v; S.noStaff = x==='int' && v==='name' && !$('showStaff').checked;
   $('ansBar').hidden = !S.quiz; $('kbWrap').hidden = S.quiz; $('ansReplay').hidden = v!=='ear'; $('tools').hidden = S.quiz;
   if(S.quiz){ newQ(); return; }
-  useScore({scale:()=>exScale(K,v), five:()=>exFive(K,v), arp:()=>exChord(K,v,1), chords:()=>exChord(K,v,0), cad:()=>exCad(K,v), int:exInt, key:()=>exKey(v)}[x]());
+  useScore({scale:()=>exScale(K,v), five:()=>exFive(K,v), arp:()=>exChord(K,v,1), chords:()=>exChord(K,v,0), cad:()=>exCad(K,v), coord:()=>exCoord(K,v), int:exInt, key:()=>exKey(v)}[x]());
 }
 const regen = () => { genExo(); buildKeyboard(); draw(); persist(); };
 $('tonic').innerHTML = KX.map((k,i)=>`<option value="${i}">${k[0]} majeur / ${frn(deg(k,5))} mineur</option>`).join('');

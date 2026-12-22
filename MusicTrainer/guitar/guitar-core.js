@@ -50,10 +50,41 @@ const upDown = up => up.concat(up.slice(0,-1).reverse());
 const gxSteps = (seq) => seq.map(([s,f])=>({pos:[[s,f]], label:gs(GS[s]+f)}));
 function gxScale(tonic, v, baseStr){                           // « boîte » de 4-5 cases, racine sur la corde 6 (baseStr 0) ou la corde 5 (1)
   const iv = SCALES_G[v], pcs = new Set(iv.map(i=>(tonic+i)%12)), full = iv.length>=7;
-  const f0 = ((tonic-GS[baseStr])%12+12)%12, lo = full ? (f0>=1 ? f0-1 : 0) : f0, hi = full ? lo+4 : lo+3, up = [];
+  const f0 = ((tonic-GS[baseStr])%12+12)%12, lo = full ? (f0>=1 ? f0-1 : 0) : f0, hi = full || v==='blues' ? lo+4 : lo+3, up = [];
   for(let s=0;s<6;s++) for(let f=lo;f<=hi;f++) if(pcs.has((GS[s]+f)%12)) up.push([s,f]);
-  return {title:`Gamme ${GXN[v]} de ${gs(tonic)}, racine sur la corde de ${baseStr?'La':'Mi grave'} (cases ${lo}–${hi})`,
-    steps:gxSteps(upDown(up)), nf:Math.min(15, Math.max(7, hi+2)), tonic};
+  return {title:`Position ${GXN[v]} de ${gs(tonic)}, racine sur la corde de ${baseStr?'La':'Mi grave'} (cases ${lo}–${hi})`,
+    steps:gxSteps(upDown(up)), nf:Math.max(7, hi+1), tonic};
+}
+// Une gamme mélodique part de la tonique et se termine exactement une octave
+// plus haut. Choix de la position la plus proche sur les cordes adjacentes.
+function gxOctave(tonic,v,baseStr){
+  const rootF=((tonic-GS[baseStr])%12+12)%12, root=GS[baseStr]+rootF;
+  const up=[[baseStr,rootF]], iv=SCALES_G[v].slice(1).concat(12);
+  for(const d of iv){
+    const [prevS,prevF]=up.at(-1), candidates=[];
+    for(let s=prevS;s<6;s++){
+      const f=root+d-GS[s];
+      if(f>=0 && f<=17)candidates.push([s,f]);
+    }
+    candidates.sort((a,b)=>cost(a)-cost(b));
+    function cost([s,f]){return Math.abs(f-rootF)*2+Math.abs(f-prevF)+Math.abs(s-prevS)*2;}
+    up.push(candidates[0]);
+  }
+  return {title:`Gamme ${GXN[v]} de ${gs(tonic)} — tonique à tonique`,steps:gxSteps(upDown(up)),nf:Math.max(7,...up.map(p=>p[1]+1)),tonic};
+}
+function gxDex(v){
+  const patterns={basic:[0,1,2,3],perm:[0,2,1,3],skip:[0,2,4,1,3,5]}, steps=[];
+  const strings=v==='skip'?patterns.skip:[0,1,2,3,4,5], fingers=v==='perm'?patterns.perm:patterns.basic;
+  for(const s of strings)for(const d of fingers)steps.push({pos:[[s,5+d]],label:`${GSO[s]} corde · doigt ${d+1} · case ${5+d}`});
+  for(const s of strings.slice().reverse())for(const d of fingers.slice().reverse())steps.push({pos:[[s,5+d]],label:`${GSO[s]} corde · doigt ${d+1} · case ${5+d}`});
+  return {title:v==='skip'?'Sauts de cordes — médiator alterné':'Dextérité sur six cordes — doigts 1 à 4, cases 5 à 8',steps,nf:10};
+}
+function gxPicking(sym,v){
+  const c=GLIBM[sym], positions=gShapePos(c[2]), bass=positions[0], top=positions.slice(-3);
+  const pick=(p,finger)=>({p,finger}), [i,m,a]=top;
+  const seq=v==='alternating'?[pick(bass,'p'),pick(i,'i'),pick(positions[1],'p'),pick(m,'m'),pick(bass,'p'),pick(i,'i'),pick(positions[1],'p'),pick(a,'a')]:[pick(bass,'p'),pick(i,'i'),pick(m,'m'),pick(a,'a'),pick(a,'a'),pick(m,'m'),pick(i,'i'),pick(bass,'p')];
+  const steps=seq.concat(seq).map(({p:[s,f],finger})=>({pos:[[s,f]],label:`${finger} · ${GSO[s]} corde · ${gs(GS[s]+f)}`}));
+  return {title:`Fingerpicking de ${sym} — p pouce, i index, m majeur, a annulaire`,steps,nf:Math.max(5,...c[2])+1};
 }
 function gxChromo(s){
   const up = [...Array(13)].map((_,f)=>[s,f]);
@@ -64,10 +95,12 @@ function gxArp(sym){
   return {title:`Arpège de ${c[1]} (${sym}), corde par corde`, steps:gxSteps(upDown(up)), nf:Math.max(5, Math.max(...c[2])+2)};
 }
 const GPROG = {G:['G','C','D','Em'], C:['C','F','G','Am'], D:['D','G','A','Bm'], A:['A','D','E','F♯m'], E:['E','A','B','C♯m']};   // I · IV · V · vi
-const GPV = {IVV:['I – IV – V – I',[0,1,2,0]], pop:['I – V – vi – IV',[0,2,3,1]], fif:['I – vi – IV – V',[0,3,1,2]]};
+const GPV = {IVV:['I – IV – V – I',[0,1,2,0]], pop:['I – V – vi – IV',[0,2,3,1]], fif:['I – vi – IV – V',[0,3,1,2]], minor:['i – iv – V – i',[0,1,2,0]]};
 function gxProg(key, v){
-  const ch = GPROG[key], [name, order] = GPV[v], cs = order.map(i=>GLIBM[ch[i]]);
-  return {title:`Enchaînement ${name} en ${GLIBM[key][1]}`, steps:cs.map(c=>({pos:gShapePos(c[2]), label:`${c[0]} (${c[1]})`})),
+  const minor={G:['Em','Am','B7'],C:['Am','Dm','E7'],D:['Bm','Em','F♯7'],A:['F♯m','Bm','C♯7'],E:['C♯m','F♯m','G♯7']};
+  const ch = v==='minor'?minor[key]:GPROG[key], [name, order] = GPV[v];
+  const cs=order.map(i=>{const sym=ch[i]; return GLIBM[sym]||({ 'F♯7':['F♯7','Fa♯ septième',[2,4,2,3,2,2],'b'], 'C♯7':['C♯7','Do♯ septième',[-1,4,6,4,6,4],'b'], 'G♯7':['G♯7','Sol♯ septième',[4,6,4,5,4,4],'b']}[sym]);});
+  return {title:`Enchaînement ${name} en ${v==='minor'?GLIBM[ch[0]][1]:GLIBM[key][1]}`, steps:cs.map(c=>({pos:gShapePos(c[2]), label:`${c[0]} (${c[1]})`})),
     nf:Math.max(5, Math.max(...cs.flatMap(c=>c[2]))+2)};
 }
 

@@ -39,7 +39,7 @@ function useScore(sc){
 }
 function openScore(i){ S.si = i; S.lastScore = LIB[i]?.fname; refreshLib(); setMode('partition'); }
 function setMode(m){ S.rev = (S.rev||0)+1; S.full = !!S.keepFull; S.keepFull = false;
-  S.ui = m; S.quiz = false; $('kbWrap').hidden = false; S.noStaff = false; $('ansBar').hidden = true; S.drill = m==='drill'; S.mode = m==='game' ? 'game' : 'partition'; stopListen();
+  Learning.invalid(); S.ui = m; S.quiz = false; $('kbWrap').hidden = false; S.noStaff = false; $('ansBar').hidden = true; S.drill = m==='drill'; S.mode = m==='game' ? 'game' : 'partition'; stopListen();
   $('kbWrap').classList.toggle('compact', m!=='game');        // clavier réduit quand une partition est affichée
   document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m)); S.lastMode = m; persist();
   $('scoreBar').hidden = m!=='partition'; $('tools').hidden = m==='game'; $('gameBar').hidden = m!=='game'; $('exoBar').hidden = m!=='drill';
@@ -115,7 +115,7 @@ const bpmKey = () => S.ui==='partition' ? LIB[S.si]?.fname : 'exo';       // tem
 $('bpm').onchange = () => { if(window.Tone) Tone.Transport.bpm.value = tempo(); const k = bpmKey(); if(k){ (S.bpms ||= {})[k] = tempo(); persist(); } };
 $('loop').onclick = () => {
   const m = S.steps[S.idx]?.m ?? 0, L = S.loop;
-  if(L.a==null) L.a = m; else if(L.b==null){ if(m<L.a){ L.b = L.a; L.a = m; } else L.b = m; } else L.a = L.b = null;
+  Learning.invalid(); if(L.a==null) L.a = m; else if(L.b==null){ if(m<L.a){ L.b = L.a; L.a = m; } else L.b = m; } else L.a = L.b = null;
   $('loop').textContent = L.a==null ? 'Boucle' : L.b==null ? `A=${L.a+1}, choisis B` : `${L.a+1}→${L.b+1}`; draw();
 };
 $('score').addEventListener('click', e=>{                                    // clic sur une mesure = y aller
@@ -133,12 +133,14 @@ function applyFold(){ $('trainerPage').classList.toggle('folded', !!S.fold); $('
 $('fold').onclick = () => { S.fold = !S.fold; persist(); applyFold(); };
 zoomLabels(); applyFold();
 
-const PAGES = {trainer:['trainerPage','trainerTab'], theory:['theoryPage','theoryTab']};
+const PAGES = {trainer:['trainerPage','trainerTab'], theory:['theoryPage','theoryTab'], learning:['learningPage','learningTab']};
 function showPage(page){
-  toggleMenu(false); $('fold').hidden = page!=='trainer';
+  toggleMenu(false); if(page!=='learning') Learning.Rhythm.stop(); $('fold').hidden = page!=='trainer';
   if(page!=='trainer'){ stopListen(); if(mt) metro(); }
   for(const [k,[p,t]] of Object.entries(PAGES)){ $(p).hidden = k!==page; $(t).setAttribute('aria-current', k===page ? 'page' : 'false'); }
-  if(page==='trainer'){ buildKeyboard(); draw(); } else showTheoryIndex();
+  if(page==='trainer'){ buildKeyboard(); draw(); } else if(page==='theory') showTheoryIndex(); else Learning.render();
 }
 $('trainerTab').onclick = () => showPage('trainer');
 $('theoryTab').onclick = () => showPage('theory');
+
+$('learningTab').onclick = () => showPage('learning');

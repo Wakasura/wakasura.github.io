@@ -1,14 +1,27 @@
 /* ---------- entraînement lié à la théorie ---------- */
-const PRESETS = [{r:'48,84'},{r:'48,84',c:'treble'},{r:'48,84',c:'bass'},{r:'36,96',x:'scale'},{r:'48,84',x:'chords'},{r:'48,84'},{r:'36,96',x:'scale'},{r:'48,84',x:'cad'},{r:'21,108'}];
+const PRESETS = [
+  {x:'five',v:'up',t:0,h:1},{r:'48,84',c:'both'},{rhythm:'quarter'},
+  {x:'scale',v:'maj',t:0,h:1},{x:'chords',v:'maj',t:0,h:1},
+  {x:'coord',v:'hold',t:0,h:0},{x:'scale',v:'dor',t:0,h:1},
+  {x:'cad',v:'a',t:0,h:0},{x:'five',v:'third',t:0,h:0},{x:'coord',v:'alternate',t:0,h:0}
+];
+function pianoPractice(p){
+  showPage('trainer');
+  if(p.x){
+    $('exo').value=p.x;exoUI();$('variant').value=p.v; $('tonic').value=p.t||0;
+    $('reps').value='1';S.hand=p.h||0;$('hand').value=S.hand;S.corr=false;$('corr').setAttribute('aria-pressed','false');
+    setMode('drill');showStaffUI();
+  }else{
+    S.gameType='note'; S.ear=false;$('ear').checked=false; S.clef=p.c||'both';[S.lo,S.hi]=(p.r||'48,84').split(',').map(Number);
+    $('range').value=S.lo+','+S.hi;$('clef').value=S.clef;syncGameUI();newNote();setMode('game');
+  }
+  window.scrollTo(0,0);
+}
 theorySections.forEach((sec,i)=>{
-  const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '14px'; b.textContent = "S'entraîner";
-  b.onclick = () => {
-    const p = PRESETS[i] || PRESETS[0]; S.clef = p.c || 'both'; [S.lo,S.hi] = p.r.split(',').map(Number);
-    $('range').value = p.r; $('clef').value = S.clef; newNote(); if(p.x){ $('exo').value = p.x; exoUI(); setMode('drill'); } else setMode('game'); showPage('trainer');
-  };
+  const b=document.createElement('button');b.className='btn';b.style.marginTop='14px';b.textContent="S'entraîner";
+  b.onclick=()=>{const p=PRESETS[i]||PRESETS[0];if(p.rhythm)Learning.openRhythm(p.rhythm);else pianoPractice(p);};
   sec.appendChild(b);
 });
-
 /* ---------- clavier d'ordinateur ---------- */
 const KM = 'awsedftgyhujkolp;'; let kbase = 60;
 addEventListener('keydown', e=>{
@@ -25,7 +38,7 @@ $('midiBtn').onclick = async () => {
     const acc = await navigator.requestMIDIAccess(); let n = 0;
     acc.inputs.forEach(inp=>{ n++; inp.onmidimessage = ev=>{
       const [s,note,vel] = ev.data, c = s&0xF0;
-      if(c===0x90 && vel>0) press(note, vel/127, Infinity); else if(c===0x80 || (c===0x90 && !vel)) releaseNote(note);
+      if(c===0x90 && vel>0){ if(!$('trainerPage').hidden) press(note, vel/127, Infinity); } else if(c===0x80 || (c===0x90 && !vel)) releaseNote(note);
       /* CC64 = pédale de sustain */
       else if(c===0xB0 && note===64) setPedal(vel>=64); }; });
     feedback(n ? n+' clavier(s) MIDI connecté(s)' : 'Aucun clavier détecté', !!n);
@@ -52,3 +65,25 @@ dbOp('readonly',s=>s.getAll()).then(async rows=>{
   refreshLib();
   if(SAVED.m==='partition'){ const i = LIB.findIndex(x=>x.fname===SAVED.f); if(i>=0) openScore(i); }
 }).catch(()=>{});
+
+const pTask=(title,description,lesson,x,v,t=0,h=0,quiz=true)=>({title,description,lesson,x,v,t,h,quiz,id:[x,v,t,h].join(':')});
+const pRh=(title,description,rhythm)=>({title,description,lesson:2,rhythm,id:'rhythm:'+rhythm});
+Learning.init({
+  page:()=>showPage('learning'),lesson:i=>{showPage('theory');openTheorySection(i);},practice:pianoPractice,
+  levels:[
+    {title:'Débutant',description:'Repérage, pulsation et premières positions.',tasks:[
+      pTask('Cinq doigts · main droite','Do à Sol et retour. Garde un doigt par touche.',0,'five','up',0,1),
+      pTask('Cinq doigts · main gauche','Même motif en clé de fa. Joue sans regarder en permanence tes doigts.',1,'five','up',0,2),
+      pRh('Pulsation régulière','Une attaque sur chaque temps, quatre mesures.','quarter'),
+      pTask('Premiers accords','Construis les trois sons de Do majeur puis change de position.',4,'chords','maj',0,1)]},
+    {title:'Intermédiaire',description:'Gammes, accompagnement et lecture sur deux portées.',tasks:[
+      pTask('Gamme de Sol majeur','Repère Fa♯ et travaille le passage du pouce.',3,'scale','maj',1,1),
+      pTask('Deux mains indépendantes','Mélodie en croches, basse tenue : écoute les deux voix.',9,'coord','hold',0,0),
+      pRh('Croches et subdivisions','Compte 1 et 2 et 3 et 4 et.','eighth'),
+      pTask('Cadence en Do','Relie I, IV, V et I en gardant les notes communes.',7,'cad','a',0,0)]},
+    {title:'Avancé',description:'Mouvements contraires, harmonie et précision.',tasks:[
+      pTask('Mouvement contraire','Les mains partent dans des directions opposées.',9,'five','contrary',0,0),
+      pTask('Arpège de septième','Décompose un accord de dominante en notes successives.',4,'arp','dom7',0,0),
+      pTask('Accompagnement indépendant','Alterne fondamentale, tierce et quinte sous la mélodie.',9,'coord','broken',0,0),
+      pRh('Contretemps','Place les attaques entre les pulsations.','sync')]}]
+});

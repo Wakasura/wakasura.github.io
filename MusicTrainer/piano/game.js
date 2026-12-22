@@ -72,8 +72,9 @@ function applyHand(keepM){
   S.rev = (S.rev||0)+1;
   S.steps = S.raw.map(s=>({...s, midis:[...new Set(s.notes.filter(n=>!S.hand||n.staff===S.hand).map(n=>n.midi))]})).filter(s=>s.midis.length);
   S.idx = keepM==null ? 0 : stepOf(keepM); S.pressed.clear();
+  if(S.drill && !S.quiz && S.steps.length && S.idx===0) Learning.begin(pianoPracticeId(),S.steps.length); else Learning.invalid();
 }
-function goMeasure(m){ stopListen(); S.lap = 0; S.idx = stepOf(Math.max(0,Math.min(S.measures.length-1,m))); S.pressed.clear(); draw(); }
+function goMeasure(m){ stopListen(); Learning.invalid(); S.lap = 0; S.idx = stepOf(Math.max(0,Math.min(S.measures.length-1,m))); S.pressed.clear(); if(S.drill && !S.quiz && S.idx===0 && S.steps.length) Learning.begin(pianoPracticeId(),S.steps.length); draw(); }
 function afterAdvance(){
   if(!S.steps[S.idx] && loopable()){ S.lap++; if(!S.reps || S.lap<S.reps){ S.idx = 0; S.pressed.clear(); } return; }   // exercice répété
   const L = S.loop; if(L.a==null || L.b==null) return;
@@ -82,6 +83,7 @@ function afterAdvance(){
 
 function press(m, vel=.8, dur=1000, acoustic=false){
   if(!acoustic && S.snd) playNote(m,vel,dur);
+  if($('trainerPage').hidden)return;
   const exp = expected(); if(!exp.length) return;
   if(S.mode==='game' && S.gameType==='chord'){                               // jeu des accords : octave et renversement libres
     const C = S.chord;
@@ -103,8 +105,8 @@ function press(m, vel=.8, dur=1000, acoustic=false){
     if(ok){ S.err[m] = Math.max(0,(S.err[m]||0)-.5); newNote(); } else S.err[S.cur] = (S.err[S.cur]||0)+1;
     if(S.ear) setTimeout(()=>playNote(S.cur,.8,1200),500);
   } else if(exp.includes(m)){ ok = true; S.pressed.add(m);
-    if(S.pressed.size===exp.length){ S.pressed.clear(); S.idx++; afterAdvance(); } }
-  else { ok = false; S.pressed.clear(); }
+    if(S.pressed.size===exp.length){ if(S.drill && !S.listening) Learning.step(S.idx,S.steps.length); S.pressed.clear(); S.idx++; afterAdvance(); } }
+  else { ok = false; if(S.drill) Learning.wrong(S.idx); S.pressed.clear(); }
   if(!S.corr){ if(ok){ S.streak++; S.best = Math.max(S.best,S.streak); } else S.streak = 0; }
   persist(); feedback(ok ? 'Correct !' : 'Joué : '+midiName(m), ok);
   if(!ok) flash(m);
@@ -122,7 +124,7 @@ async function listen(){
   if(S.listening) return stopListen();
   const cur = S.steps[S.idx]; if(S.mode!=='partition' || !cur || !window.Tone) return;
   const T = Tone.Transport, u = 60/tempo()/4, rs = S.raw.filter(s=>s.t>=cur.t);   // u = secondes par double-croche
-  S.listening = true; $('listen').textContent = '⏹ Stop';
+  Learning.invalid(); S.listening = true; $('listen').textContent = '⏹ Stop';
   await Tone.start(); if(!S.listening) return;
   T.stop(); T.cancel(); T.bpm.value = tempo(); T.seconds = 0;
   const nb = S.count ? (S.measures[cur.m]?.ts[0]||4) : 0, cd = nb*4*u;           // décompte : une mesure de clics avant la musique
